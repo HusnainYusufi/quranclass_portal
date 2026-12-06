@@ -1,0 +1,1720 @@
+{
+  "meta": {
+    "title": "Quran Class: learn the Quran live with a verified Ustad",
+    "titleTemplate": "%s · Quran Class",
+    "description": "Live one-to-one Quran classes, from Noorani Qaida to Hifz, with Ustads who are interviewed, ranked and approved. In English and Urdu."
+  },
+  "common": {
+    "brand": "Quran Class",
+    "homeLabel": "Quran Class, home",
+    "skipToContent": "Skip to content",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "dashboard": "Dashboard",
+    "home": "Home",
+    "tryAgain": "Try again",
+    "back": "Back",
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "close": "Close",
+    "comingSoon": "Coming soon",
+    "loading": "Loading…",
+    "optional": "optional",
+    "example": "Example",
+    "menu": "Menu",
+    "account": "Account"
+  },
+  "language": {
+    "label": "Language",
+    "switchTo": "Read this page in {language}"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "nav": {
+    "main": "Main",
+    "findUstad": "Find an Ustad",
+    "programs": "Programs",
+    "howItWorks": "How it works",
+    "pricing": "Pricing",
+    "becomeUstad": "Become an Ustad",
+    "forParents": "For parents"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Live Quran classes · Qaida to Hifz",
+      "line1": "Learn the Quran",
+      "line2": "with a verified Ustad",
+      "line3": "who knows your name.",
+      "body": "Live classes at a fixed time each week, on your phone or laptop. Every Ustad is interviewed, assessed and ranked before they can teach.",
+      "ctaPrimary": "Find an Ustad",
+      "ctaSecondary": "Book a free trial",
+      "figcaption": "Iqra · “Read” · the first word revealed",
+      "trust1": "Interviewed and ranked Ustads",
+      "trust2": "English and Urdu",
+      "trust3": "JazzCash, Easypaisa or bank transfer"
+    },
+    "programs": {
+      "eyebrow": "Programs",
+      "title": "From the first letter to lifelong revision",
+      "body": "Start where you are. A first assessment places you at the right level, and not every stage is required.",
+      "QAIDA": {
+        "name": "Noorani Qaida",
+        "body": "Letters, joining, harakat and pronunciation: the first step for children and new readers."
+      },
+      "NAZRA": {
+        "name": "Nazra Quran",
+        "body": "Reading the Quran fluently from the page, with an Ustad listening to every word."
+      },
+      "TAJWEED": {
+        "name": "Tajweed",
+        "body": "Makharij, articulation and the rules of recitation, practised aloud."
+      },
+      "HIFZ": {
+        "name": "Hifz",
+        "body": "Memorisation with daily Sabaq, Sabqi and Manzil, and steady revision."
+      },
+      "browse": "See Ustads for {program}"
+    },
+    "teachers": {
+      "eyebrow": "Verified Ustads",
+      "title": "Meet some of our Ustads",
+      "body": "Each one passed document checks, an interview and a recitation assessment before appearing here.",
+      "viewAll": "See all Ustads",
+      "empty": "Our first Ustads are being verified. Check back soon.",
+      "error": "We couldn’t load Ustads just now. The full register may still work."
+    },
+    "how": {
+      "title": "How it works",
+      "subtitle": "Five steps, then the same calm routine every week.",
+      "s1": {
+        "title": "Choose your Ustad",
+        "body": "Compare qualifications, rank, rates and free times, shown in your own time zone."
+      },
+      "s2": {
+        "title": "Send a request",
+        "body": "Pick a package and weekly times, read the agreement and send your request."
+      },
+      "s3": {
+        "title": "Your Ustad accepts",
+        "body": "The Ustad confirms the times, and we hold them for you while you pay."
+      },
+      "s4": {
+        "title": "Pay, and we verify",
+        "body": "Pay by JazzCash, Easypaisa or bank transfer and upload the receipt. Our finance team confirms the money arrived."
+      },
+      "s5": {
+        "title": "Learn live",
+        "body": "Join from your phone or laptop. After each class your Ustad records what you covered and what to revise."
+      }
+    },
+    "pricing": {
+      "eyebrow": "Pricing",
+      "title": "Clear prices, set per Ustad",
+      "body": "Each Ustad proposes hourly and monthly rates, and our team approves them. You see the exact price and the agreement before you send a request.",
+      "hourly": {
+        "name": "Hourly",
+        "body": "Single classes, when you need them.",
+        "example": "e.g. PKR 500 per hour"
+      },
+      "monthly": {
+        "name": "Monthly",
+        "body": "A fixed number of classes each month, at the same times.",
+        "example": "e.g. PKR 6,000 per month"
+      },
+      "custom": {
+        "name": "Custom",
+        "body": "Revision blocks, Ramadan programs or a schedule built around you.",
+        "example": "Agreed with your Ustad"
+      },
+      "trial": {
+        "name": "Free trial",
+        "body": "One short free class with an Ustad who offers trials, before you commit.",
+        "cta": "Find Ustads with a trial"
+      },
+      "exampleNote": "Example prices only. Each Ustad’s approved rates are on their profile.",
+      "methods": "Payment methods",
+      "jazzcash": "JazzCash",
+      "easypaisa": "Easypaisa",
+      "bank": "Bank transfer"
+    },
+    "parents": {
+      "eyebrow": "For parents",
+      "title": "See every step of your child’s learning.",
+      "item1": "Add each child, with their own Ustad, schedule and progress.",
+      "item2": "After every class: what was covered, mistakes to work on and homework.",
+      "item3": "Attendance and Juz progress at a glance.",
+      "item4": "All fees and receipts in one account.",
+      "disclosure": "For quality and safety, authorised staff may listen to a class without speaking. Every family is told in advance, and every visit is logged. Classes are not recorded.",
+      "caption": "Example class assessment",
+      "time": "Thu · 17:00",
+      "covered": "Covered",
+      "coveredValue": "Al-Baqarah, ayat 10 to 15",
+      "mistakes": "Mistakes",
+      "recitation": "Recitation",
+      "tajweed": "Tajweed",
+      "hesitations": "Hesitations",
+      "result": "Result",
+      "resultValue": "Repeat partially",
+      "homework": "Homework",
+      "homeworkValue": "Revise ayat 10 to 15 twice a day. Watch the elongation in ayah 12."
+    },
+    "testimonials": {
+      "eyebrow": "Families",
+      "title": "Verified reviews, after our pilot",
+      "body": "Reviews come only from families with completed classes. They will appear here once our first classes finish."
+    },
+    "faq": {
+      "title": "Questions",
+      "q1": {
+        "q": "Who are the Ustads?",
+        "a": "Independent teachers who applied to Quran Class and passed our document checks, a recitation and Tajweed interview, and a teaching assessment. Each holds a rank: Certified, Advanced or Expert."
+      },
+      "q2": {
+        "q": "How do I pay?",
+        "a": "By JazzCash, Easypaisa or bank transfer to Quran Class’s accounts. Upload the receipt with the transaction ID. Your classes are confirmed once our finance team sees the money arrive."
+      },
+      "q3": {
+        "q": "Can I choose a female Ustad?",
+        "a": "Yes. Filter by gender on the Find an Ustad page."
+      },
+      "q4": {
+        "q": "Is there a free trial?",
+        "a": "Many Ustads offer one short free trial class. Look for the trial label on their profile."
+      },
+      "q5": {
+        "q": "Are classes recorded?",
+        "a": "No, recording is switched off. For quality and safety, authorised staff may listen to a class without speaking. Families are told in advance, and every visit is logged."
+      },
+      "q6": {
+        "q": "What do I need?",
+        "a": "A phone, tablet or laptop with a microphone and a steady internet connection. Before each class you can test your microphone, camera and connection."
+      }
+    },
+    "finalCta": {
+      "title": "Begin with one class a week.",
+      "cta": "Find an Ustad"
+    },
+    "ustadBand": {
+      "eyebrow": "For teachers",
+      "title": "Teach the Quran. We handle the rest.",
+      "body": "Students, scheduling, the classroom and payments in one place. Apply, pass the interview, and start teaching.",
+      "cta": "Become an Ustad"
+    }
+  },
+  "ustads": {
+    "metaTitle": "Find an Ustad",
+    "metaDescription": "Browse verified Quran teachers by what they teach, language, gender, rank and fee.",
+    "eyebrow": "The register",
+    "title": "Find your Ustad",
+    "intro": "Every Ustad here was interviewed, assessed and approved. Choose by what you want to learn, language, rank and fee, and whether you prefer a female or male teacher.",
+    "filters": {
+      "legend": "Filters",
+      "search": "Name",
+      "searchPlaceholder": "Search by name",
+      "specialization": "Teaches",
+      "anySpecialization": "Anything",
+      "gender": "Ustad",
+      "anyGender": "Female or male",
+      "female": "Female Ustad",
+      "male": "Male Ustad",
+      "language": "Language",
+      "anyLanguage": "Any language",
+      "rank": "Rank",
+      "anyRank": "Any rank",
+      "maxFee": "Hourly fee",
+      "anyFee": "Any fee",
+      "upTo": "Up to {amount}",
+      "trial": "Offers a free trial",
+      "apply": "Apply filters",
+      "clear": "Clear filters"
+    },
+    "results": {
+      "label": "Ustads",
+      "loading": "Loading Ustads",
+      "errorTitle": "We can’t reach the register right now",
+      "errorBody": "The list of Ustads didn’t load. This is on our side; please try again in a moment.",
+      "emptyFilteredTitle": "No Ustad matches these filters yet",
+      "emptyFilteredBody": "Try another language, rank or fee. New Ustads are approved every week.",
+      "emptyTitle": "The register opens soon",
+      "emptyBody": "Our first Ustads are being verified. Please check back shortly.",
+      "more": "More Ustads",
+      "backToStart": "Back to the start",
+      "pagination": "More Ustads"
+    }
+  },
+  "ustad": {
+    "verified": "Verified",
+    "rankLabel": "Rank",
+    "ratingNew": "New",
+    "rating": "{average} · {count, plural, one {# review} other {# reviews}}",
+    "ratingLabel": "Rated {average} out of 5 from {count, plural, one {# review} other {# reviews}}",
+    "students": "{count, plural, =0 {No students yet} one {# student} other {# students}}",
+    "classes": "{count, plural, one {# class} other {# classes}} taught",
+    "experience": "{count, plural, =0 {New teacher} one {# year teaching} other {# years teaching}}",
+    "perHour": "{amount} / hour",
+    "perMonth": "{amount} / month",
+    "ratesOnRequest": "Rates set when you book",
+    "trial": "Free trial",
+    "paused": "Not taking new students",
+    "teachesIn": "Teaches in {zone} time",
+    "allUstads": "All Ustads",
+    "about": "About",
+    "noBio": "This Ustad hasn’t written an introduction yet.",
+    "qualifications": "Qualifications",
+    "noQualifications": "Qualifications are verified by our team and listed here.",
+    "credentials": "Credentials",
+    "ageGroups": "Teaches",
+    "languages": "Languages",
+    "introVideo": "Introduction",
+    "rates": "Rates",
+    "availability": "Weekly availability",
+    "availabilityBody": "Free times and booking open in the next release. Times will show in your own time zone.",
+    "bookSoon": "Booking opens soon",
+    "bookNote": "You’ll pick a package and weekly times, read the agreement and send a request. Nothing is charged until the Ustad accepts.",
+    "profileErrorTitle": "We can’t open this profile right now",
+    "profileErrorBody": "This is on our side. Please try again in a moment.",
+    "metaFallback": "Ustad",
+    "metaDescription": "Learn the Quran live with {name}.",
+    "loadingProfile": "Loading profile",
+    "mon": "Mon",
+    "tue": "Tue",
+    "wed": "Wed",
+    "thu": "Thu",
+    "fri": "Fri",
+    "sat": "Sat",
+    "sun": "Sun"
+  },
+  "becomeUstad": {
+    "metaTitle": "Become an Ustad",
+    "metaDescription": "Teach the Quran online with Quran Class. Apply, pass the interview and start teaching students from Pakistan and abroad.",
+    "eyebrow": "Become an Ustad",
+    "title": "Teach the Quran to students who are ready to learn.",
+    "body": "Quran Class brings students, scheduling, the classroom and payments together, so you can spend your time teaching.",
+    "cta": "Apply as an Ustad",
+    "ctaNote": "You’ll create an account first. The application takes about 20 minutes.",
+    "benefitsTitle": "Why teach with us",
+    "b1": {
+      "title": "Students come to you",
+      "body": "Families find you by specialisation, language and free times."
+    },
+    "b2": {
+      "title": "Your rates, approved",
+      "body": "Propose hourly and monthly fees. We review them together with your rank."
+    },
+    "b3": {
+      "title": "A classroom built for the Quran",
+      "body": "Audio and video, a Quran and Qaida reader, and lesson assignments in one room."
+    },
+    "b4": {
+      "title": "Paid on schedule",
+      "body": "Earnings from completed classes, settled weekly or monthly with a clear statement."
+    },
+    "requirementsTitle": "What you need",
+    "r1": "A CNIC. It is kept encrypted and never shown publicly.",
+    "r2": "Your qualifications and certificates: Hafiz, Qari, Alim, Tajweed or Ijazah, where you have them.",
+    "r3": "Your teaching experience and the programs you teach.",
+    "r4": "A quiet place, a headset and a steady internet connection.",
+    "r5": "A bank, JazzCash or Easypaisa account for payouts.",
+    "r6": "References who know your teaching.",
+    "processTitle": "How approval works",
+    "p1": {
+      "title": "Apply",
+      "body": "Fill in your profile, upload documents and accept the teacher agreement."
+    },
+    "p2": {
+      "title": "Document check",
+      "body": "Our team verifies your identity and certificates."
+    },
+    "p3": {
+      "title": "Interview",
+      "body": "A scheduled interview with a recitation, Tajweed and teaching assessment."
+    },
+    "p4": {
+      "title": "Rank",
+      "body": "Your score sets your rank: Certified, Advanced or Expert."
+    },
+    "p5": {
+      "title": "Approval",
+      "body": "We approve your rank and your rates."
+    },
+    "p6": {
+      "title": "Agreement",
+      "body": "Accept the teacher agreement, and your profile goes live."
+    },
+    "scoringTitle": "How the interview is scored",
+    "recitation": "Quran recitation",
+    "tajweed": "Tajweed knowledge",
+    "teaching": "Teaching methodology",
+    "communication": "Communication",
+    "experience": "Experience and qualifications",
+    "professionalism": "Professionalism",
+    "technical": "Technical readiness",
+    "weight": "{weight}%",
+    "ranksNote": "Below 60 is not yet qualified. 60–74 is Certified, 75–89 Advanced and 90–100 Expert. A safeguarding concern blocks approval, whatever the score."
+  },
+  "footer": {
+    "tagline": "Live Quran classes with verified Ustads, from Qaida to Hifz.",
+    "learn": "Learn",
+    "teach": "Teach",
+    "legal": "Legal",
+    "freeTrial": "Free trial",
+    "copyright": "© Quran Class",
+    "disclosure": "Classes may be observed by authorised staff for quality and safety. Recording is off."
+  },
+  "legal": {
+    "privacy": "Privacy policy",
+    "terms": "Terms and conditions",
+    "refunds": "Refund and cancellation policy",
+    "child-safety": "Child safety policy",
+    "community-guidelines": "Community guidelines",
+    "cookies": "Cookie policy",
+    "teacher-agreement": "Teacher agreement",
+    "eyebrow": "Policies",
+    "pending": "This policy is being finalised and will be published before launch."
+  },
+  "auth": {
+    "metaTitle": "Sign in",
+    "eyebrow": "Welcome",
+    "title": "Sign in to Quran Class",
+    "redirecting": "Taking you to the secure sign-in page…",
+    "ready": "Continue to the secure sign-in page.",
+    "preparing": "Preparing sign-in…",
+    "continue": "Continue to sign in",
+    "create": "Create an account",
+    "errorOAuthSignin": "We could not start sign-in. Please try again.",
+    "errorOAuthCallback": "Sign-in was interrupted. Please try again.",
+    "errorSessionRequired": "Please sign in to continue.",
+    "errorSessionRejected": "Your session has ended. Please sign in again.",
+    "errorDefault": "Sign-in did not complete. Please try again."
+  },
+  "onboarding": {
+    "metaTitle": "Welcome",
+    "greeting": "Assalamu alaikum, {name}.",
+    "greetingAnon": "Assalamu alaikum.",
+    "intro": "A few details set up your account. It takes about two minutes.",
+    "stepOf": "Step {current} of {total}",
+    "stepPhone": "Phone",
+    "stepAccount": "Account",
+    "stepProfile": "About you",
+    "stepLearning": "Learning",
+    "stepConsent": "Agreements",
+    "next": "Continue",
+    "back": "Back",
+    "phone": {
+      "title": "Verify your mobile number",
+      "body": "We send a 6-digit code by SMS. Your number is never shown to Ustads.",
+      "label": "Mobile number",
+      "placeholder": "+92 300 1234567",
+      "send": "Send code",
+      "sending": "Sending…",
+      "codeLabel": "6-digit code",
+      "codeHint": "Sent to {phone}. It expires in 10 minutes.",
+      "verify": "Verify",
+      "verifying": "Verifying…",
+      "resend": "Send a new code",
+      "resendIn": "You can ask for a new code in {seconds, plural, one {# second} other {# seconds}}.",
+      "changeNumber": "Use another number",
+      "verified": "Phone verified",
+      "invalidPhone": "Enter a mobile number with its country code, like +92 300 1234567.",
+      "invalidCode": "Enter the 6 digits from the SMS."
+    },
+    "account": {
+      "title": "How will you use Quran Class?",
+      "STUDENT": {
+        "title": "I am learning",
+        "body": "For yourself: book classes, join them and follow your own progress."
+      },
+      "PARENT": {
+        "title": "I am a parent",
+        "body": "For your children: add each child, book and pay for their classes, and follow their progress."
+      },
+      "USTAD_APPLICANT": {
+        "title": "I want to teach",
+        "body": "Apply to become an Ustad. Your application is reviewed before you can teach."
+      },
+      "required": "Please choose one option."
+    },
+    "profile": {
+      "title": "About you",
+      "dateOfBirth": "Date of birth",
+      "country": "Country",
+      "chooseCountry": "Choose a country",
+      "city": "City",
+      "gender": "Gender",
+      "genderUnset": "Prefer not to say",
+      "language": "Language for emails and messages",
+      "timezone": "Time zone",
+      "timezoneHint": "Detected from your device. Class times will show in this zone.",
+      "errorDateOfBirth": "Enter a valid date of birth.",
+      "errorCountry": "Choose your country.",
+      "errorTimezone": "Choose a time zone."
+    },
+    "learning": {
+      "title": "Your learning",
+      "objective": "What do you want to learn?",
+      "level": "Your current level",
+      "genderPreference": "Preferred Ustad",
+      "minorNote": "You are under {age}. A parent or guardian must agree to your classes.",
+      "guardianTitle": "Parent or guardian",
+      "guardianName": "Full name",
+      "guardianEmail": "Email",
+      "guardianPhone": "Mobile number",
+      "guardianRelation": "Relation",
+      "errorObjective": "Choose what you want to learn.",
+      "errorLevel": "Choose your current level.",
+      "errorGuardian": "Fill in your parent or guardian’s details."
+    },
+    "consent": {
+      "title": "Agreements",
+      "terms": "I accept the <link>terms and conditions</link>.",
+      "privacy": "I accept the <link>privacy policy</link>.",
+      "monitoring": "I understand that authorised Quran Class staff may listen to classes, without speaking, to check teaching quality and safety. Every visit is logged, and classes are not recorded.",
+      "required": "Please accept all three to continue.",
+      "submit": "Finish",
+      "submitting": "Setting up your account…"
+    }
+  },
+  "app": {
+    "learning": "Learning",
+    "family": "Family",
+    "teaching": "Teaching",
+    "application": "Application",
+    "findUstad": "Find an Ustad",
+    "admin": "Admin",
+    "greeting": "Assalamu alaikum, {name}",
+    "greetingAnon": "Assalamu alaikum",
+    "student": {
+      "metaTitle": "Learning",
+      "eyebrow": "Your learning"
+    },
+    "learner": {
+      "nextClass": "Next class",
+      "noClass": "No class booked yet",
+      "noClassBody": "Choose an Ustad and weekly times. Your next class and its Join button appear here a few minutes before it starts.",
+      "sabaq": "Today’s Sabaq",
+      "sabaqEmpty": "Your Ustad assigns the lesson here before each class.",
+      "journey": "Juz progress",
+      "journeyEmpty": "Progress is counted from verified ranges after each assessment, not from the number of classes.",
+      "juzOf": "Juz {filled} of 30",
+      "juz1": "Juz 1",
+      "juz30": "Juz 30",
+      "attendance": "Attendance",
+      "attendanceEmpty": "No classes this month yet.",
+      "latest": "Latest assessment",
+      "latestEmpty": "After each class, your Ustad records what you covered, mistakes and homework.",
+      "payments": "Payments",
+      "paymentsEmpty": "Invoices and receipts appear here once you book."
+    },
+    "parent": {
+      "metaTitle": "Family",
+      "eyebrow": "Your family",
+      "children": "Children",
+      "noChildren": "No children added yet. Add a child to book their classes.",
+      "childrenError": "We couldn’t load your children just now.",
+      "age": "{age, plural, one {# year} other {# years}}",
+      "addChild": "Add a child",
+      "dialogTitle": "Add a child",
+      "dialogDescription": "Each child has their own Ustad, schedule and progress.",
+      "fullName": "Child’s full name",
+      "dateOfBirth": "Date of birth",
+      "gender": "Gender",
+      "objective": "What should they learn?",
+      "level": "Current level",
+      "monitoring": "I agree that authorised staff may listen to my child’s classes for quality and safety. Visits are logged, and classes are not recorded.",
+      "choose": "Choose",
+      "submit": "Add child",
+      "submitting": "Adding…",
+      "added": "{name} was added.",
+      "errorRequired": "Fill in every field and accept the agreement."
+    },
+    "ustad": {
+      "metaTitle": "Teaching",
+      "eyebrow": "Teaching",
+      "today": "Today",
+      "todayEmpty": "No classes today. Booked classes appear on this line, hour by hour.",
+      "requests": "Requests",
+      "requestsEmpty": "New booking requests wait here for you to accept.",
+      "students": "Students",
+      "studentsEmpty": "Your students and their progress will be listed here.",
+      "assessments": "Assessments to submit",
+      "assessmentsEmpty": "After each class, its assessment form opens here.",
+      "earnings": "Earnings",
+      "earningsEmpty": "Pending and available earnings appear after your first completed classes.",
+      "availability": "Availability",
+      "availabilityEmpty": "Set the weekly times students can book.",
+      "pausedBanner": "New bookings are paused. Families can still see your profile.",
+      "profileLink": "Profile and bookings",
+      "profile": "Your profile",
+      "profileBody": "Pause or resume bookings, and edit your headline and bio."
+    },
+    "applicant": {
+      "metaTitle": "Your application",
+      "eyebrow": "Become an Ustad",
+      "title": "Your application",
+      "body": "The application form opens in the next release. Here you’ll fill in your profile, upload documents and follow every step of the review.",
+      "status": "Status",
+      "notStarted": "Not started"
+    }
+  },
+  "admin": {
+    "metaTitle": "Admin",
+    "eyebrow": "Admin",
+    "title": "Today’s desk",
+    "navLabel": "Admin",
+    "dashboard": "Dashboard",
+    "modules": "Modules",
+    "applications": "Teacher applications",
+    "interviews": "Interviews",
+    "ustads": "Ustads",
+    "students": "Students",
+    "bookings": "Bookings",
+    "payments": "Payments",
+    "payouts": "Payouts and refunds",
+    "monitoring": "Live monitoring",
+    "curriculum": "Curriculum",
+    "certificates": "Certificates",
+    "support": "Support",
+    "cms": "Website",
+    "staff": "Staff and roles",
+    "settings": "Settings",
+    "audit": "Audit log",
+    "reports": "Reports",
+    "hint": {
+      "applications": "Review applications, request documents and record verification checks.",
+      "interviews": "Schedule interviews and score recitation, Tajweed and teaching.",
+      "ustads": "Approve ranks and rates, suspend or deactivate Ustads.",
+      "students": "Students, parents and children.",
+      "bookings": "Requests, agreements and schedules.",
+      "payments": "Verify that funds were received, then confirm bookings.",
+      "payouts": "Withdrawal requests, payouts and refunds.",
+      "monitoring": "Active, waiting and missed classes. Listen-only observation.",
+      "curriculum": "Programs, lessons and assessment review.",
+      "certificates": "Approve certificates before they are issued.",
+      "support": "Tickets, disputes and safeguarding reports.",
+      "cms": "Pages, blogs, FAQs and SEO.",
+      "staff": "Staff accounts, roles and permissions.",
+      "settings": "Commission, trial, booking and attendance policies.",
+      "audit": "Every administrative and financial action.",
+      "reports": "Bookings, classes, finance and retention."
+    },
+    "placeholder": "This module is being built.",
+    "kpiApplications": "Applications to review",
+    "kpiPayments": "Payments to verify",
+    "kpiLive": "Live classes",
+    "kpiTickets": "Open tickets",
+    "kpiSoon": "Shown when the module ships",
+    "monitoringEyebrow": "Live monitoring",
+    "monitoringTitle": "Live classes",
+    "nothingLive": "Nothing live right now",
+    "monitoringBody": "Active, waiting and missed classes appear here. Observation is listen-only and needs a reason; every visit is logged, and families are told in advance that classes may be observed.",
+    "columns": {
+      "active": "Active",
+      "waiting": "Waiting",
+      "missed": "Missed"
+    }
+  },
+  "enums": {
+    "specialization": {
+      "QAIDA": "Qaida",
+      "NAZRA": "Nazra",
+      "TAJWEED": "Tajweed",
+      "HIFZ": "Hifz",
+      "REVISION": "Revision"
+    },
+    "credential": {
+      "HAFIZ": "Hafiz",
+      "QARI": "Qari",
+      "ALIM": "Alim",
+      "TAJWEED": "Tajweed",
+      "IJAZAH": "Ijazah",
+      "DEGREE": "Degree",
+      "OTHER": "Other"
+    },
+    "rank": {
+      "CERTIFIED": "Certified",
+      "ADVANCED": "Advanced",
+      "EXPERT": "Expert"
+    },
+    "gender": {
+      "MALE": "Male",
+      "FEMALE": "Female"
+    },
+    "genderPreference": {
+      "ANY": "No preference",
+      "FEMALE": "Female Ustad",
+      "MALE": "Male Ustad"
+    },
+    "ageGroup": {
+      "CHILDREN": "Children",
+      "TEENS": "Teens",
+      "ADULTS": "Adults"
+    },
+    "level": {
+      "BEGINNER": "Beginner",
+      "ELEMENTARY": "Elementary",
+      "INTERMEDIATE": "Intermediate",
+      "ADVANCED": "Advanced"
+    },
+    "relation": {
+      "MOTHER": "Mother",
+      "FATHER": "Father",
+      "GUARDIAN": "Guardian",
+      "OTHER": "Other"
+    },
+    "applicationStatus": {
+      "DRAFT": "Draft",
+      "SUBMITTED": "Submitted",
+      "UNDER_REVIEW": "Under review",
+      "DOCUMENTS_REQUIRED": "Documents requested",
+      "INTERVIEW_SCHEDULED": "Interview scheduled",
+      "INTERVIEW_COMPLETED": "Interview done",
+      "APPROVED": "Approved",
+      "REJECTED": "Not approved"
+    },
+    "teacherStatus": {
+      "APPLICANT": "Applicant",
+      "PENDING_AGREEMENT": "Awaiting agreement",
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "DEACTIVATED": "Deactivated"
+    },
+    "rankInternal": {
+      "NOT_QUALIFIED": "Not qualified",
+      "CERTIFIED": "Certified",
+      "ADVANCED": "Advanced",
+      "EXPERT": "Expert"
+    },
+    "qualificationType": {
+      "HAFIZ": "Hafiz",
+      "QARI": "Qari",
+      "ALIM": "Alim",
+      "TAJWEED": "Tajweed",
+      "IJAZAH": "Ijazah",
+      "DEGREE": "Degree",
+      "OTHER": "Other"
+    },
+    "payoutMethod": {
+      "BANK_TRANSFER": "Bank transfer",
+      "JAZZCASH": "JazzCash",
+      "EASYPAISA": "Easypaisa"
+    },
+    "interviewMode": {
+      "IN_PLATFORM": "In Quran Class",
+      "EXTERNAL_LINK": "Meeting link",
+      "IN_PERSON": "In person"
+    },
+    "interviewStatus": {
+      "SCHEDULED": "Scheduled",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "NO_SHOW": "No-show"
+    },
+    "verificationType": {
+      "IDENTITY": "Identity",
+      "DOCUMENTS": "Documents",
+      "QUALIFICATIONS": "Qualifications",
+      "REFERENCES": "References",
+      "SAFEGUARDING": "Safeguarding"
+    },
+    "verificationResult": {
+      "PENDING": "Pending",
+      "PASSED": "Passed",
+      "FAILED": "Failed"
+    },
+    "recommendation": {
+      "APPROVE": "Approve",
+      "REASSESS": "Reassess",
+      "REJECT": "Reject"
+    }
+  },
+  "languages": {
+    "ur": "Urdu",
+    "en": "English",
+    "ar": "Arabic",
+    "pa": "Punjabi",
+    "ps": "Pashto",
+    "sd": "Sindhi"
+  },
+  "problems": {
+    "already-onboarded": "Your account is already set up.",
+    "validation-failed": "Some details are not valid. Please check the form.",
+    "guardian-required": "Learners under 18 need a parent or guardian’s details.",
+    "otp-resend-too-soon": "Please wait a moment before asking for a new code.",
+    "otp-invalid": "That code is not right. Check the SMS and try again.",
+    "otp-expired": "That code has expired. Ask for a new one.",
+    "otp-too-many-attempts": "Too many tries. Ask for a new code.",
+    "teacher-not-found": "This Ustad could not be found.",
+    "api-unavailable": "We could not reach Quran Class just now. Please try again in a moment.",
+    "not-signed-in": "Please sign in again.",
+    "server-error": "Something went wrong on our side. Please try again.",
+    "request-failed": "That didn’t work. Please try again.",
+    "unexpected": "Something went wrong. Please try again.",
+    "agreement-not-pending": "There is no agreement waiting for you.",
+    "already-teacher": "You are already an Ustad on Quran Class.",
+    "application-changed": "The application changed in the meantime. Reload the page and try again.",
+    "application-incomplete": "Some required items are still missing.",
+    "application-not-editable": "This application can no longer be changed.",
+    "application-not-found": "We couldn’t find this application.",
+    "application-not-in-review": "Start the review first.",
+    "application-open": "You already have an application in progress.",
+    "application-transition-not-allowed": "That step isn’t possible in the application’s current status.",
+    "approval-blocked": "This Ustad can’t be approved yet.",
+    "certificate-not-found": "Choose a certificate uploaded to this application.",
+    "cnic-in-use": "This CNIC is already used by another Ustad account.",
+    "cnic-not-provided": "The applicant hasn’t entered a CNIC.",
+    "document-accepted": "This document has been accepted and can’t be removed.",
+    "document-not-found": "This document no longer exists.",
+    "document-wrong-format": "This file type doesn’t fit that document. Photos must be images, and the introduction must be a video.",
+    "feature-flag-not-found": "This feature flag doesn’t exist.",
+    "file-not-found": "The upload could not be found. Please try again.",
+    "file-not-owned": "This file belongs to another account.",
+    "file-not-ready": "The file hasn’t finished uploading. Please try again.",
+    "file-not-scanned": "The file hasn’t passed the malware scan yet.",
+    "file-wrong-purpose": "This file was uploaded for something else.",
+    "interview-not-found": "This interview no longer exists.",
+    "interview-not-scheduled": "This interview is no longer scheduled.",
+    "interviewer-not-allowed": "The interviewer must be staff with the interviews permission.",
+    "mfa-required": "This action needs two-factor sign-in. Sign in again with your second factor.",
+    "not-the-interviewer": "Only the assigned interviewer can submit this assessment.",
+    "onboarding-required": "Finish setting up your account first.",
+    "permission-required": "You don’t have permission to do this.",
+    "qualification-not-found": "This qualification no longer exists.",
+    "rank-override-reason-required": "Give a reason for changing the rank.",
+    "reapplication-too-soon": "You can’t apply again yet.",
+    "role-required": "Your account can’t do this.",
+    "setting-invalid": "That value isn’t allowed for this setting.",
+    "setting-not-found": "This setting doesn’t exist.",
+    "storage-unavailable": "File storage isn’t available right now. Please try again shortly.",
+    "teacher-changed": "This Ustad changed in the meantime. Reload the page and try again.",
+    "teacher-deactivated": "This Ustad account has been deactivated.",
+    "teacher-not-approved": "This Ustad profile isn’t approved yet.",
+    "teacher-profile-not-found": "There is no Ustad profile for this account.",
+    "teacher-transition-not-allowed": "That isn’t possible in the Ustad’s current status.",
+    "too-many-documents": "You have reached the maximum number of documents.",
+    "too-many-qualifications": "You have reached the maximum number of qualifications.",
+    "upload-mismatch": "The uploaded file doesn’t match what was announced. Please try again.",
+    "upload-missing": "The file didn’t arrive. Please upload it again.",
+    "upload-not-allowed": "This file type or size isn’t accepted."
+  },
+  "errors": {
+    "notFoundMetaTitle": "Page not found",
+    "notFoundCode": "404",
+    "notFoundTitle": "This page isn’t in our register.",
+    "notFoundBody": "The link may be old, or the page may have moved. Start again from the home page, or find an Ustad.",
+    "errorTitle": "Something went wrong on our side",
+    "errorBody": "Please try again. If it keeps happening, tell us the reference below.",
+    "reference": "Reference: {digest}"
+  },
+  "application": {
+    "metaTitle": "Your application",
+    "eyebrow": "Become an Ustad",
+    "title": "Your application",
+    "startTitle": "Apply to teach on Quran Class",
+    "stepOf": "Step {step} of {total}",
+    "saving": "Saving…",
+    "saveContinue": "Save and continue",
+    "continue": "Continue",
+    "stepsLabel": "Application steps",
+    "progress": "{done} of {total} sections complete",
+    "stepDone": "(complete)",
+    "steps": {
+      "profile": "About you",
+      "teaching": "Teaching",
+      "qualifications": "Qualifications",
+      "documents": "Documents",
+      "references": "References",
+      "payout": "Payout account",
+      "review": "Review and submit"
+    },
+    "documentsRequired": {
+      "title": "We need a few more documents",
+      "body": "Replace or add what the reviewer asked for, then resubmit from the last step. Everything else you sent is kept."
+    },
+    "profile": {
+      "title": "About you",
+      "description": "Your name as students will see it, and the identity details we verify. Your CNIC is stored encrypted and shown only to verification staff.",
+      "displayName": "Display name",
+      "displayNameHint": "Shown on your public profile, for example “Qari Ahmed Raza”.",
+      "gender": "Gender",
+      "genderHint": "Families can filter by the gender of the Ustad.",
+      "dateOfBirth": "Date of birth",
+      "cnic": "CNIC number",
+      "cnicHint": "13 digits, as printed on your card.",
+      "cnicSaved": "Saved, ending {last4}. Enter it again only to change it.",
+      "city": "City",
+      "country": "Country",
+      "phone": "Mobile number",
+      "phoneVerified": "Verified",
+      "phoneNotVerified": "Not verified",
+      "errorName": "Enter a name of at least 2 characters.",
+      "errorDateOfBirth": "Enter your date of birth.",
+      "errorCity": "Enter your city.",
+      "errorCnic": "Enter all 13 digits of your CNIC."
+    },
+    "teaching": {
+      "title": "Teaching",
+      "description": "What you teach, to whom and in which languages. This becomes your profile once you are approved.",
+      "specializations": "What do you teach?",
+      "languages": "Languages you teach in",
+      "ageGroups": "Age groups",
+      "years": "Years of teaching experience",
+      "institute": "Madrasa or institute",
+      "instituteHint": "Where you studied or teach now. Optional.",
+      "headline": "Headline",
+      "headlineHint": "{count, plural, one {# character} other {# characters}} left. One line that sums up your teaching.",
+      "bio": "About you",
+      "bioHint": "{count, plural, one {# character} other {# characters}} left. Your training, teaching style and whom you teach best.",
+      "experience": "Teaching experience",
+      "experienceHint": "Where and whom you have taught. Optional.",
+      "feeLegend": "Expected fee",
+      "feeHint": "What you would like to charge, in Pakistani rupees. Staff confirm your rates when they approve you. Fill in at least one.",
+      "hourlyFee": "Per hour",
+      "monthlyFee": "Per month",
+      "timezone": "Your time zone",
+      "availability": "Availability",
+      "availabilityHint": "For example “Weekdays after Asr, weekend mornings”. Optional.",
+      "errorSpecializations": "Choose at least one subject.",
+      "errorLanguages": "Choose at least one language.",
+      "errorAgeGroups": "Choose at least one age group.",
+      "errorYears": "Enter a whole number from 0 to 80.",
+      "errorBio": "Tell families about yourself.",
+      "errorFee": "Enter an hourly or a monthly fee.",
+      "errorFeeNumber": "Enter amounts as numbers, for example 1500."
+    },
+    "qualifications": {
+      "title": "Qualifications",
+      "description": "Hifz, Qirat, Tajweed, Ijazah, Alim and other credentials. Attach a certificate where you have one; staff verify each item.",
+      "empty": "No qualifications added yet. Add at least one.",
+      "full": "You have added the maximum of {max} qualifications.",
+      "addTitle": "Add a qualification",
+      "type": "Type",
+      "titleField": "Title",
+      "titleHint": "For example “Hifz-ul-Quran” or “Ijazah in Hafs ʿan ʿAsim”.",
+      "institution": "Institution",
+      "year": "Year",
+      "certificate": "Certificate",
+      "certificateHint": "Choose an uploaded certificate, or upload one below.",
+      "noCertificate": "No certificate",
+      "uploadCertificate": "Upload a certificate",
+      "adding": "Adding…",
+      "add": "Add qualification",
+      "added": "{title} was added.",
+      "removed": "{title} was removed.",
+      "remove": "Remove {title}",
+      "noDetails": "No institution or year given",
+      "linkedCertificate": "Certificate: {name}",
+      "noCertificateLinked": "No certificate attached",
+      "verified": "Verified",
+      "errorTitle": "Enter a title of at least 2 characters.",
+      "errorYear": "Enter a year from 1900 to this year."
+    },
+    "documents": {
+      "title": "Documents",
+      "description": "A clear photo of you and both sides of your CNIC are required. Certificates and a short introduction video help families choose you.",
+      "full": "You have uploaded the maximum of {max} documents. Remove one to add another.",
+      "required": "Required",
+      "optional": "Optional",
+      "upload": "Upload",
+      "replace": "Replace",
+      "add": "Add a file",
+      "type": {
+        "PHOTO": "Profile photo",
+        "CNIC_FRONT": "CNIC, front",
+        "CNIC_BACK": "CNIC, back",
+        "CERTIFICATE": "Certificate",
+        "INTRO_VIDEO": "Introduction video",
+        "OTHER": "Other document"
+      },
+      "about": {
+        "PHOTO": "A recent, front-facing photo for your public profile.",
+        "CNIC_FRONT": "A clear scan or photo of the front of your CNIC.",
+        "CNIC_BACK": "A clear scan or photo of the back of your CNIC.",
+        "CERTIFICATE": "Sanad, Ijazah or other certificates. You can link them to qualifications.",
+        "INTRO_VIDEO": "One or two minutes introducing yourself and reciting. Shown on your profile.",
+        "OTHER": "Anything else that supports your application."
+      },
+      "types": {
+        "image": "JPG, PNG or WebP",
+        "document": "PDF, JPG, PNG or WebP",
+        "video": "MP4 or WebM"
+      },
+      "hint": "{types}, up to {max}",
+      "errorType": "This file type is not accepted. Use {types}.",
+      "errorSize": "This file is larger than {max}.",
+      "errorUpload": "The upload did not finish. Check your connection and try again.",
+      "uploadingNamed": "Uploading {name}",
+      "percent": "{percent}%",
+      "finishing": "Checking the file…",
+      "progressLabel": "Uploading {name}",
+      "cancel": "Cancel upload",
+      "cancelled": "Upload cancelled.",
+      "uploaded": "{name} was uploaded.",
+      "removed": "{name} was removed.",
+      "remove": "Remove {name}",
+      "status": {
+        "PENDING": "Waiting for review",
+        "ACCEPTED": "Accepted",
+        "REJECTED": "Needs replacing"
+      },
+      "reviewNote": "Reviewer’s note: {note}"
+    },
+    "references": {
+      "title": "References",
+      "description": "Up to five people who know your teaching or character, such as your teacher, a madrasa head or a community elder. We may contact them.",
+      "referenceN": "Reference {n}",
+      "remove": "Remove reference {n}",
+      "name": "Full name",
+      "relation": "How they know you",
+      "relationPlaceholder": "For example: my teacher",
+      "phone": "Mobile number",
+      "email": "Email (optional)",
+      "add": "Add another reference",
+      "errorName": "Enter their name.",
+      "errorRelation": "Say how they know you.",
+      "errorPhone": "Enter the number with the country code, for example +923001234567.",
+      "errorEmail": "Enter a valid email address.",
+      "errorAtLeastOne": "Add at least one reference."
+    },
+    "payout": {
+      "title": "Payout account",
+      "description": "Where we send your earnings. Only the last four digits are shown again.",
+      "method": "Payment method",
+      "accountTitle": "Account title",
+      "accountTitleHint": "The name the account is registered in.",
+      "iban": "IBAN or account number",
+      "wallet": "Wallet number",
+      "ibanHint": "For example PK36SCBL0000001123456702.",
+      "walletHint": "The mobile number of your wallet.",
+      "savedNumber": "Saved, ending {last4}. Enter a new number only to change it.",
+      "bankName": "Bank name",
+      "privacy": "The full number is stored encrypted and used only for payouts.",
+      "errorTitle": "Enter the account title.",
+      "errorIban": "Enter a valid IBAN or account number.",
+      "errorWallet": "Enter a valid wallet number.",
+      "errorBank": "Enter the bank name."
+    },
+    "missing": {
+      "displayName": "Display name",
+      "dateOfBirth": "Date of birth",
+      "city": "City",
+      "country": "Country",
+      "cnic": "CNIC number",
+      "phoneVerified": "Verified mobile number",
+      "specializations": "Subjects you teach",
+      "languages": "Teaching languages",
+      "ageGroups": "Age groups",
+      "bio": "About you",
+      "expectedFee": "Expected fee",
+      "qualifications": "At least one qualification",
+      "documents_PHOTO": "Profile photo",
+      "documents_CNIC_FRONT": "CNIC, front",
+      "documents_CNIC_BACK": "CNIC, back",
+      "references": "At least one reference",
+      "payoutAccount": "Payout account"
+    },
+    "review": {
+      "title": "Review and submit",
+      "titleResubmit": "Review and resubmit",
+      "description": "Check that nothing is missing, accept the agreements and send your application for review.",
+      "descriptionResubmit": "Once the requested documents are in, resubmit. The reviewer picks up where they left off.",
+      "allSet": "Everything is in place.",
+      "stillMissing": "{count, plural, one {# item is} other {# items are}} still missing.",
+      "complete": "complete",
+      "incomplete": "incomplete",
+      "fix": "Go to {step}",
+      "agreements": "Agreements",
+      "agreement": "I have read and accept the <link>Ustad agreement</link>.",
+      "conduct": "I will follow the <link>code of conduct</link>, including the child-safety rules.",
+      "afterSubmit": "After you submit, the form is locked while we review it. We usually reply within a few working days.",
+      "submit": "Submit application",
+      "resubmit": "Resubmit application",
+      "submitting": "Submitting…",
+      "errorAgreements": "Accept both agreements to submit."
+    },
+    "start": {
+      "needsTitle": "Before you begin",
+      "needsBody": "The form takes about 15 minutes and saves as you go, so you can finish later.",
+      "needs": {
+        "cnic": "Your CNIC",
+        "photo": "A clear, recent photo",
+        "certificates": "Sanad, Ijazah or other certificates",
+        "references": "One to five references",
+        "payout": "A bank account or a JazzCash or Easypaisa wallet"
+      },
+      "timeNote": "Review usually takes a few working days, followed by a short recitation and teaching interview.",
+      "formTitle": "Start your application",
+      "displayName": "Display name",
+      "displayNameHint": "As students will see it. You can change it later.",
+      "gender": "Gender",
+      "genderHint": "Families can filter by the gender of the Ustad.",
+      "choose": "Choose",
+      "start": "Start application",
+      "starting": "Starting…",
+      "errorRequired": "Enter your name and choose a gender."
+    },
+    "status": {
+      "submittedOn": "Submitted on {date}",
+      "reviewNote": "A reviewer checks your documents, qualifications and references.",
+      "interviewNote": "A short interview on recitation, Tajweed and teaching.",
+      "decisionNote": "We confirm your rank and rates, then you accept the agreement.",
+      "rejectedNote": "This application was not approved.",
+      "timeline": "Progress",
+      "stage": {
+        "submitted": "Submitted",
+        "review": "Review",
+        "interview": "Interview",
+        "decision": "Decision"
+      },
+      "stageDone": "done",
+      "stageNow": "in progress",
+      "stageLater": "not started",
+      "stageRejected": "not approved",
+      "whatYouSent": "What you sent",
+      "sentDocuments": "Documents",
+      "sentQualifications": "Qualifications",
+      "sentReferences": "References",
+      "interviewEyebrow": "Interview booked",
+      "interviewTitle": "Your interview",
+      "when": "When",
+      "where": "Where",
+      "duration": "{minutes} minutes",
+      "modeNote": {
+        "IN_PLATFORM": "Online, in Quran Class. We will send the joining details before it starts.",
+        "EXTERNAL_LINK": "Online. Use the link below at the time of the interview.",
+        "IN_PERSON": "In person. Staff will confirm the address with you."
+      },
+      "joinInterview": "Open meeting link",
+      "opensNewTab": "(opens in a new tab)",
+      "timeZoneNote": "Times are shown in your time zone, {timeZone}.",
+      "rejectedEyebrow": "Decision",
+      "rejectedTitle": "Your application was not approved",
+      "rejectedBody": "You can apply again after the waiting period.",
+      "reapply": "Apply again",
+      "reapplying": "Checking…",
+      "reapplyFrom": "You can apply again from {date}.",
+      "approvedEyebrow": "Approved",
+      "approvedTitle": "Mubarak, you are approved",
+      "approvedBody": "Accept the Ustad agreement to publish your profile.",
+      "approvedAction": "Review and accept",
+      "submitted": {
+        "eyebrow": "Submitted",
+        "title": "We have your application",
+        "body": "A reviewer will open it soon. We will message you if anything is needed."
+      },
+      "review": {
+        "eyebrow": "Under review",
+        "title": "Your application is being reviewed",
+        "body": "A reviewer is checking your documents, qualifications and references. The interview comes next."
+      },
+      "completed": {
+        "eyebrow": "Interview done",
+        "title": "Final decision pending",
+        "body": "Thank you for the interview. Staff are confirming your rank and rates."
+      }
+    }
+  },
+  "ustadProfile": {
+    "metaTitle": "Your profile",
+    "eyebrow": "Teaching",
+    "title": "Your profile",
+    "missingTitle": "No Ustad profile yet",
+    "missingBody": "Your profile appears here once your application is approved.",
+    "viewPublic": "View public profile",
+    "yes": "Yes",
+    "no": "No",
+    "blocked": {
+      "SUSPENDED": "Your profile is suspended",
+      "DEACTIVATED": "Your profile is deactivated",
+      "contact": "Contact support if you have questions."
+    },
+    "facts": {
+      "title": "Rank and rates",
+      "status": "Status",
+      "rank": "Rank",
+      "hourly": "Hourly rate",
+      "monthly": "Monthly rate",
+      "trial": "Trial classes",
+      "approved": "Approved",
+      "agreement": "Agreement accepted",
+      "note": "Quran Class staff set your rank and rates. Contact support to request a change."
+    },
+    "agreement": {
+      "eyebrow": "One last step",
+      "title": "Accept the Ustad agreement",
+      "body": "Your rank and rates are set. Once you accept, your profile goes live and families can book you.",
+      "accept": "I have read and accept the <link>Ustad agreement</link> (version {version}).",
+      "submit": "Accept and publish",
+      "accepting": "Publishing…",
+      "accepted": "Your profile is live.",
+      "errorRequired": "Tick the box to accept the agreement."
+    },
+    "form": {
+      "bookingsTitle": "Accepting new bookings",
+      "bookingsOn": "Families can send you booking requests.",
+      "bookingsOff": "Paused. Your profile stays visible, but new requests are off. Existing classes continue.",
+      "bookingsLocked": "You can pause bookings once your profile is live.",
+      "resumed": "Bookings resumed.",
+      "paused": "Bookings paused.",
+      "publicTitle": "Public profile",
+      "publicBody": "Shown on your profile page. Keep it accurate; staff may review changes.",
+      "headline": "Headline",
+      "bio": "About you",
+      "remaining": "{count, plural, one {# character} other {# characters}} left",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "saved": "Profile saved."
+    }
+  },
+  "review": {
+    "eyebrow": "Admin",
+    "forbiddenTitle": "You don’t have access to this module",
+    "forbiddenBody": "Ask a super admin to grant the permission you need.",
+    "detailTitle": "Teacher application",
+    "backToQueue": "All applications",
+    "submittedOn": "Submitted {date}",
+    "duplicateCnic": "Another application uses the same CNIC. Check identity carefully before approving.",
+    "documentsRequested": "Documents requested: {note}",
+    "years": "{years, plural, one {# year} other {# years}}",
+    "you": "You",
+    "verified": "Verified",
+    "certificateAttached": "certificate attached",
+    "noQualifications": "No qualifications listed.",
+    "noReferences": "No references given.",
+    "noInterviews": "No interviews yet.",
+    "needsInterviewPermission": "Scheduling needs the interviews permission.",
+    "noPayout": "No payout account given.",
+    "section": {
+      "applicant": "Applicant",
+      "teaching": "Teaching",
+      "documents": "Documents",
+      "qualifications": "Qualifications",
+      "references": "References",
+      "interviews": "Interviews",
+      "checks": "Verification checks",
+      "history": "History",
+      "payout": "Payout account"
+    },
+    "field": {
+      "fullName": "Account name",
+      "email": "Email",
+      "phone": "Phone",
+      "cnic": "CNIC",
+      "gender": "Gender",
+      "dateOfBirth": "Date of birth",
+      "location": "Location",
+      "timezone": "Time zone",
+      "specializations": "Teaches",
+      "languages": "Languages",
+      "ageGroups": "Age groups",
+      "experience": "Experience",
+      "expectedHourly": "Expected hourly fee",
+      "expectedMonthly": "Expected monthly fee",
+      "headline": "Headline",
+      "bio": "About",
+      "experienceSummary": "Experience details",
+      "availability": "Availability",
+      "created": "Started",
+      "submitted": "Submitted",
+      "reviewStarted": "Review started",
+      "reviewer": "Reviewer",
+      "decided": "Decided",
+      "decisionReason": "Decision reason",
+      "payoutMethod": "Method",
+      "accountTitle": "Account title",
+      "accountNumber": "Account number",
+      "bankName": "Bank"
+    },
+    "queue": {
+      "filterLabel": "Filter by status",
+      "all": "All",
+      "emptyTitle": "Nothing here",
+      "emptyBody": "No applications have this status right now.",
+      "caption": "Teacher applications",
+      "applicant": "Applicant",
+      "teaches": "Teaches",
+      "submitted": "Submitted",
+      "status": "Status",
+      "open": "Open",
+      "mine": "· yours",
+      "first": "First page",
+      "next": "Next page"
+    },
+    "actions": {
+      "startReview": "Start review",
+      "starting": "Starting…",
+      "reviewStarted": "Review started. The checks are ready.",
+      "requestDocuments": "Request documents",
+      "requestTitle": "Request documents",
+      "requestDescription": "The applicant can edit the application again and resubmit. Say exactly what is needed.",
+      "requestLabel": "Message to the applicant",
+      "requestConfirm": "Send request",
+      "requested": "Documents requested.",
+      "reject": "Reject",
+      "rejectTitle": "Reject this application",
+      "rejectDescription": "The applicant sees this reason. Any scheduled interview is cancelled. They can apply again after the waiting period.",
+      "rejectLabel": "Reason",
+      "rejectConfirm": "Reject application",
+      "rejected": "Application rejected."
+    },
+    "dialog": {
+      "errorReason": "Write at least 3 characters.",
+      "working": "Saving…"
+    },
+    "cnic": {
+      "none": "Not entered",
+      "reveal": "Reveal",
+      "confirmTitle": "Reveal the full CNIC?",
+      "confirmBody": "Your name and the time are recorded in the audit log. Reveal it only when you need to verify identity.",
+      "confirm": "Reveal and log",
+      "revealing": "Revealing…"
+    },
+    "documents": {
+      "none": "No documents uploaded.",
+      "notScanned": "not scanned yet",
+      "note": "Note: {note}",
+      "view": "View",
+      "opensNewTab": "(opens in a new tab)",
+      "accept": "Accept",
+      "accepted": "Document accepted.",
+      "reject": "Reject",
+      "rejectTitle": "Reject: {type}",
+      "rejectDescription": "The applicant sees your note when you request documents.",
+      "rejectLabel": "Note to the applicant",
+      "rejectConfirm": "Reject document",
+      "rejected": "Document rejected."
+    },
+    "checks": {
+      "passed": "{passed} of {total} passed",
+      "notEditable": "Start the review to record checks.",
+      "notes": "Notes",
+      "notesPlaceholder": "Notes (optional)",
+      "checkedAt": "Recorded {date}",
+      "notChecked": "Not recorded yet",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "{type} check saved."
+    },
+    "schedule": {
+      "title": "Schedule an interview",
+      "interviewer": "Interviewer’s user ID",
+      "interviewerHint": "Staff with the interviews permission. A staff directory comes later.",
+      "assignMe": "Assign to me",
+      "assignReviewer": "Assign to the reviewer",
+      "when": "Date and time",
+      "whenHint": "In your time zone, {timeZone}.",
+      "duration": "Length",
+      "minutes": "{minutes} minutes",
+      "mode": "How",
+      "meetingUrl": "Meeting link",
+      "submit": "Schedule",
+      "scheduling": "Scheduling…",
+      "scheduled": "Interview scheduled. The applicant can see it now.",
+      "errorInterviewer": "Enter a valid user ID.",
+      "errorWhen": "Choose a time in the future.",
+      "errorUrl": "Enter a link that starts with https://."
+    },
+    "interview": {
+      "meta": "{minutes} min · {mode}",
+      "interviewerYou": "Interviewer: you",
+      "interviewer": "Interviewer: {id}",
+      "openLink": "Open meeting link",
+      "cancelled": "Cancelled: {reason}",
+      "cancel": "Cancel",
+      "cancelTitle": "Cancel this interview",
+      "cancelDescription": "The application goes back to review so you can schedule again.",
+      "cancelLabel": "Reason",
+      "cancelConfirm": "Cancel interview",
+      "cancelDone": "Interview cancelled.",
+      "onlyInterviewer": "Only the assigned interviewer or an approver can record the assessment."
+    },
+    "assessment": {
+      "title": "Assessment",
+      "weight": "{weight}%",
+      "sliderLabel": "{criterion} score",
+      "safeguarding": "Safeguarding check passed: the applicant understood and accepted the child-safety rules.",
+      "critical": "Critical failure, such as serious recitation errors or unsafe conduct. This blocks approval.",
+      "criticalNote": "What happened",
+      "recommendation": "Recommendation",
+      "notes": "Notes for the approver",
+      "liveScore": "Weighted score",
+      "rankPreview": "Rank: {rank}",
+      "blocked": "With these answers, approval will be blocked.",
+      "submit": "Submit assessment",
+      "submitting": "Submitting…",
+      "submitted": "Assessment recorded.",
+      "errorCriticalNote": "Describe the critical failure.",
+      "errorRecommendation": "Choose a recommendation.",
+      "safeguardingPassed": "Safeguarding passed",
+      "safeguardingFailed": "Safeguarding not passed",
+      "criticalFailure": "Critical failure",
+      "recommended": "Recommended: {recommendation}"
+    },
+    "criterion": {
+      "recitation": "Recitation",
+      "tajweed": "Tajweed",
+      "teaching": "Teaching ability",
+      "communication": "Communication",
+      "experience": "Experience",
+      "professionalism": "Professionalism",
+      "technical": "Technical readiness"
+    },
+    "approve": {
+      "title": "Approve as Ustad",
+      "scored": "The interview scored {rank}.",
+      "notScored": "No assessment yet.",
+      "blockedTitle": "Approval is blocked until:",
+      "rank": "Rank",
+      "offersTrial": "Offers trial classes",
+      "overrideReason": "Why a different rank?",
+      "rates": "Approved rates",
+      "ratesHint": "In Pakistani rupees, prefilled with what the applicant asked for. Set at least one.",
+      "hourly": "Per hour",
+      "monthly": "Per month",
+      "submit": "Approve",
+      "approving": "Approving…",
+      "approved": "Approved. The Ustad must now accept the agreement.",
+      "errorReason": "Give a reason for changing the rank.",
+      "errorRates": "Set an hourly or a monthly rate.",
+      "errorRateNumber": "Enter rates as numbers, for example 1500."
+    },
+    "blocker": {
+      "interview-not-completed": "The interview is not completed.",
+      "assessment-missing": "No assessment is recorded.",
+      "not-qualified": "The interview score is below the Certified threshold.",
+      "critical-failure": "The assessment recorded a critical failure.",
+      "safeguarding-failed": "The safeguarding question in the interview did not pass.",
+      "safeguarding-check-failed": "The safeguarding verification check failed.",
+      "check-identity-not-passed": "The identity check has not passed.",
+      "check-documents-not-passed": "The documents check has not passed.",
+      "check-qualifications-not-passed": "The qualifications check has not passed.",
+      "check-references-not-passed": "The references check has not passed.",
+      "check-safeguarding-not-passed": "The safeguarding check has not passed."
+    },
+    "interviews": {
+      "toSchedule": "To schedule",
+      "toScheduleHint": "Under review and ready for an interview.",
+      "scheduled": "Scheduled",
+      "scheduledHint": "Booked. Score them after the call.",
+      "toDecide": "To decide",
+      "toDecideHint": "Assessed. Approve, reassess or reject.",
+      "empty": "Nothing here",
+      "submitted": "Submitted {date}",
+      "needsReviewTitle": "You also need the review permission",
+      "needsReview": "Interview lists come from teacher applications. Ask a super admin for the applications review permission."
+    },
+    "ustads": {
+      "filterLabel": "Filter by status",
+      "all": "All",
+      "emptyTitle": "No Ustads here",
+      "emptyBody": "No Ustads have this status.",
+      "caption": "Ustads",
+      "name": "Ustad",
+      "rank": "Rank",
+      "rates": "Rates",
+      "status": "Status",
+      "actions": "Actions",
+      "approvedOn": "Approved {date}",
+      "paused": "bookings paused",
+      "perHour": "{amount} per hour",
+      "perMonth": "{amount} per month",
+      "next": "Next page",
+      "approveOnlyTitle": "Approve from the application",
+      "approveOnlyBody": "You approve Ustads from their application after the interview. Managing existing Ustads needs the manage permission.",
+      "suspend": "Suspend",
+      "suspendTitle": "Suspend {name}",
+      "suspendDescription": "Their profile is hidden and they can’t take new bookings until reinstated.",
+      "suspendConfirm": "Suspend",
+      "suspended": "{name} was suspended.",
+      "reinstate": "Reinstate",
+      "reinstateTitle": "Reinstate {name}?",
+      "reinstateDescription": "Their profile returns to how it was before the suspension.",
+      "reinstateConfirm": "Reinstate",
+      "reinstated": "{name} was reinstated.",
+      "working": "Saving…",
+      "deactivate": "Deactivate",
+      "deactivateTitle": "Deactivate {name}",
+      "deactivateDescription": "This is permanent. The profile leaves the catalog and can’t be reinstated.",
+      "deactivateConfirm": "Deactivate permanently",
+      "deactivated": "{name} was deactivated.",
+      "reason": "Reason (recorded in the audit log)"
+    }
+  },
+  "settings": {
+    "intro": "The policies the platform runs on. Changes apply at once and are recorded in the audit log.",
+    "sectionsLabel": "Settings sections",
+    "group": {
+      "teachers": "Ustads",
+      "students": "Students",
+      "booking": "Booking",
+      "trial": "Trial classes",
+      "finance": "Finance",
+      "cancellation": "Cancellation",
+      "classes": "Classes",
+      "attendance": "Attendance",
+      "reviews": "Reviews",
+      "notifications": "Notifications",
+      "moderation": "Moderation",
+      "otp": "Phone codes",
+      "legal": "Legal versions",
+      "other": "Other",
+      "flags": "Feature flags"
+    },
+    "unit": {
+      "years": "{count, plural, one {# year} other {# years}}",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "hours": "{count, plural, one {# hour} other {# hours}}",
+      "minutes": "{count, plural, one {# minute} other {# minutes}}",
+      "seconds": "{count, plural, one {# second} other {# seconds}}",
+      "weeks": "{count, plural, one {# week} other {# weeks}}",
+      "count": "{count}",
+      "percent": "{count}%"
+    },
+    "unitShort": {
+      "years": "yrs",
+      "days": "days",
+      "hours": "hrs",
+      "minutes": "min",
+      "seconds": "sec",
+      "weeks": "wks",
+      "count": "#",
+      "percent": "%"
+    },
+    "on": "On",
+    "off": "Off",
+    "none": "None",
+    "saved": "{label} saved.",
+    "resetDone": "{label} reset to the default.",
+    "errorJson": "Enter valid JSON.",
+    "errorRange": "Enter a number from {min} to {max}.",
+    "errorListEmpty": "Add at least one value.",
+    "errorListFull": "At most {max} values.",
+    "errorVersion": "Enter a version.",
+    "removeItem": "Remove {item}",
+    "addItemLabel": "Add a value in minutes",
+    "minutesPlaceholder": "Minutes",
+    "add": "Add",
+    "isDefault": "Default value",
+    "changedFrom": "Changed. Default: {value}",
+    "save": "Save",
+    "saving": "Saving…",
+    "reset": "Reset to default",
+    "changed": "changed",
+    "flagOn": "{label} turned on.",
+    "flagOff": "{label} turned off.",
+    "option": {
+      "WEEKLY": "Weekly",
+      "MONTHLY": "Monthly"
+    },
+    "scoring": {
+      "weights": "Criterion weights",
+      "total": "Total {total} of 100",
+      "thresholds": "Minimum score for each rank",
+      "errorRising": "Thresholds must rise: Certified, then Advanced, then Expert.",
+      "below": "Below {certified} is not qualified.",
+      "save": "Save scoring",
+      "saving": "Saving…"
+    },
+    "key": {
+      "students": {
+        "adultAge": {
+          "label": "Adult age",
+          "description": "Learners this age or older need no guardian."
+        }
+      },
+      "teachers": {
+        "reapplicationDays": {
+          "label": "Reapplication wait",
+          "description": "Days a rejected applicant waits before applying again."
+        },
+        "interviewScoring": {
+          "label": "Interview scoring",
+          "description": "Weights of the seven interview criteria, and the score each rank needs."
+        }
+      },
+      "finance": {
+        "commissionBasisPoints": {
+          "label": "Platform commission",
+          "description": "Default share of each payment that Quran Class keeps."
+        },
+        "settlementCycle": {
+          "label": "Settlement cycle",
+          "description": "How often Ustad earnings are settled."
+        },
+        "settlementHoldDays": {
+          "label": "Settlement hold",
+          "description": "Days before an earning can be withdrawn."
+        },
+        "minPayoutMinor": {
+          "label": "Minimum withdrawal",
+          "description": "The smallest amount an Ustad can withdraw."
+        }
+      },
+      "trial": {
+        "enabled": {
+          "label": "Trial classes",
+          "description": "Whether students can book a trial class."
+        },
+        "durationMinutes": {
+          "label": "Trial length",
+          "description": "Length of a trial class."
+        },
+        "perStudent": {
+          "label": "Trials per student",
+          "description": "How many trials each student may take."
+        },
+        "priceMinor": {
+          "label": "Trial price",
+          "description": "Price of a trial class. Zero makes it free."
+        }
+      },
+      "booking": {
+        "allowedDurations": {
+          "label": "Class lengths",
+          "description": "Lengths students can choose when booking."
+        },
+        "requestTtlHours": {
+          "label": "Request expiry",
+          "description": "Hours an Ustad has to answer a booking request."
+        },
+        "paymentHoldHours": {
+          "label": "Payment hold",
+          "description": "Hours slots stay held while the student pays."
+        },
+        "minLeadHours": {
+          "label": "Minimum notice",
+          "description": "Hours between a request and its first class."
+        },
+        "periodWeeks": {
+          "label": "Billing period",
+          "description": "Weeks in one monthly billing period."
+        },
+        "monthlyBaseSessionsPerWeek": {
+          "label": "Monthly rate: classes per week",
+          "description": "Classes per week that an Ustad’s monthly rate covers."
+        },
+        "monthlyBaseDurationMinutes": {
+          "label": "Monthly rate: class length",
+          "description": "Class length that an Ustad’s monthly rate covers."
+        },
+        "renewalNoticeSessions": {
+          "label": "Renewal notice",
+          "description": "Remaining classes that trigger the renewal invoice."
+        }
+      },
+      "reviews": {
+        "minCompletedSessions": {
+          "label": "Classes before a review",
+          "description": "Completed classes needed before a booking can be reviewed."
+        }
+      },
+      "cancellation": {
+        "noticeHours": {
+          "label": "Free cancellation notice",
+          "description": "Notice needed to cancel a class without charge."
+        }
+      },
+      "classes": {
+        "earlyJoinMinutes": {
+          "label": "Early join",
+          "description": "Minutes before the start that a room opens."
+        }
+      },
+      "attendance": {
+        "graceMinutes": {
+          "label": "No-show grace",
+          "description": "Minutes before a missing party counts as a no-show."
+        },
+        "lateThresholdMinutes": {
+          "label": "Late after",
+          "description": "Minutes after the start that count as late."
+        },
+        "minEligiblePercent": {
+          "label": "Attendance for a completed class",
+          "description": "Share of the class both must attend for it to count."
+        },
+        "studentNoShowPaysTeacher": {
+          "label": "Student no-show pays the Ustad",
+          "description": "Count a student no-show as a taught class for the Ustad."
+        }
+      },
+      "notifications": {
+        "reminderOffsetsMinutes": {
+          "label": "Class reminders",
+          "description": "When reminders go out before a class."
+        }
+      },
+      "moderation": {
+        "showObserverPresence": {
+          "label": "Show observer presence",
+          "description": "Show a live indicator in class while a moderator listens."
+        }
+      },
+      "otp": {
+        "ttlMinutes": {
+          "label": "Code lifetime",
+          "description": "How long a phone code stays valid."
+        },
+        "maxAttempts": {
+          "label": "Code attempts",
+          "description": "Wrong codes allowed before a new one is needed."
+        },
+        "resendSeconds": {
+          "label": "Resend wait",
+          "description": "Wait before a new phone code can be sent."
+        }
+      },
+      "legal": {
+        "termsVersion": {
+          "label": "Terms version",
+          "description": "Version of the terms and conditions that users accept."
+        },
+        "privacyVersion": {
+          "label": "Privacy policy version",
+          "description": "Version of the privacy policy that users accept."
+        },
+        "monitoringVersion": {
+          "label": "Monitoring disclosure version",
+          "description": "Version of the class-monitoring disclosure."
+        },
+        "guardianConsentVersion": {
+          "label": "Guardian consent version",
+          "description": "Version of the guardian consent."
+        },
+        "teacherAgreementVersion": {
+          "label": "Ustad agreement version",
+          "description": "Version of the agreement Ustads accept."
+        },
+        "codeOfConductVersion": {
+          "label": "Code of conduct version",
+          "description": "Version of the code of conduct."
+        },
+        "bookingAgreementVersion": {
+          "label": "Booking agreement version",
+          "description": "Version of the student–Ustad booking agreement."
+        }
+      }
+    },
+    "flag": {
+      "classroom": {
+        "recording": {
+          "label": "Class recording",
+          "description": "Recording of classes with consent. Planned for a later phase."
+        }
+      },
+      "payments": {
+        "gateways": {
+          "label": "Payment gateways",
+          "description": "Card and wallet payments through merchant APIs. Planned for a later phase."
+        }
+      },
+      "reviews": {
+        "label": "Reviews and ratings",
+        "description": "Students review Ustads after completed classes."
+      }
+    }
+  }
+}

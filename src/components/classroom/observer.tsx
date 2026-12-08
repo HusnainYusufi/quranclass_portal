@@ -2,7 +2,9 @@
 
 import { EyeIcon, OctagonXIcon, ShieldAlertIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { ObservationEvaluation } from '@/components/reports/observation-evaluation';
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -18,6 +20,10 @@ import {
   saveNotesAction,
   terminateAction,
 } from '@/app/[locale]/admin/monitoring/[id]/actions';
+import {
+  chatLogAction,
+  refreshObserverTokenAction,
+} from '@/app/[locale]/admin/monitoring/[id]/live-actions';
 import { useProblemMessage } from '@/components/forms/use-problem-message';
 import { describedBy, Field } from '@/components/onboarding/field';
 import { Button } from '@/components/ui/button';
@@ -31,9 +37,11 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
+import { ChatPanel, useClassChat } from './chat-panel';
 import type { PeerRole } from './controller';
 import { useClassroom } from './hooks';
 import { LiveRoom } from './live-room';
+import { SideTabs } from './side-tabs';
 
 export interface ObservedClass {
   id: string;
@@ -285,11 +293,41 @@ function ObserveClient({ info, canTerminate }: { info: ObservedClass; canTermina
   const [error, setError] = useState<string>();
   const [logId, setLogId] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [sideTab, setSideTab] = useState('panel');
   const closed = useRef(new Set<string>());
-  // Observers cannot silently re-join: a new observation needs a new reason.
+  const openLog = useRef<string | null>(null);
+  useEffect(() => {
+    openLog.current = logId;
+  }, [logId]);
+  const tClassroom = useTranslations('classroom');
+  const loadChat = useCallback(async () => {
+    const result = await chatLogAction({ sessionId: info.id });
+    return result.ok ? result.data : null;
+  }, [info.id]);
+  const chat = useClassChat({ load: loadChat });
+  const receiveChat = useRef(chat.receive);
+  useEffect(() => {
+    receiveChat.current = chat.receive;
+  }, [chat.receive]);
+  const { setVisible: setChatVisible } = chat;
+  useEffect(() => setChatVisible(sideTab === 'chat'), [setChatVisible, sideTab]);
+  // A dropped observer rejoins the same open observation; a closed one needs a new reason.
   const { controller, snapshot } = useClassroom({
     mode: 'observer',
-    refreshToken: async () => null,
+    refreshToken: async () => {
+      const id = openLog.current;
+      if (!id || closed.current.has(id)) return null;
+      const result = await refreshObserverTokenAction({ logId: id });
+      if (result.ok) return { url: result.data.url, token: result.data.token };
+      if (result.error.code === 'observation-ended' || result.error.code === 'class-not-live') {
+        return null;
+      }
+      throw new Error(result.error.code);
+    },
+    onMessage: (topic, data, from) => {
+      if (topic === 'chat' && !from) receiveChat.current(data);
+    },
+    onResync: () => void chat.resync(),
   });
 
   const start = (event: FormEvent<HTMLFormElement>) => {
@@ -361,11 +399,31 @@ function ObserveClient({ info, canTerminate }: { info: ObservedClass; canTermina
         sideTitle={t('panelTitle')}
         onLeave={() => void stop()}
         side={
-          <ModerationPanel
-            logId={logId}
-            sessionId={info.id}
-            info={info}
-            canTerminate={canTerminate}
+          <SideTabs
+            label={t('panelTitle')}
+            value={sideTab}
+            onValueChange={setSideTab}
+            tabs={[
+              {
+                id: 'panel',
+                label: t('panelTab'),
+                content: (
+                  <ModerationPanel
+                    logId={logId}
+                    sessionId={info.id}
+                    info={info}
+                    canTerminate={canTerminate}
+                  />
+                ),
+              },
+              {
+                id: 'chat',
+                label: tClassroom('tabs.chat'),
+                badge: chat.unread,
+                badgeLabel: tClassroom('tabs.unread', { count: chat.unread }),
+                content: <ChatPanel messages={chat.messages} />,
+              },
+            ]}
           />
         }
       />
@@ -383,6 +441,7 @@ function ObserveClient({ info, canTerminate }: { info: ObservedClass; canTermina
           <p className="text-body text-ink-2">
             {snapshot.phase === 'ended' ? t('endedBody') : t('stoppedBody')}
           </p>
+          <ObservationEvaluation logId={logId} />
           <div className="flex flex-wrap gap-sm">
             <ButtonLink href="/admin/monitoring">{t('backToBoard')}</ButtonLink>
             <Button

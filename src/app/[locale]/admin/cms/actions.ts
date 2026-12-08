@@ -39,7 +39,8 @@ function withoutEmpty<T extends Record<string, unknown>>(fields: T): T {
   return Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== '')) as T;
 }
 const action = z.enum(['publish', 'unpublish', 'archive']);
-const refreshPage = { refreshPage: true };
+/** Every CMS change refreshes this page and the cached public site ('cms' tag). */
+const refreshPage = { refreshPage: true, tags: ['cms'] };
 
 const pageFields = {
   slug,

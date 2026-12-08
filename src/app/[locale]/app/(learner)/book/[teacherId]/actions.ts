@@ -11,6 +11,7 @@ import {
 } from '@/lib/api/bookings';
 import type { ActionResult } from '@/lib/api/errors';
 import { runAction } from '@/lib/api/run-action';
+import { previewNewAgreement, type AgreementPreview } from '@/lib/api/scheduling';
 import { LEARNER_LEVELS, SPECIALIZATIONS } from '@/lib/api/types';
 
 const coupon = z
@@ -71,4 +72,11 @@ export async function createBookingAction(
     const request = await createBookingRequest(body, idempotencyKey);
     return { id: request.id };
   });
+}
+
+/** POST /bookings/agreement-preview: the agreement this request would lead to. Nothing is sent. */
+export async function previewAgreementAction(
+  input: unknown,
+): Promise<ActionResult<AgreementPreview>> {
+  return runAction(createSchema.omit({ idempotencyKey: true }), input, previewNewAgreement);
 }

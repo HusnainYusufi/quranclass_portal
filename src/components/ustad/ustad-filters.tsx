@@ -4,27 +4,57 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Link } from '@/i18n/navigation';
 import { GENDERS, SPECIALIZATIONS, TEACHER_RANKS, type TeacherFilters } from '@/lib/api/types';
+import {
+  CATALOG_SORTS,
+  DAY_PARTS,
+  DEFAULT_TIME_ZONE,
+  EXPERIENCE_FLOORS,
+  MONTHLY_FEE_CEILINGS,
+  RATING_FLOORS,
+  WEEKDAYS,
+} from '@/lib/teacher-search-shared';
 import { TEACHING_LANGUAGES } from './language-list';
+import { TimeZoneField } from './time-zone-field';
 
 interface UstadFiltersProps {
   filters: TeacherFilters;
+  feeFloors: readonly number[];
   feeCeilings: readonly number[];
+  /** Rating filter and sort appear only while reviews are switched on. */
+  reviewsEnabled: boolean;
+  /** The free-trial filter appears only while trial classes are switched on. */
+  trialEnabled: boolean;
   /** Prefix for element ids, so the form can render twice (mobile and desktop). */
   idPrefix: string;
 }
 
 const fieldLabel = 'mb-1.5 block text-body-sm font-medium text-ink-2';
+const legendClass = 'mb-1.5 text-body-sm font-medium text-ink-2';
+/** A checkbox drawn as a chip; the native control stays for keyboard and screen readers. */
+const chip =
+  'relative flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-rule bg-paper px-2 text-body-sm text-ink-2 transition-colors has-[:checked]:border-green has-[:checked]:bg-green has-[:checked]:text-on-green has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-green';
 
 /**
  * Catalog filters as a plain GET form: it works without JavaScript, and the
  * URL is the state, so a filtered list can be shared or bookmarked.
  */
-export function UstadFilters({ filters, feeCeilings, idPrefix }: UstadFiltersProps) {
+export function UstadFilters({
+  filters,
+  feeFloors,
+  feeCeilings,
+  reviewsEnabled,
+  trialEnabled,
+  idPrefix,
+}: UstadFiltersProps) {
   const id = (name: string) => `${idPrefix}-${name}`;
   const t = useTranslations();
   const format = useFormatter();
   const fee = (minor: number) =>
     format.number(minor / 100, { style: 'currency', currency: 'PKR', maximumFractionDigits: 0 });
+  // 1 January 2024 was a Monday: full weekday names for assistive technology.
+  const weekdayName = (index: number) =>
+    format.dateTime(new Date(Date.UTC(2024, 0, 1 + index)), { weekday: 'long', timeZone: 'UTC' });
+  const sorts = CATALOG_SORTS.filter((sort) => reviewsEnabled || sort !== 'rating');
 
   return (
     <form method="get" role="search" aria-label={t('ustads.filters.legend')} className="space-y-md">
@@ -41,6 +71,18 @@ export function UstadFilters({ filters, feeCeilings, idPrefix }: UstadFiltersPro
           maxLength={80}
           className="h-11"
         />
+      </div>
+      <div>
+        <label htmlFor={id('sort')} className={fieldLabel}>
+          {t('site.filters.sort')}
+        </label>
+        <NativeSelect id={id('sort')} name="sort" defaultValue={filters.sort ?? 'recommended'}>
+          {sorts.map((sort) => (
+            <option key={sort} value={sort}>
+              {t(`site.filters.sorts.${sort}`)}
+            </option>
+          ))}
+        </NativeSelect>
       </div>
       <div className="grid gap-md sm:grid-cols-2 lg:grid-cols-1">
         <div>
@@ -100,33 +142,162 @@ export function UstadFilters({ filters, feeCeilings, idPrefix }: UstadFiltersPro
           </NativeSelect>
         </div>
         <div>
-          <label htmlFor={id('fee')} className={fieldLabel}>
-            {t('ustads.filters.maxFee')}
+          <label htmlFor={id('experience')} className={fieldLabel}>
+            {t('site.filters.experience')}
           </label>
           <NativeSelect
-            id={id('fee')}
-            name="maxFee"
-            defaultValue={filters.maxHourlyFeeMinor ? String(filters.maxHourlyFeeMinor) : ''}
+            id={id('experience')}
+            name="minExp"
+            defaultValue={filters.minExperience ? String(filters.minExperience) : ''}
           >
-            <option value="">{t('ustads.filters.anyFee')}</option>
-            {feeCeilings.map((minor) => (
-              <option key={minor} value={minor}>
-                {t('ustads.filters.upTo', { amount: fee(minor) })}
+            <option value="">{t('site.filters.anyExperience')}</option>
+            {EXPERIENCE_FLOORS.map((years) => (
+              <option key={years} value={years}>
+                {t('site.filters.years', { count: years })}
               </option>
             ))}
           </NativeSelect>
         </div>
+        {reviewsEnabled && (
+          <div>
+            <label htmlFor={id('rating')} className={fieldLabel}>
+              {t('site.filters.rating')}
+            </label>
+            <NativeSelect
+              id={id('rating')}
+              name="rating"
+              defaultValue={filters.minRating ? String(filters.minRating) : ''}
+            >
+              <option value="">{t('site.filters.anyRating')}</option>
+              {RATING_FLOORS.map((rating) => (
+                <option key={rating} value={rating}>
+                  {t('site.filters.ratingAtLeast', {
+                    rating: format.number(rating, { minimumFractionDigits: 1 }),
+                  })}
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
+        )}
       </div>
-      <label className="flex min-h-11 cursor-pointer items-center gap-sm text-body-sm text-ink-1">
-        <input
-          type="checkbox"
-          name="trial"
-          value="true"
-          defaultChecked={filters.trial}
-          className="size-4 accent-[var(--green)]"
+
+      <fieldset>
+        <legend className={legendClass}>{t('ustads.filters.maxFee')}</legend>
+        <div className="grid grid-cols-2 gap-sm">
+          <div>
+            <label htmlFor={id('min-fee')} className="mb-1 block text-body-sm text-ink-3">
+              {t('site.filters.feeFrom')}
+            </label>
+            <NativeSelect
+              id={id('min-fee')}
+              name="minFee"
+              defaultValue={filters.minHourlyFeeMinor ? String(filters.minHourlyFeeMinor) : ''}
+            >
+              <option value="">{t('ustads.filters.anyFee')}</option>
+              {feeFloors.map((minor) => (
+                <option key={minor} value={minor}>
+                  {t('site.filters.feeFromOption', { amount: fee(minor) })}
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
+          <div>
+            <label htmlFor={id('fee')} className="mb-1 block text-body-sm text-ink-3">
+              {t('site.filters.feeTo')}
+            </label>
+            <NativeSelect
+              id={id('fee')}
+              name="maxFee"
+              defaultValue={filters.maxHourlyFeeMinor ? String(filters.maxHourlyFeeMinor) : ''}
+            >
+              <option value="">{t('ustads.filters.anyFee')}</option>
+              {feeCeilings.map((minor) => (
+                <option key={minor} value={minor}>
+                  {t('ustads.filters.upTo', { amount: fee(minor) })}
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
+        </div>
+      </fieldset>
+      <div>
+        <label htmlFor={id('monthly')} className={fieldLabel}>
+          {t('site.filters.monthlyFee')}
+        </label>
+        <NativeSelect
+          id={id('monthly')}
+          name="maxMonthly"
+          defaultValue={filters.maxMonthlyFeeMinor ? String(filters.maxMonthlyFeeMinor) : ''}
+        >
+          <option value="">{t('site.filters.anyMonthlyFee')}</option>
+          {MONTHLY_FEE_CEILINGS.map((minor) => (
+            <option key={minor} value={minor}>
+              {t('ustads.filters.upTo', { amount: fee(minor) })}
+            </option>
+          ))}
+        </NativeSelect>
+      </div>
+
+      <fieldset aria-describedby={id('days-hint')}>
+        <legend className={legendClass}>{t('site.filters.days')}</legend>
+        <ul className="grid grid-cols-4 gap-1.5 sm:grid-cols-7 lg:grid-cols-4">
+          {WEEKDAYS.map((day, index) => (
+            <li key={day}>
+              <label className={chip}>
+                <input
+                  type="checkbox"
+                  name="days"
+                  value={day}
+                  defaultChecked={filters.days?.includes(day)}
+                  aria-label={weekdayName(index)}
+                  className="absolute inset-0 cursor-pointer appearance-none rounded-md"
+                />
+                <span aria-hidden="true">{t(`site.filters.weekdays.${day}`)}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+        <p id={id('days-hint')} className="mt-1 text-body-sm text-ink-3">
+          {t('site.filters.daysHint')}
+        </p>
+      </fieldset>
+      <fieldset>
+        <legend className={legendClass}>{t('site.filters.times')}</legend>
+        <ul className="space-y-1">
+          {DAY_PARTS.map((part) => (
+            <li key={part}>
+              <label className="flex min-h-11 cursor-pointer items-center gap-sm text-body-sm text-ink-1">
+                <input
+                  type="checkbox"
+                  name="times"
+                  value={part}
+                  defaultChecked={filters.times?.includes(part)}
+                  className="size-4 accent-[var(--green)]"
+                />
+                <span className="tabular">{t(`site.filters.parts.${part}`)}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+        <TimeZoneField
+          value={filters.tz ?? DEFAULT_TIME_ZONE}
+          explicit={Boolean(filters.tz)}
+          note={t.raw('site.filters.timeZoneNote') as string}
         />
-        {t('ustads.filters.trial')}
-      </label>
+      </fieldset>
+
+      {trialEnabled && (
+        <label className="flex min-h-11 cursor-pointer items-center gap-sm text-body-sm text-ink-1">
+          <input
+            type="checkbox"
+            name="trial"
+            value="true"
+            defaultChecked={filters.trial}
+            className="size-4 accent-[var(--green)]"
+          />
+          {t('ustads.filters.trial')}
+        </label>
+      )}
       <div className="flex flex-wrap items-center gap-sm">
         <Button type="submit">{t('ustads.filters.apply')}</Button>
         <Link

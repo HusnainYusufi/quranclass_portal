@@ -185,8 +185,15 @@ export interface CancellationPreview {
   /** Classes from this time are cancelled; earlier ones stay due. */
   cutoff: string;
   estimatedSessions: number;
+  /** Value of the paid classes that will not happen, before any fee. */
   estimatedRefundMinor: number;
   refundableBalanceMinor: number;
+  /** The fee rate the booking's agreement fixed. */
+  feeBasisPoints: number;
+  /** Fee kept from the estimated refund; 0 when the Ustad's side or the platform is at fault. */
+  estimatedFeeMinor: number;
+  /** The most that can go back in cash; the rest only as class credit. */
+  cashRefundableMinor: number;
   currency: string;
 }
 
@@ -196,7 +203,13 @@ interface PageQuery {
 }
 
 export function listAdminBookings(
-  query: PageQuery & { status?: BookingStatus; teacherId?: string; studentId?: string },
+  query: PageQuery & {
+    status?: BookingStatus;
+    teacherId?: string;
+    studentId?: string;
+    /** A payer's, learner's or Ustad's name, email or phone. */
+    q?: string;
+  },
 ): Promise<Page<BookingSummary>> {
   return apiRequest('/admin/bookings', { query: { ...query }, auth });
 }
@@ -223,7 +236,7 @@ export function getCancellationPreview(id: string): Promise<CancellationPreview>
 
 export function approveCancellation(
   id: string,
-  body: { refundMinor?: number; note?: string },
+  body: { refundMinor?: number; creditMinor?: number; waiveFee?: boolean; note?: string },
 ): Promise<Cancellation> {
   return apiRequest(`/admin/cancellations/${encodeURIComponent(id)}/approve`, {
     method: 'POST',

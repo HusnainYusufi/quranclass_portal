@@ -15,6 +15,9 @@ import { CancelBookingDialog } from '@/components/learner/cancel-booking-dialog'
 import { zonedFormatter } from '@/components/learner/format-server';
 import { DetailSkeleton, LoadError, Section } from '@/components/learner/page-states';
 import { ReviewForm } from '@/components/learner/review-form';
+import { reviewDimensionLabels } from '@/components/reports/review-dimensions';
+import { dateInZone } from '@/components/learner/zoned-format';
+import { ScheduleChangePanel } from '@/components/scheduling/schedule-change-panel';
 import {
   BookingStatusPill,
   CancellationStatusPill,
@@ -30,8 +33,9 @@ import {
   type AgreementView,
   type BookingDetailView,
 } from '@/lib/api/bookings';
-import { isNotFound } from '@/lib/api/errors';
+import { ApiProblemError, isNotFound } from '@/lib/api/errors';
 import { getOwnReview, type OwnReview } from '@/lib/api/reviews';
+import { listScheduleChanges, type ScheduleChange } from '@/lib/api/scheduling';
 
 type Params = Promise<{ id: string }>;
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -50,6 +54,10 @@ async function loadReview(booking: BookingDetailView): Promise<ReviewState> {
   try {
     return { kind: 'mine', review: await getOwnReview(booking.id) };
   } catch (error) {
+    // 404 reviews-disabled: the feature is switched off, so no review form.
+    if (error instanceof ApiProblemError && error.problem.code === 'reviews-disabled') {
+      return { kind: 'off' };
+    }
     return isNotFound(error) ? { kind: 'none' } : { kind: 'off' };
   }
 }
@@ -110,10 +118,14 @@ async function BookingDetail({ params }: { params: Params }) {
     if (isNotFound(error)) notFound();
     return <LoadError as="h1" />;
   }
-  const [agreement, review] = await Promise.all([
+  const [agreement, review, changes] = await Promise.all([
     booking.agreement ? getAgreement(id).catch((): AgreementView | null => null) : null,
     loadReview(booking),
+    booking.type === 'MONTHLY'
+      ? listScheduleChanges(id).catch((): ScheduleChange[] => [])
+      : ([] as ScheduleChange[]),
   ]);
+  const tScheduling = await getTranslations('scheduling.changes');
 
   const payer = booking.myRole === 'PAYER';
   const name =
@@ -121,8 +133,9 @@ async function BookingDetail({ params }: { params: Params }) {
   const due = booking.periods.find(
     (p) => p.invoice && (p.invoice.status === 'UNPAID' || p.invoice.status === 'OVERDUE'),
   )?.invoice;
+  // The payer or the learner may ask to cancel (PRD §20); the platform reviews it.
   const cancellable =
-    payer &&
+    (payer || booking.myRole === 'LEARNER') &&
     !booking.pendingCancellation &&
     ['AWAITING_PAYMENT', 'CONFIRMED', 'PAST_DUE'].includes(booking.status);
   const paid = booking.periods.some((p) => p.status === 'PAID');
@@ -236,6 +249,22 @@ async function BookingDetail({ params }: { params: Params }) {
               </div>
             </Section>
 
+            {booking.type === 'MONTHLY' &&
+              (booking.status === 'CONFIRMED' || changes.length > 0) && (
+                <Section id="weekly-times" title={tScheduling('title')}>
+                  <ScheduleChangePanel
+                    bookingId={booking.id}
+                    bookingTimezone={booking.timezone}
+                    viewerTimezone={zone}
+                    sessionsPerWeek={booking.sessionsPerWeek}
+                    currentSlots={booking.weeklySlots}
+                    changes={changes}
+                    canPropose={booking.status === 'CONFIRMED'}
+                    today={dateInZone(new Date(), booking.timezone)}
+                  />
+                </Section>
+              )}
+
             {booking.periods.length > 0 && (
               <Section title={t('payments')}>
                 <ul className="divide-y divide-rule">
@@ -324,9 +353,11 @@ async function BookingDetail({ params }: { params: Params }) {
                           rating: review.review.rating,
                           comment: review.review.comment,
                           hidden: review.review.status === 'HIDDEN',
+                          dimensions: review.review.dimensions,
                         }
                       : null
                   }
+                  dimensionLabels={await reviewDimensionLabels()}
                 />
               </Section>
             )}

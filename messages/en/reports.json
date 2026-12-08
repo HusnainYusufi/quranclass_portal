@@ -1,0 +1,270 @@
+{
+  "adminOps": {
+    "nav": {
+      "acquisition": "Acquisition",
+      "funnel": "Booking funnel",
+      "retention": "Retention",
+      "utilization": "Utilization",
+      "support": "Support",
+      "reviews": "Reviews",
+      "learners": "Learners",
+      "exports": "Exports"
+    }
+  },
+  "observe": {
+    "evaluation": {
+      "title": "Rate this class",
+      "hint": "How well did the Ustad teach in what you observed? 1 is poor, 5 is excellent. It counts towards the Ustad's internal quality score only.",
+      "scoreLabel": "{value} out of 5",
+      "save": "Save rating",
+      "saved": "Rating saved"
+    }
+  },
+  "reports": {
+    "csv": "Download CSV",
+    "filters": {
+      "ustad": "Ustad",
+      "allUstads": "All Ustads",
+      "course": "Course",
+      "allCourses": "All courses",
+      "package": "Package",
+      "allPackages": "All packages",
+      "country": "Country",
+      "countryHint": "Two-letter country code, for example PK or GB."
+    },
+    "dimensions": {
+      "teachingQuality": "Teaching quality",
+      "quranKnowledge": "Quran knowledge",
+      "communication": "Communication",
+      "punctuality": "Punctuality",
+      "professionalism": "Professionalism"
+    },
+    "kpis": {
+      "title": "Business health, last {days} days",
+      "details": "See the booking funnel",
+      "conversion": "Booking requests that became paid bookings",
+      "firstClass": "First classes attended",
+      "retention": "Monthly renewals",
+      "utilization": "Ustad hours booked",
+      "completion": "Bookings completed (not cancelled)",
+      "teacherNoShow": "Classes the Ustad missed",
+      "verifyTime": "Average time to verify a payment",
+      "hours": "{count} h",
+      "revenuePerStudent": "Average paid per learner",
+      "satisfaction": "Average review rating",
+      "outOfFive": "{value} / 5"
+    },
+    "acquisition": {
+      "studentsTitle": "Learners",
+      "registered": "Registered",
+      "phoneVerified": "Phone verified",
+      "onboarded": "Finished sign-up",
+      "converted": "Paid a booking",
+      "conversion": "Registered to paid",
+      "chartLabel": "Registrations, finished sign-ups and paid bookings per week",
+      "ustadsTitle": "Ustad applications",
+      "submitted": "Submitted",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "inReview": "Still in review",
+      "noDecisions": "No applications were decided in this period.",
+      "medianDays": "Half of the decisions took {days} days or less from submission."
+    },
+    "funnel": {
+      "funnelTitle": "From request to paid booking",
+      "requests": "Requests",
+      "accepted": "Accepted",
+      "confirmed": "Paid",
+      "cancelled": "Cancelled",
+      "pending": "{count, plural, =0 {none waiting} one {# still waiting} other {# still waiting}}",
+      "conversion": "Requests that became paid bookings",
+      "cancellation": "Bookings cancelled",
+      "lost": "Not taken up: {declined} declined by the Ustad, {expired} expired, {withdrawn} withdrawn.",
+      "byCourse": "Course",
+      "byPackage": "Package"
+    },
+    "retention": {
+      "title": "Renewals",
+      "due": "Due for renewal",
+      "renewed": "Renewed",
+      "churned": "Did not renew",
+      "retention": "Renewal rate",
+      "chartLabel": "Renewed and not renewed monthly bookings per month",
+      "definition": "A month counts paid monthly periods that ended in it; renewed means the next month was paid.",
+      "caption": "Renewals by month",
+      "month": "Month",
+      "active": "Learners in class"
+    },
+    "utilization": {
+      "title": "Booked against offered hours",
+      "available": "Hours offered",
+      "booked": "Hours booked",
+      "completed": "Hours taught",
+      "utilization": "Booked",
+      "definition": "Hours offered come from each Ustad's weekly availability for the period; leave and breaks are not taken off yet.",
+      "caption": "Utilization by Ustad",
+      "ustad": "Ustad"
+    },
+    "support": {
+      "minutes": "{count, plural, one {# min} other {# min}}",
+      "hours": "{count} h",
+      "opened": "Opened",
+      "resolved": "Resolved",
+      "openNow": "Open now",
+      "medianResolution": "Typical time to resolve",
+      "p90": "9 in 10 within {value}",
+      "firstResponseTitle": "First response",
+      "withinTarget": "Answered within target",
+      "responseTimes": "Typical first answer: {median}. 9 in 10 within {p90}.",
+      "complaintsTitle": "Complaints about Ustads",
+      "verified": "Verified",
+      "notVerified": "Not verified",
+      "undecided": "No finding yet",
+      "byCategory": "Tickets by category",
+      "none": "No tickets in this period.",
+      "byPriority": "Response targets by priority",
+      "priority": "Priority",
+      "target": "Target",
+      "responded": "Answered"
+    },
+    "reviews": {
+      "average": "Average rating",
+      "outOf": "out of 5",
+      "published": "Published",
+      "hidden": "Hidden by staff",
+      "stars": "Stars given",
+      "starsLabel": "{count, plural, one {# star} other {# stars}}",
+      "dimensionsTitle": "Sub-ratings",
+      "noDimensions": "Not rated yet",
+      "byMonth": "Reviews by month",
+      "chartLabel": "Published reviews per month"
+    },
+    "learners": {
+      "search": "Learner name",
+      "emptyTitle": "No learners match",
+      "emptyBody": "Try a wider date range or fewer filters.",
+      "caption": "Learner performance",
+      "learner": "Learner",
+      "attendance": "Attendance",
+      "classes": "{completed} of {finalized} classes",
+      "assessments": "Assessments",
+      "passed": "{passed} passed, {revision} to revise",
+      "lastAssessment": "Last assessed",
+      "certificates": "Certificates"
+    },
+    "exports": {
+      "defaultRange": "Without dates, the last 90 days.",
+      "note": "Each file holds at most 10,000 rows, newest first. Downloads are recorded in the audit trail because they contain personal data.",
+      "kinds": {
+        "payments": {
+          "title": "Payments",
+          "body": "Submitted payments with method, amounts and verification."
+        },
+        "invoices": {
+          "title": "Invoices",
+          "body": "Invoices with totals, discounts, refunds and dates."
+        },
+        "payouts": {
+          "title": "Withdrawals",
+          "body": "Ustad withdrawals with status and transfer reference."
+        },
+        "bookings": {
+          "title": "Bookings",
+          "body": "Bookings with learner, payer, Ustad, course and status."
+        },
+        "learners": {
+          "title": "Learners",
+          "body": "Learner profiles with country, course and level."
+        },
+        "ustads": {
+          "title": "Ustads",
+          "body": "Ustads with rank, courses, rating and quality score."
+        },
+        "tickets": {
+          "title": "Support tickets",
+          "body": "Tickets with category, priority, status and complaint findings."
+        },
+        "reviews": {
+          "title": "Reviews",
+          "body": "Reviews with all sub-ratings and moderation status."
+        }
+      }
+    },
+    "academic": {
+      "title": "Academic statement",
+      "generated": "Prepared on {date}",
+      "quran": "Quran progress",
+      "totals": {
+        "memorization": "Memorized",
+        "revision": "Revised",
+        "nazra": "Read (Nazra)"
+      },
+      "ayahs": "{count, plural, one {# ayah} other {# ayahs}}",
+      "surahsJuz": "{surahs} surahs complete · {juz} juz equivalent",
+      "attendance": "Attendance",
+      "attendanceLine": "{completed} classes attended, {missed} missed. Attendance {rate}. Longest run of classes attended: {streak}.",
+      "programs": "Programs",
+      "program": "Program",
+      "lessonsPassed": "Lessons passed",
+      "ofLessons": "{passed} of {total}",
+      "assessments": "{count, plural, =0 {Assessments} one {Assessments (# in total)} other {Assessments (# in total)}}",
+      "noAssessments": "No assessments yet.",
+      "date": "Date",
+      "resultCol": "Result",
+      "mistakes": "Mistakes",
+      "certificates": "Certificates",
+      "noCertificates": "No certificates issued yet.",
+      "footnote": "Prepared from the class records kept by Quran Class. Print it or save it as a PDF from your browser.",
+      "noneTitle": "No learner to show",
+      "noneBody": "There is no learner profile on this account yet.",
+      "result": {
+        "PASSED": "Passed",
+        "REPEAT_PARTIAL": "Repeat part",
+        "REPEAT_COMPLETE": "Repeat lesson",
+        "ADDITIONAL_ASSESSMENT": "Assess again"
+      }
+    },
+    "statements": {
+      "ustad": "Earnings statement",
+      "payer": "Payment statement",
+      "academic": "Academic statement"
+    },
+    "quality": {
+      "title": "Quality score",
+      "column": "Quality",
+      "recompute": "Recompute now",
+      "recomputed": "Quality score updated",
+      "notYet": "No quality score yet. It is worked out every night.",
+      "tooFew": "{count, plural, one {Only # finished class} other {Only # finished classes}} in 90 days: too few for a score.",
+      "basis": "Last {days} days, {count} finished classes. Worked out on {date}.",
+      "weighted": "{input} (weight {weight})",
+      "notMeasured": "—",
+      "inputs": {
+        "attendance": "Attendance",
+        "punctuality": "Punctuality",
+        "assessments": "Assessments written",
+        "reviews": "Reviews",
+        "evaluations": "Moderator ratings",
+        "retention": "Renewals"
+      },
+      "penalty": "{points} points taken off for verified complaints.",
+      "note": "For coaching and quality reviews. It does not change how Ustads are listed or ranked for learners."
+    },
+    "complaint": {
+      "title": "Complaint finding",
+      "intro": "After looking into it, record whether the complaint was verified.",
+      "verified": "Verified",
+      "notVerified": "Not verified",
+      "note": "What the finding rests on",
+      "noteHint": "Staff only. Verified findings lower the Ustad's internal quality score.",
+      "save": "Save finding",
+      "clear": "Clear finding",
+      "saved": "Finding saved",
+      "current": "Recorded as {outcome} on {date}."
+    }
+  },
+  "problems": {
+    "ticket-not-a-complaint": "Only complaints about an Ustad and child-safety reports take a finding.",
+    "complaint-note-required": "Say briefly what the finding rests on."
+  }
+}

@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Link } from '@/i18n/navigation';
 import { getBlogPost, type BlogPost } from '@/lib/api/cms';
 import { isNotFound } from '@/lib/api/errors';
+import { localizedPath } from '@/lib/site';
 
 type Params = Promise<{ slug: string }>;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,120}$/;
@@ -32,6 +33,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: post.seoTitle ?? post.title,
     description: post.seoDescription ?? post.excerpt ?? undefined,
+    // A post may exist in one language only, so no hreflang pair.
+    alternates: { canonical: localizedPath(await getLocale(), `/blog/${slug}`) },
     openGraph: post.coverUrl ? { images: [post.coverUrl] } : undefined,
   };
 }

@@ -37,7 +37,11 @@ export async function saveNotesAction(input: unknown): Promise<ActionResult<Moni
 }
 
 export async function endObservationAction(input: unknown): Promise<ActionResult<MonitoringLog>> {
-  return runAction(z.object({ logId: id }), input, ({ logId }) => endObservation(logId));
+  return runAction(
+    z.object({ logId: id, evaluation: z.int().min(1).max(5).optional() }),
+    input,
+    ({ logId, evaluation }) => endObservation(logId, evaluation),
+  );
 }
 
 /** Opens an urgent, staff-only child-safety ticket about the observed class. */

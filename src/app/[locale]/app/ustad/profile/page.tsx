@@ -8,11 +8,13 @@ import { Notice } from '@/components/ui/notice';
 import { optional } from '@/components/teaching/load';
 import { Rates } from '@/components/teaching/rates';
 import { AgreementCard } from '@/components/ustad-profile/agreement-card';
+import { ChangeRequests } from '@/components/ustad-profile/change-requests';
 import { ProfileForm } from '@/components/ustad-profile/profile-form';
 import { getOwnTeacherProfile } from '@/lib/api/applications';
 import { isNotFound } from '@/lib/api/errors';
 import { getTeacher } from '@/lib/api/teachers';
 import { listRateProposals } from '@/lib/api/teaching';
+import { listOwnChangeRequests } from '@/lib/api/ustad-lifecycle';
 import type { OwnTeacherProfile, TeacherProfile } from '@/lib/api/types';
 import { requireArea } from '@/lib/auth/viewer';
 import { AreaSkeleton } from '../../area-skeleton';
@@ -55,11 +57,12 @@ async function UstadProfile() {
   // GET /me/teacher-profile now carries headline and bio; older APIs only had
   // them on the public profile, once published.
   const own = profile as OwnTeacherProfile & { headline?: string | null; bio?: string | null };
-  const [published, proposals] = await Promise.all([
+  const [published, proposals, changes] = await Promise.all([
     own.headline === undefined && profile.publishedAt
       ? load((): Promise<TeacherProfile> => getTeacher(profile.id))
       : Promise.resolve(null),
     optional(() => listRateProposals({ limit: 20 })),
+    optional(() => listOwnChangeRequests({ limit: 20 })),
   ]);
   const money = (minor: number | null) =>
     minor === null
@@ -136,6 +139,16 @@ async function UstadProfile() {
           monthlyRateMinor={profile.monthlyRateMinor}
           proposals={proposals?.items ?? []}
           canPropose={profile.status === 'ACTIVE'}
+          timeZone={viewer.me.timezone}
+        />
+        <ChangeRequests
+          requests={changes?.items ?? []}
+          canRequest={
+            profile.status === 'ACTIVE' ||
+            profile.status === 'PENDING_AGREEMENT' ||
+            profile.status === 'SUSPENDED'
+          }
+          displayName={profile.displayName}
           timeZone={viewer.me.timezone}
         />
       </div>

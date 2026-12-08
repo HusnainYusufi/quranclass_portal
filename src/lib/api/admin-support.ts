@@ -70,6 +70,15 @@ export interface StaffTicket extends TicketSummary {
   messages: TicketMessage[];
   requester: { id: string; fullName: string; email: string | null; phone: string | null };
   assigneeName: string | null;
+  /** Staff finding on a complaint about an Ustad or a child-safety report (PRD §21). */
+  complaint?: ComplaintFinding | null;
+}
+
+export interface ComplaintFinding {
+  outcome: 'VERIFIED' | 'NOT_VERIFIED';
+  note: string | null;
+  decidedById: string | null;
+  decidedAt: string | null;
 }
 
 export interface TicketFilters {
@@ -78,6 +87,8 @@ export interface TicketFilters {
   priority?: TicketPriority;
   /** A staff user ID, `me`, or `none` for unassigned. */
   assignee?: string;
+  /** Ticket number, subject, or the requester's name, email or phone. */
+  q?: string;
   cursor?: string;
   limit?: number;
 }

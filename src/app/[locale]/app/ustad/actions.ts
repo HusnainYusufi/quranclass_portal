@@ -92,6 +92,8 @@ export async function addExceptionAction(
         startsAt: z.iso.datetime({ offset: true }),
         endsAt: z.iso.datetime({ offset: true }),
         reason: z.string().trim().max(500).optional(),
+        /** Add it even though booked classes fall inside; those learners are told. */
+        acknowledgeConflicts: z.boolean().optional(),
       })
       .refine((e) => new Date(e.endsAt) > new Date(e.startsAt)),
     input,

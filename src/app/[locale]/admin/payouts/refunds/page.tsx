@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { SearchBox } from '@/components/admin/search-box';
+import { searchTerm } from '@/lib/api/admin-platform-shared';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
@@ -12,6 +14,7 @@ import { ListSkeleton } from '@/components/admin-ops/states';
 import { RefundStatusPill } from '@/components/admin-ops/status';
 import { Notice } from '@/components/ui/notice';
 import { Link } from '@/i18n/navigation';
+import { listAdminPaymentAccounts } from '@/lib/api/admin-catalog';
 import { listAdminRefunds, REFUND_STATUSES } from '@/lib/api/admin-finance';
 import { requireArea } from '@/lib/auth/viewer';
 
@@ -30,15 +33,22 @@ async function Refunds({ searchParams }: { searchParams: SearchParams }) {
   const tStatus = await getTranslations('adminOps.status.refund');
   const tMethod = await getTranslations('adminOps.method');
   const tCommon = await getTranslations('adminOps.common');
+  const tFinance = await getTranslations('finance.refunds');
   const format = await getFormatter();
   const params = await searchParams;
   const status = statusParam(params.status, REFUND_STATUSES, 'PENDING');
   const cursor = one(params.cursor);
-  const page = await listAdminRefunds({
-    status: status === 'all' ? undefined : status,
-    cursor,
-    limit: 25,
-  });
+  const { raw, q } = searchTerm(params.q);
+  const tSearch = await getTranslations('adminPlatform.search');
+  const [page, accounts] = await Promise.all([
+    listAdminRefunds({ status: status === 'all' ? undefined : status, q, cursor, limit: 25 }),
+    listAdminPaymentAccounts().catch(() => []),
+  ]);
+  const fromAccounts = accounts
+    .filter((account) => account.active)
+    .map((account) => ({ id: account.id, title: account.title }));
+  const accountTitle = (id: string | null) =>
+    id ? (accounts.find((account) => account.id === id)?.title ?? null) : null;
   const date = (iso: string) =>
     format.dateTime(new Date(iso), { dateStyle: 'medium', timeZone: viewer.me.timezone });
   const canOpenInvoice = viewer.can('payments.verify');
@@ -47,11 +57,19 @@ async function Refunds({ searchParams }: { searchParams: SearchParams }) {
     <>
       <ModuleHeader module="payouts" current="refunds" viewer={viewer} />
       <Hint>{t('hint')}</Hint>
+      <SearchBox
+        id="refunds-q"
+        value={raw}
+        placeholder={tSearch('refunds')}
+        keep={{ status }}
+        pathname="/admin/payouts/refunds"
+      />
       <StatusTabs
         pathname="/admin/payouts/refunds"
         statuses={REFUND_STATUSES}
         current={status}
         label={(s) => tStatus(s)}
+        query={{ q }}
       />
       {page.items.length === 0 ? (
         <Notice title={status === 'PENDING' ? t('emptyTitle') : t('emptyOther')}>
@@ -90,7 +108,19 @@ async function Refunds({ searchParams }: { searchParams: SearchParams }) {
               header: tCommon('amount'),
               numeric: true,
               cell: (r) => (
-                <Money minor={r.amountMinor} currency={r.currency} className="text-ink-1" />
+                <span>
+                  <Money minor={r.amountMinor} currency={r.currency} className="text-ink-1" />
+                  {r.deliveredMinor !== null && r.deliveredMinor > 0 && (
+                    <span className="block text-label text-ink-3">
+                      {tFinance('delivered', {
+                        amount: format.number(r.deliveredMinor / 100, {
+                          style: 'currency',
+                          currency: r.currency,
+                        }),
+                      })}
+                    </span>
+                  )}
+                </span>
               ),
             },
             {
@@ -116,6 +146,11 @@ async function Refunds({ searchParams }: { searchParams: SearchParams }) {
                     <span className="font-mono text-ink-3" dir="ltr">
                       {r.reference}
                     </span>
+                    {accountTitle(r.paidFromAccountId) && (
+                      <span className="block text-label text-ink-3">
+                        {tFinance('from', { account: accountTitle(r.paidFromAccountId) ?? '' })}
+                      </span>
+                    )}
                   </span>
                 ) : (
                   '—'
@@ -138,6 +173,7 @@ async function Refunds({ searchParams }: { searchParams: SearchParams }) {
                       refundId={r.id}
                       amountMinor={r.amountMinor}
                       currency={r.currency}
+                      accounts={fromAccounts}
                     />
                   </span>
                 ) : null,
@@ -147,7 +183,7 @@ async function Refunds({ searchParams }: { searchParams: SearchParams }) {
       )}
       <Pager
         pathname="/admin/payouts/refunds"
-        query={{ status }}
+        query={{ status, q }}
         cursor={cursor}
         nextCursor={page.nextCursor}
       />

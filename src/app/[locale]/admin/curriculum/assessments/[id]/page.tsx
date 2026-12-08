@@ -6,7 +6,6 @@ import { Suspense, type ReactNode } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
 import { RESULT_TONE } from '@/components/admin-trust/curriculum/result-tone';
 import { SupervisorNotes } from '@/components/admin-trust/curriculum/supervisor-notes';
-import { TrustIntl } from '@/components/admin-trust/intl';
 import { Fact, ShortId } from '@/components/admin-trust/listing';
 import { AssessmentStatusPill } from '@/components/admin-trust/status';
 import { TonePill } from '@/components/admin-trust/tone-pill';
@@ -111,7 +110,7 @@ async function AssessmentDetail({ params }: { params: Params }) {
   const of = (value: number) => t('outOf', { value });
 
   return (
-    <TrustIntl sections={['assessments']}>
+    <>
       <Link
         href="/admin/curriculum/assessments"
         className="mb-sm inline-flex min-h-11 items-center gap-1 text-body-sm text-ink-3 hover:text-ink-1"
@@ -304,7 +303,7 @@ async function AssessmentDetail({ params }: { params: Params }) {
           </section>
         </aside>
       </div>
-    </TrustIntl>
+    </>
   );
 }
 

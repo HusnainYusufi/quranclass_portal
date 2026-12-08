@@ -9,8 +9,12 @@ type NavKey =
   | 'queue'
   | 'invoices'
   | 'ledger'
+  | 'disputes'
+  | 'unapplied'
+  | 'reconciliation'
   | 'payouts'
   | 'refunds'
+  | 'adjustments'
   | 'bookings'
   | 'requests'
   | 'cancellations'
@@ -22,6 +26,14 @@ type NavKey =
   | 'overview'
   | 'finance'
   | 'classes'
+  | 'acquisition'
+  | 'funnel'
+  | 'retention'
+  | 'utilization'
+  | 'support'
+  | 'reviews'
+  | 'learners'
+  | 'exports'
   | 'teachers';
 
 export type OpsModule = 'payments' | 'payouts' | 'bookings' | 'catalog' | 'reports';
@@ -38,10 +50,14 @@ export const MODULE_PAGES: Record<OpsModule, PageDef[]> = {
     { key: 'queue', href: '/admin/payments', anyOf: ['payments.verify'] },
     { key: 'invoices', href: '/admin/payments/invoices', anyOf: ['payments.verify'] },
     { key: 'ledger', href: '/admin/payments/ledger', anyOf: ['ledger.read'] },
+    { key: 'disputes', href: '/admin/payments/disputes', anyOf: ['refunds.manage'] },
+    { key: 'unapplied', href: '/admin/payments/unapplied', anyOf: ['refunds.manage'] },
+    { key: 'reconciliation', href: '/admin/payments/reconciliation', anyOf: ['ledger.read'] },
   ],
   payouts: [
     { key: 'payouts', href: '/admin/payouts', anyOf: ['payouts.manage'] },
     { key: 'refunds', href: '/admin/payouts/refunds', anyOf: ['refunds.manage'] },
+    { key: 'adjustments', href: '/admin/payouts/adjustments', anyOf: ['refunds.manage'] },
   ],
   bookings: [
     { key: 'bookings', href: '/admin/bookings', anyOf: ['bookings.manage'] },
@@ -64,6 +80,14 @@ export const MODULE_PAGES: Record<OpsModule, PageDef[]> = {
     { key: 'finance', href: '/admin/reports/finance', anyOf: ['reports.read'] },
     { key: 'classes', href: '/admin/reports/classes', anyOf: ['reports.read'] },
     { key: 'teachers', href: '/admin/reports/teachers', anyOf: ['reports.read'] },
+    { key: 'acquisition', href: '/admin/reports/acquisition', anyOf: ['reports.read'] },
+    { key: 'funnel', href: '/admin/reports/bookings', anyOf: ['reports.read'] },
+    { key: 'retention', href: '/admin/reports/retention', anyOf: ['reports.read'] },
+    { key: 'utilization', href: '/admin/reports/utilization', anyOf: ['reports.read'] },
+    { key: 'learners', href: '/admin/reports/learners', anyOf: ['reports.read'] },
+    { key: 'support', href: '/admin/reports/support', anyOf: ['reports.read'] },
+    { key: 'reviews', href: '/admin/reports/reviews', anyOf: ['reports.read'] },
+    { key: 'exports', href: '/admin/reports/exports', anyOf: ['reports.read'] },
   ],
 };
 

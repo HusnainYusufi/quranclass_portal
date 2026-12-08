@@ -16,8 +16,10 @@ import { isTeachingLanguage } from '@/components/ustad/language-list';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Link } from '@/i18n/navigation';
 import { getAdminApplication, getInterviewScoring } from '@/lib/api/admin';
+import { listInterviewers } from '@/lib/api/admin-ustads';
 import { isNotFound } from '@/lib/api/errors';
 import type { AdminApplication, ApplicationStatus } from '@/lib/api/types';
+import type { StaffOption } from '@/lib/api/ustad-lifecycle-shared';
 import { requireArea } from '@/lib/auth/viewer';
 
 type Params = Promise<{ id: string }>;
@@ -34,6 +36,17 @@ const SCHEDULABLE: readonly ApplicationStatus[] = ['UNDER_REVIEW', 'INTERVIEW_CO
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('review');
   return { title: t('detailTitle') };
+}
+
+/** Staff who may interview; an empty list if the directory is unavailable. */
+async function interviewersFor(canManage: boolean): Promise<StaffOption[]> {
+  if (!canManage) return [];
+  try {
+    return await listInterviewers();
+  } catch (error) {
+    unstable_rethrow(error);
+    return [];
+  }
 }
 
 async function load(id: string): Promise<AdminApplication> {
@@ -79,10 +92,12 @@ async function Detail({ params }: { params: Params }) {
     return <Forbidden title={tAdmin('applications')} />;
   const { id } = await params;
   if (!UUID.test(id)) notFound();
-  const [app, scoring] = await Promise.all([
+  const [app, scoring, interviewers] = await Promise.all([
     load(id),
     getInterviewScoring(viewer.can('settings.manage')),
+    interviewersFor(viewer.can('interviews.manage')),
   ]);
+  const interviewerNames = new Map(interviewers.map((person) => [person.id, person.fullName]));
   const t = await getTranslations('review');
   const tEnums = await getTranslations('enums');
   const tLanguage = await getTranslations('languages');
@@ -295,6 +310,7 @@ async function Detail({ params }: { params: Params }) {
               <InterviewCard
                 key={interview.id}
                 interview={interview}
+                interviewerName={interviewerNames.get(interview.interviewerId) ?? null}
                 viewerId={viewer.me.id}
                 canManage={canManageInterviews}
                 canApprove={canApprove}
@@ -307,7 +323,9 @@ async function Detail({ params }: { params: Params }) {
                 <ScheduleInterview
                   applicationId={app.id}
                   viewerId={viewer.me.id}
+                  viewerName={viewer.me.fullName}
                   reviewerId={app.reviewerId}
+                  interviewers={interviewers}
                   timeZone={timeZone}
                 />
               ) : (

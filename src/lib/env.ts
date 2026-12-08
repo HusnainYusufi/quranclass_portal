@@ -12,6 +12,12 @@ const serverEnvSchema = z.object({
   KEYCLOAK_CLIENT_ID: z.string().min(1),
   KEYCLOAK_CLIENT_SECRET: z.string().min(1),
   API_BASE_URL: z.url(),
+  /**
+   * Shared with the API (its PORTAL_PROXY_SECRET). Sent on every API call
+   * with the browser's IP, so the API rate-limits and audits per visitor
+   * rather than per portal server. Optional in development.
+   */
+  PORTAL_PROXY_SECRET: z.string().min(32).optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

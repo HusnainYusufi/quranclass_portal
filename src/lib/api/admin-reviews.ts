@@ -1,5 +1,6 @@
 import 'server-only';
 import { apiRequest } from './client';
+import type { ReviewDimensions } from './reviews';
 import type { Page } from './types';
 
 /** Review moderation (backend `reviews` module). Reviews publish at once; staff hide or restore. */
@@ -20,6 +21,8 @@ export interface AdminReview {
   authorName: string;
   moderatedById: string | null;
   moderationNote: string | null;
+  /** Sub-ratings 1–5 (PRD §21); null on older reviews. */
+  dimensions?: ReviewDimensions;
 }
 
 const auth = 'required' as const;

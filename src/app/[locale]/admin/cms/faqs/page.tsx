@@ -4,7 +4,6 @@ import { Suspense } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
 import { CmsNav, LocaleTag } from '@/components/admin-trust/cms/cms-nav';
 import { DeleteItem, FaqDialog } from '@/components/admin-trust/cms/item-dialogs';
-import { TrustIntl } from '@/components/admin-trust/intl';
 import { pick, type SearchParams } from '@/components/admin-trust/listing';
 import { TonePill } from '@/components/admin-trust/tone-pill';
 import { PageHeader } from '@/components/app/page-header';
@@ -33,7 +32,7 @@ async function Faqs({ searchParams }: { searchParams: SearchParams }) {
   }
 
   return (
-    <TrustIntl sections={['cms']}>
+    <>
       <PageHeader
         eyebrow={tAdmin('cms')}
         title={t('faqsTitle')}
@@ -89,7 +88,7 @@ async function Faqs({ searchParams }: { searchParams: SearchParams }) {
           })}
         </div>
       )}
-    </TrustIntl>
+    </>
   );
 }
 

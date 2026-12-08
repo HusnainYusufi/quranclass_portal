@@ -11,6 +11,7 @@ import {
   type SearchParams,
 } from '@/components/teaching/filters';
 import { RequestActions } from '@/components/teaching/request-actions';
+import { ButtonLink } from '@/components/ui/button-link';
 import { listIncomingRequests, type RequestStatus } from '@/lib/api/teaching';
 import { requireArea } from '@/lib/auth/viewer';
 import { AreaSkeleton } from '../../area-skeleton';
@@ -29,6 +30,7 @@ async function Requests({ searchParams }: { searchParams: SearchParams }) {
   const tStatus = await getTranslations('teaching.requestStatus');
   const tSpec = await getTranslations('enums.specialization');
   const tLevel = await getTranslations('enums.level');
+  const tScheduling = await getTranslations('scheduling.ustadBooking');
   const format = await getFormatter();
   const params = await searchParams;
   const status = STATUSES.find((s) => s === one(params.status)) ?? 'PENDING';
@@ -147,7 +149,22 @@ async function Requests({ searchParams }: { searchParams: SearchParams }) {
               )}
               {request.status === 'PENDING' && (
                 <div className="mt-auto">
-                  <RequestActions requestId={request.id} studentName={request.student.name} />
+                  <RequestActions
+                    requestId={request.id}
+                    studentName={request.student.name}
+                    viewerTimezone={timeZone}
+                  />
+                </div>
+              )}
+              {request.bookingId && (
+                <div className="mt-auto">
+                  <ButtonLink
+                    href={`/app/ustad/bookings/${request.bookingId}`}
+                    variant="outline"
+                    size="sm"
+                  >
+                    {tScheduling('openBooking')}
+                  </ButtonLink>
                 </div>
               )}
             </li>

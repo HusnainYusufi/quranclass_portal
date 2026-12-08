@@ -4,7 +4,6 @@ import { Suspense } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
 import { CurriculumDialog } from '@/components/admin-trust/curriculum/curriculum-dialog';
 import { LearningNav } from '@/components/admin-trust/curriculum/learning-nav';
-import { TrustIntl } from '@/components/admin-trust/intl';
 import {
   DataTable,
   FilterChips,
@@ -69,7 +68,7 @@ async function Curricula({ searchParams }: { searchParams: SearchParams }) {
   }));
 
   return (
-    <TrustIntl sections={['curriculum']}>
+    <>
       <PageHeader
         eyebrow={tAdmin('eyebrow')}
         title={tAdmin('curriculum')}
@@ -180,7 +179,7 @@ async function Curricula({ searchParams }: { searchParams: SearchParams }) {
         firstLabel={tCommon('first')}
         nextLabel={tCommon('next')}
       />
-    </TrustIntl>
+    </>
   );
 }
 

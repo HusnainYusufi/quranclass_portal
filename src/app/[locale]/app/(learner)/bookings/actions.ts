@@ -94,6 +94,13 @@ export async function withdrawCancellationAction(
 const reviewSchema = z.object({
   bookingId: id,
   rating: z.int().min(1).max(5),
+  dimensions: z.object({
+    teachingQuality: z.int().min(1).max(5),
+    quranKnowledge: z.int().min(1).max(5),
+    communication: z.int().min(1).max(5),
+    punctuality: z.int().min(1).max(5),
+    professionalism: z.int().min(1).max(5),
+  }),
   comment: z.string().trim().max(2000),
   existing: z.boolean(),
 });
@@ -103,9 +110,11 @@ export async function reviewAction(input: unknown): Promise<ActionResult<null>> 
   return runAction(
     reviewSchema,
     input,
-    async ({ bookingId, rating, comment, existing }) => {
-      if (existing) await updateReview(bookingId, { rating, comment: comment || null });
-      else await createReview(bookingId, { rating, ...(comment ? { comment } : {}) });
+    async ({ bookingId, rating, dimensions, comment, existing }) => {
+      if (existing)
+        await updateReview(bookingId, { rating, ...dimensions, comment: comment || null });
+      else
+        await createReview(bookingId, { rating, ...dimensions, ...(comment ? { comment } : {}) });
       return null;
     },
     { refreshPage: true },

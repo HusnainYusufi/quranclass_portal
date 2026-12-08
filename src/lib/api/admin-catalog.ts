@@ -154,6 +154,8 @@ export function createHoliday(body: {
   nameUr?: string;
   startsOn: string;
   endsOn: string;
+  /** Required (true) when booked classes fall on these dates; otherwise the API answers 409. */
+  acknowledgeConflicts?: boolean;
 }): Promise<Holiday> {
   return apiRequest('/admin/holidays', { method: 'POST', body, auth });
 }

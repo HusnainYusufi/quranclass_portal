@@ -6,13 +6,16 @@ import {
   type LocalVideoTrack,
   type Participant,
   type RemoteAudioTrack,
+  type RemoteParticipant,
   type RemoteTrackPublication,
   type RemoteVideoTrack,
   Room,
   RoomEvent,
+  ScreenSharePresets,
   Track,
   VideoPresets,
 } from 'livekit-client';
+import { connectionPath, type ConnectionPath } from './network-check';
 import { QualitySampler, type QualitySample } from './quality';
 
 /**
@@ -34,6 +37,10 @@ const SAMPLE_EVERY_MS = 10_000;
 const SAMPLES_PER_BATCH = 6;
 /** Full rejoin attempts after LiveKit's own resume gives up. */
 const REJOIN_DELAYS_MS = [1_000, 2_000, 4_000, 8_000, 15_000, 30_000];
+/** The presence heartbeat backs up LiveKit's webhooks for attendance (backend reconcile). */
+const HEARTBEAT_MS = 30_000;
+/** Shared screens favour sharpness: text in a Mushaf scan or a slide stays legible. */
+const SCREEN_ENCODING = ScreenSharePresets.h1080fps15.encoding;
 
 export type ClassPhase =
   | 'idle'
@@ -57,6 +64,8 @@ export interface PeerView {
   name: string;
   role: PeerRole;
   video: RemoteVideoTrack | null;
+  /** The peer's shared screen, when they share one. */
+  screen: RemoteVideoTrack | null;
   audio: RemoteAudioTrack | null;
   micMuted: boolean;
   cameraOff: boolean;
@@ -82,6 +91,10 @@ export interface ClassSnapshot {
   audioBlocked: boolean;
   interruptions: number;
   rejoinAttempt: number;
+  /** This participant is sharing their screen. */
+  screenSharing: boolean;
+  /** The server said who ended the class, just before the room closed. */
+  endedBy: 'USTAD' | null;
 }
 
 export interface TokenGrant {
@@ -95,6 +108,15 @@ export interface ControllerOptions {
   refreshToken: () => Promise<TokenGrant | null>;
   /** Batches of quality samples (participants only). */
   onSamples?: (samples: QualitySample[]) => void;
+  /**
+   * A data message from the room. `from` is null when the server sent it:
+   * chat, the reading position and the end of class are trusted only then.
+   */
+  onMessage?: (topic: string, data: unknown, from: { role: PeerRole } | null) => void;
+  /** After a reconnect or a full rejoin: fetch what may have been missed. */
+  onResync?: () => void;
+  /** Every 30 seconds while connected, with this connection's participant id. */
+  onHeartbeat?: (participantSid: string) => void;
 }
 
 const INITIAL: ClassSnapshot = {
@@ -111,7 +133,20 @@ const INITIAL: ClassSnapshot = {
   audioBlocked: false,
   interruptions: 0,
   rejoinAttempt: 0,
+  screenSharing: false,
+  endedBy: null,
 };
+
+const decoder = new TextDecoder();
+const encoder = new TextEncoder();
+
+/** Browsers that can share a screen (not iOS, most Android browsers). */
+export function canShareScreen(): boolean {
+  return (
+    typeof navigator !== 'undefined' &&
+    typeof navigator.mediaDevices?.getDisplayMedia === 'function'
+  );
+}
 
 function roleOf(participant: Participant): PeerRole {
   try {
@@ -135,6 +170,7 @@ export class ClassroomController {
   private readonly sampler: QualitySampler;
   private samples: QualitySample[] = [];
   private sampleTimer: ReturnType<typeof setInterval> | null = null;
+  private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
   private poorSince: number | null = null;
   private goodSince: number | null = null;
   private speaking = new Set<string>();
@@ -194,15 +230,20 @@ export class ClassroomController {
     const local = this.room.localParticipant;
     const cameraPub = local.getTrackPublication(Track.Source.Camera);
     const micPub = local.getTrackPublication(Track.Source.Microphone);
+    const screenPub = local.getTrackPublication(Track.Source.ScreenShare);
     const peers: PeerView[] = [...this.room.remoteParticipants.values()].map((p) => {
       const video = p.getTrackPublication(Track.Source.Camera);
       const audio = p.getTrackPublication(Track.Source.Microphone);
+      const screen = p.getTrackPublication(Track.Source.ScreenShare);
       return {
         identity: p.identity,
         name: p.name || p.identity,
         role: roleOf(p),
         video: (video?.isSubscribed && video.isEnabled
           ? video.track
+          : null) as RemoteVideoTrack | null,
+        screen: (screen?.isSubscribed && !screen.isMuted
+          ? screen.track
           : null) as RemoteVideoTrack | null,
         audio: (audio?.isSubscribed ? audio.track : null) as RemoteAudioTrack | null,
         micMuted: !audio || audio.isMuted,
@@ -221,6 +262,7 @@ export class ClassroomController {
       localSpeaking: this.speaking.has(local.identity),
       quality: local.connectionQuality,
       audioBlocked: !this.room.canPlaybackAudio,
+      screenSharing: Boolean(screenPub && !screenPub.isMuted),
     });
   }
 
@@ -240,6 +282,7 @@ export class ClassroomController {
   private async dispose(): Promise<void> {
     this.disposed = true;
     this.stopSampling(true);
+    this.stopHeartbeat();
     await this.room.disconnect(true);
     this.micTrack?.stop();
     this.cameraTrack?.stop();
@@ -275,6 +318,19 @@ export class ClassroomController {
     this.patch({ phase: 'connected', rejoinAttempt: 0 });
     this.sync();
     this.startSampling();
+    this.startHeartbeat();
+  }
+
+  /** The ICE path in use (for join telemetry); null when nothing is published. */
+  async path(): Promise<ConnectionPath | null> {
+    const track = this.micTrack ?? this.cameraTrack;
+    if (!track) return null;
+    try {
+      const report = await track.getRTCStatsReport();
+      return report ? connectionPath(report) : null;
+    } catch {
+      return null;
+    }
   }
 
   private async publishLocal(): Promise<void> {
@@ -302,7 +358,16 @@ export class ClassroomController {
 
   async leave(): Promise<void> {
     this.stopSampling(true);
+    this.stopHeartbeat();
     this.patch({ phase: 'left' });
+    await this.room.disconnect(true);
+  }
+
+  /** The Ustad ended the class: show it ended now, without waiting for the room to close. */
+  async endLocally(): Promise<void> {
+    this.stopSampling(true);
+    this.stopHeartbeat();
+    this.patch({ phase: 'ended', endedBy: 'USTAD' });
     await this.room.disconnect(true);
   }
 
@@ -369,6 +434,32 @@ export class ClassroomController {
     this.sync();
   }
 
+  /**
+   * Shares a screen or window, tuned for detail. Stopping from the browser's
+   * own "Stop sharing" bar unpublishes the track, which `sync` picks up.
+   */
+  async setScreenShare(on: boolean): Promise<void> {
+    if (this.options.mode !== 'participant') return;
+    await this.room.localParticipant.setScreenShareEnabled(
+      on,
+      { audio: false, contentHint: 'detail', selfBrowserSurface: 'exclude' },
+      { screenShareEncoding: SCREEN_ENCODING, videoCodec: 'vp8' },
+    );
+    this.sync();
+  }
+
+  /** Tells the learner's page to reload the lesson (the Ustad changed it). */
+  async announceLessonChange(): Promise<void> {
+    if (this.snapshot.phase !== 'connected') return;
+    await this.room.localParticipant.publishData(
+      encoder.encode(JSON.stringify({ type: 'lesson' })),
+      {
+        reliable: true,
+        topic: 'lesson',
+      },
+    );
+  }
+
   /** A tap that lets the browser play the other side's audio. */
   async startAudio(): Promise<void> {
     await this.room.startAudio();
@@ -410,18 +501,25 @@ export class ClassroomController {
       .on(RoomEvent.Reconnected, () => {
         this.patch({ phase: 'connected', interruptions: this.snapshot.interruptions + 1 });
         sync();
+        this.options.onResync?.();
       })
+      .on(
+        RoomEvent.DataReceived,
+        (payload: Uint8Array, participant?: RemoteParticipant, _kind?: unknown, topic?: string) =>
+          this.onData(payload, participant, topic),
+      )
       .on(RoomEvent.Disconnected, (reason?: DisconnectReason) => void this.onDisconnected(reason));
   }
 
   private async onDisconnected(reason?: DisconnectReason): Promise<void> {
-    if (this.disposed || this.snapshot.phase === 'left') return;
+    if (this.disposed || this.snapshot.phase === 'left' || this.snapshot.phase === 'ended') return;
     switch (reason) {
       case DisconnectReason.CLIENT_INITIATED:
         this.patch({ phase: 'left' });
         return;
       case DisconnectReason.ROOM_DELETED:
         this.stopSampling(true);
+        this.stopHeartbeat();
         this.patch({ phase: 'ended' });
         return;
       case DisconnectReason.DUPLICATE_IDENTITY:
@@ -459,6 +557,8 @@ export class ClassroomController {
           await this.publishLocal();
           this.patch({ phase: 'connected', rejoinAttempt: 0 });
           this.sync();
+          this.startHeartbeat();
+          this.options.onResync?.();
           return;
         } catch {
           // Try again after the next delay.
@@ -468,6 +568,44 @@ export class ClassroomController {
     } finally {
       this.rejoining = false;
     }
+  }
+
+  private onData(payload: Uint8Array, participant?: RemoteParticipant, topic?: string): void {
+    if (!topic) return;
+    let data: unknown;
+    try {
+      data = JSON.parse(decoder.decode(payload));
+    } catch {
+      return;
+    }
+    const from = participant ? { role: roleOf(participant) } : null;
+    if (
+      !from &&
+      topic === 'class' &&
+      (data as { type?: string } | null)?.type === 'ended' &&
+      (data as { by?: string }).by === 'USTAD'
+    ) {
+      this.patch({ endedBy: 'USTAD' });
+    }
+    this.options.onMessage?.(topic, data, from);
+  }
+
+  // ── Presence heartbeat ────────────────────────────────────────────────────
+
+  private startHeartbeat(): void {
+    if (this.options.mode !== 'participant' || !this.options.onHeartbeat) return;
+    this.stopHeartbeat();
+    const beat = () => {
+      const sid = this.room.localParticipant.sid;
+      if (sid && this.snapshot.phase === 'connected') this.options.onHeartbeat?.(sid);
+    };
+    beat();
+    this.heartbeatTimer = setInterval(beat, HEARTBEAT_MS);
+  }
+
+  private stopHeartbeat(): void {
+    if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+    this.heartbeatTimer = null;
   }
 
   /** Steps down to audio only after sustained poor quality; offers video back once stable. */

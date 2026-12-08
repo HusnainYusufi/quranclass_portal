@@ -3,19 +3,21 @@ import { Link } from '@/i18n/navigation';
 import type { CmsLocale } from '@/lib/api/admin-cms';
 import { cn } from '@/lib/utils';
 
-export type CmsTab = 'pages' | 'blog' | 'faqs' | 'testimonials';
+export type CmsTab = 'pages' | 'blog' | 'faqs' | 'testimonials' | 'announcements';
 
 const TAB_PATH: Record<CmsTab, string> = {
   pages: '/admin/cms',
   blog: '/admin/cms/blog',
   faqs: '/admin/cms/faqs',
   testimonials: '/admin/cms/testimonials',
+  announcements: '/admin/cms/announcements',
 };
 
 /** Content types as tabs, then a language filter; both live in the URL. */
 export function CmsNav({ tab, locale }: { tab: CmsTab; locale?: CmsLocale }) {
   const t = useTranslations('adminTrust.cms');
-  const tabs: CmsTab[] = ['pages', 'blog', 'faqs', 'testimonials'];
+  const tLms = useTranslations('lms.admin');
+  const tabs: CmsTab[] = ['pages', 'blog', 'faqs', 'testimonials', 'announcements'];
   const locales: (CmsLocale | undefined)[] = [undefined, 'en', 'ur'];
   return (
     <div className="mb-lg flex flex-wrap items-end justify-between gap-md border-b border-rule">
@@ -33,7 +35,7 @@ export function CmsNav({ tab, locale }: { tab: CmsTab; locale?: CmsLocale }) {
                     : 'border-transparent text-ink-3 hover:text-ink-1',
                 )}
               >
-                {t(`tab.${value}`)}
+                {value === 'announcements' ? tLms('tabAnnouncements') : t(`tab.${value}`)}
               </Link>
             </li>
           ))}

@@ -2,7 +2,6 @@ import { ArrowLeftIcon } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Forbidden } from '@/components/admin/forbidden';
-import { TrustIntl } from '@/components/admin-trust/intl';
 import { ContentStatusPill } from '@/components/admin-trust/status';
 import { ButtonLink } from '@/components/ui/button-link';
 import { getBlogPost, getCmsPage, type BlogPost, type CmsPage } from '@/lib/api/admin-cms';
@@ -91,21 +90,15 @@ export async function EditorPage({ kind, id }: { kind: 'page' | 'post'; id?: str
             </div>
           )}
         </div>
-        {item && (
-          <TrustIntl sections={['cms']}>
-            <StatusActions kind={kind} id={item.id} status={item.status} />
-          </TrustIntl>
-        )}
+        {item && <StatusActions kind={kind} id={item.id} status={item.status} />}
       </header>
-      <TrustIntl sections={['cms']}>
-        <ContentEditor
-          key={item?.id ?? 'new'}
-          kind={kind}
-          id={item?.id}
-          locale={item?.locale}
-          initial={initial}
-        />
-      </TrustIntl>
+      <ContentEditor
+        key={item?.id ?? 'new'}
+        kind={kind}
+        id={item?.id}
+        locale={item?.locale}
+        initial={initial}
+      />
     </>
   );
 }

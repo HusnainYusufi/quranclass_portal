@@ -5,6 +5,10 @@ import { PageHeader } from '@/components/app/page-header';
 import { learnerOptions, requireLearner } from '@/components/learner/access';
 import { ClassRow } from '@/components/learner/classes/class-row';
 import { ListSkeleton, LoadError } from '@/components/learner/page-states';
+import { dateInZone } from '@/components/learner/zoned-format';
+import { calendarRange, parseView } from '@/components/scheduling/calendar-range';
+import { ClassCalendar } from '@/components/scheduling/class-calendar';
+import type { CalendarView } from '@/lib/api/scheduling-shared';
 import { ButtonLink } from '@/components/ui/button-link';
 import { Notice } from '@/components/ui/notice';
 import { listClasses, listUpcomingClasses, type SessionView } from '@/lib/api/bookings';
@@ -31,11 +35,94 @@ function Group({ title, hint, children }: { title: string; hint?: string; childr
   );
 }
 
-async function Classes() {
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+const first = (value: string | string[] | undefined) =>
+  typeof value === 'string' ? value : undefined;
+
+/** List or calendar, and the time-off page, from the page header. */
+async function HeaderActions({ view }: { view: CalendarView | null }) {
+  const t = await getTranslations('scheduling.calendar');
+  return (
+    <nav aria-label={t('layoutNav')} className="flex flex-wrap gap-xs">
+      <ButtonLink href="/app/classes" variant={view ? 'ghost' : 'outline'} size="sm">
+        {t('list')}
+      </ButtonLink>
+      <ButtonLink href="/app/classes?view=week" variant={view ? 'outline' : 'ghost'} size="sm">
+        {t('calendar')}
+      </ButtonLink>
+      <ButtonLink href="/app/time-off" variant="ghost" size="sm">
+        {t('timeOff')}
+      </ButtonLink>
+    </nav>
+  );
+}
+
+/**
+ * Day, week and month calendars of every class the viewer can see: their
+ * own, or all their children's for a parent (GET /classes covers both).
+ */
+async function LearnerCalendar({
+  view,
+  date,
+  zone,
+}: {
+  view: CalendarView;
+  date: string | undefined;
+  zone: string;
+}) {
+  const viewer = await requireLearner();
+  const t = await getTranslations('learner.classes');
+  const today = dateInZone(new Date(), zone);
+  const range = calendarRange(view, date, today, zone);
+  const header = (
+    <PageHeader eyebrow={t('eyebrow')} title={t('title')} actions={<HeaderActions view={view} />} />
+  );
+  let sessions: SessionView[];
+  try {
+    sessions = await listClasses(range.from.toISOString(), range.to.toISOString());
+  } catch {
+    return (
+      <>
+        {header}
+        <LoadError />
+      </>
+    );
+  }
+  const learners = await learnerOptions(viewer);
+  const showLearner = learners.length > 1;
+  return (
+    <>
+      {header}
+      <ClassCalendar
+        items={sessions.map((session) => ({
+          id: session.id,
+          startsAt: session.startsAt,
+          endsAt: session.endsAt,
+          status: session.status,
+          title: showLearner
+            ? `${session.student.fullName} · ${session.teacher.displayName}`
+            : session.teacher.displayName,
+          href: `/app/classes/${session.id}`,
+        }))}
+        range={range}
+        today={today}
+        timeZone={zone}
+        basePath="/app/classes"
+      />
+    </>
+  );
+}
+
+async function Classes({ searchParams }: { searchParams: SearchParams }) {
   const viewer = await requireLearner();
   const t = await getTranslations('learner.classes');
   const zone = viewer.me.timezone;
-  const header = <PageHeader eyebrow={t('eyebrow')} title={t('title')} />;
+  const params = await searchParams;
+  const view = parseView(first(params.view));
+  if (view) return <LearnerCalendar view={view} date={first(params.date)} zone={zone} />;
+  const header = (
+    <PageHeader eyebrow={t('eyebrow')} title={t('title')} actions={<HeaderActions view={null} />} />
+  );
   const now = new Date();
   const from = new Date(now.getTime() - HISTORY_DAYS * 24 * 60 * 60 * 1000);
 
@@ -115,10 +202,10 @@ async function Classes() {
   );
 }
 
-export default function ClassesPage() {
+export default function ClassesPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Suspense fallback={<ListSkeleton />}>
-      <Classes />
+      <Classes searchParams={searchParams} />
     </Suspense>
   );
 }

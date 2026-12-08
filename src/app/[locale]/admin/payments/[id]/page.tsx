@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { CopyIcon, TriangleAlertIcon } from 'lucide-react';
+import { AlarmClockIcon, CopyIcon, TriangleAlertIcon } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
@@ -16,6 +16,7 @@ import {
 } from '@/components/admin-ops/states';
 import { InvoiceStatusPill, PaymentStatusPill } from '@/components/admin-ops/status';
 import { Link } from '@/i18n/navigation';
+import { listAdminPaymentAccounts } from '@/lib/api/admin-catalog';
 import { getAdminPayment, type AdminPaymentDetail } from '@/lib/api/admin-finance';
 import { isNotFound } from '@/lib/api/errors';
 import { requireArea } from '@/lib/auth/viewer';
@@ -46,6 +47,7 @@ async function Detail({ params }: { params: Params }) {
   const tAdmin = await getTranslations('admin');
   if (!viewer.can('payments.verify')) return <Forbidden title={tAdmin('payments')} />;
   const t = await getTranslations('adminOps.payments');
+  const tFinance = await getTranslations('finance.payments');
   const tMethod = await getTranslations('adminOps.method');
   const format = await getFormatter();
   const { id } = await params;
@@ -58,8 +60,15 @@ async function Detail({ params }: { params: Params }) {
       timeStyle: 'short',
       timeZone: viewer.me.timezone,
     });
-  const mismatch = payment.amountMinor !== payment.invoice.totalMinor;
+  const due = payment.invoice.amountDueMinor;
+  const mismatch = payment.amountMinor !== due;
   const pending = payment.status === 'PENDING_VERIFICATION';
+  const accounts = pending
+    ? (await listAdminPaymentAccounts().catch(() => []))
+        .filter((account) => account.active || account.id === payment.paymentAccountId)
+        .map((account) => ({ id: account.id, title: account.title }))
+    : [];
+  const warning = payment.bookingWarning;
 
   return (
     <>
@@ -81,12 +90,43 @@ async function Detail({ params }: { params: Params }) {
               <RejectPaymentDialog paymentId={payment.id} />
               <VerifyPaymentDialog
                 paymentId={payment.id}
-                expectedMinor={payment.invoice.totalMinor}
+                expectedMinor={due}
+                accounts={accounts}
+                defaultAccountId={payment.paymentAccountId}
               />
             </>
           ) : undefined
         }
       />
+
+      {pending && warning && (
+        <div
+          role="alert"
+          className="mb-md flex gap-sm rounded-2xl border border-danger/40 bg-danger/5 p-md"
+        >
+          <TriangleAlertIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-danger" />
+          <div className="space-y-xs">
+            <p className="font-medium text-ink-1">{tFinance(`warning.${warning.code}.title`)}</p>
+            <p className="text-body-sm text-ink-2">
+              {warning.code === 'first-class-passed' && warning.firstClassAt
+                ? tFinance('warning.first-class-passed.body', { date: when(warning.firstClassAt) })
+                : tFinance('warning.booking-released.body')}
+            </p>
+            <Link
+              href={`/admin/bookings/${warning.bookingId}`}
+              className="inline-flex min-h-11 items-center text-body-sm font-medium text-green underline-offset-4 hover:underline"
+            >
+              {tFinance('warning.openBooking')}
+            </Link>
+          </div>
+        </div>
+      )}
+      {pending && payment.escalatedAt && (
+        <p className="mb-md flex items-center gap-xs text-body-sm text-ink-2">
+          <AlarmClockIcon aria-hidden="true" className="size-4 shrink-0 text-warn" />
+          {tFinance('escalated', { date: when(payment.escalatedAt) })}
+        </p>
+      )}
 
       {payment.duplicateProofOf.length > 0 && (
         <div
@@ -138,8 +178,18 @@ async function Detail({ params }: { params: Params }) {
               <div>
                 <p className="text-body-sm text-ink-3">{t('invoiceTotal')}</p>
                 <p className="mt-1 headline text-h3">
-                  <Money minor={payment.invoice.totalMinor} currency={payment.invoice.currency} />
+                  <Money minor={due} currency={payment.invoice.currency} />
                 </p>
+                {due !== payment.invoice.totalMinor && (
+                  <p className="text-label text-ink-3">
+                    {tFinance('creditUsed', {
+                      amount: format.number((payment.invoice.totalMinor - due) / 100, {
+                        style: 'currency',
+                        currency: payment.invoice.currency,
+                      }),
+                    })}
+                  </p>
+                )}
               </div>
             </div>
             {mismatch && (
@@ -163,6 +213,11 @@ async function Detail({ params }: { params: Params }) {
                   ),
                 },
                 { label: t('method'), value: tMethod(payment.method) },
+                {
+                  label: tFinance('sentTo'),
+                  value: <span dir="auto">{payment.paymentAccount?.title}</span>,
+                  hidden: !payment.paymentAccount,
+                },
                 {
                   label: t('paidAt'),
                   value: <span className="tabular">{when(payment.paidAt)}</span>,

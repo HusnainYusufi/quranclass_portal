@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { SignInPanel } from '@/components/auth/sign-in-panel';
 import { getAuth } from '@/lib/auth/session';
+import { sameOriginPath } from '@/lib/security/same-origin-path';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -26,10 +27,7 @@ function first(value: string | string[] | undefined): string | undefined {
 
 /** Same-origin paths only, so sign-in cannot be used as an open redirect. */
 function safeCallback(value: string | undefined, fallback: string): string {
-  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) {
-    return fallback;
-  }
-  return value;
+  return sameOriginPath(value) ?? fallback;
 }
 
 async function Panel({ searchParams }: { searchParams: SearchParams }) {

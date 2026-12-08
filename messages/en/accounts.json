@@ -1,0 +1,490 @@
+{
+  "account": {
+    "nav": {
+      "settings": "Settings"
+    },
+    "settings": {
+      "metaTitle": "Settings",
+      "eyebrow": "Your account",
+      "title": "Settings",
+      "profile": "Profile",
+      "profileHint": "How teachers and our team see you, and the language and time zone of your classes and messages.",
+      "dateOfBirthNote": "Your date of birth decides guardian rules, so only our support team can correct it.",
+      "phone": "Mobile number",
+      "phoneHint": "Used for class reminders and sign-in checks. A new number needs a new code.",
+      "security": "Security",
+      "securityHint": "Your password, two-step sign-in and signed-in devices are managed on our secure sign-in service.",
+      "signedInAs": "Signed in as",
+      "notifications": "Notifications",
+      "notificationsHint": "Choose how we reach you about classes, payments and messages.",
+      "notificationsLink": "Notification settings",
+      "consents": "Agreements and consents",
+      "consentsHint": "What you agreed to, and when.",
+      "close": "Close your account"
+    },
+    "profile": {
+      "fullName": "Full name",
+      "gender": "Gender",
+      "optional": "optional",
+      "genderUnset": "Prefer not to say",
+      "country": "Country",
+      "choose": "Choose",
+      "commonCountries": "Common",
+      "allCountries": "All countries",
+      "city": "City",
+      "language": "Language",
+      "languageHint": "The portal, emails and SMS use this language.",
+      "timezone": "Time zone",
+      "timezoneHint": "Class times are shown in this time zone.",
+      "errorRequired": "Enter your name, country and time zone.",
+      "saved": "Profile saved.",
+      "saving": "Saving…",
+      "save": "Save profile"
+    },
+    "phone": {
+      "changed": "Mobile number verified.",
+      "cancel": "Cancel",
+      "verified": "Verified",
+      "none": "No number yet",
+      "change": "Change number",
+      "add": "Add number"
+    },
+    "guardian": {
+      "title": "Your parent or guardian",
+      "description": "Minors need a parent or guardian to confirm their account. Your guardian books and pays for your classes.",
+      "status": {
+        "NOT_REQUIRED": "No guardian needed",
+        "PENDING": "Waiting for your guardian",
+        "GRANTED": "Your guardian confirmed",
+        "DECLINED": "Your guardian did not confirm"
+      },
+      "statusBody": {
+        "NOT_REQUIRED": "Your account does not need a guardian’s confirmation.",
+        "PENDING": "We sent your guardian a link by email and SMS. You can take classes once they confirm.",
+        "GRANTED": "Your guardian can book classes for you, and you can join them from your dashboard.",
+        "DECLINED": "The person you named did not confirm your account. Name a different parent or guardian below."
+      },
+      "name": "Name",
+      "email": "Email",
+      "phone": "Mobile number",
+      "link": "Confirmation link",
+      "linkPending": "Sent. It works until {expires}.",
+      "linkState": {
+        "PENDING": "Waiting for an answer",
+        "CONFIRMED": "Confirmed",
+        "DECLINED": "Declined",
+        "SUPERSEDED": "Replaced by a newer request",
+        "EXPIRED": "Expired"
+      },
+      "sending": "Sending…",
+      "resend": "Send the link again",
+      "resendAfter": "You can send it again after {time}.",
+      "resendLimit": "The link was sent too many times. Contact support for help.",
+      "resent": "We sent the link again.",
+      "errorRequired": "Fill in every field.",
+      "changed": "We sent a link to your new guardian.",
+      "changeGuardian": "Name a different guardian",
+      "addGuardian": "Add your guardian",
+      "dialogTitle": "Your parent or guardian",
+      "dialogBody": "We will email and text them a link to confirm your account. Use their details, not your own.",
+      "phoneHint": "International format, for example +923001234567.",
+      "relation": "Relation to you",
+      "choose": "Choose",
+      "sendLink": "Send link"
+    },
+    "requests": {
+      "title": "Guardian requests",
+      "description": "Learners who named you as their parent or guardian.",
+      "asks": "{name} named you as their {relation}",
+      "expires": "Answer by {date}",
+      "meaning": "Confirming links the learner to your account. You then book and pay for their classes, and you can stop being their guardian at any time.",
+      "confirmed": "You are now {name}’s guardian.",
+      "declined": "You declined {name}’s request.",
+      "confirm": "Confirm",
+      "decline": "Decline"
+    },
+    "consents": {
+      "type": {
+        "TERMS": "Terms of service",
+        "PRIVACY": "Privacy policy",
+        "CLASS_MONITORING": "Class monitoring notice",
+        "GUARDIAN": "Guardian consent",
+        "TEACHER_AGREEMENT": "Teacher agreement",
+        "CODE_OF_CONDUCT": "Code of conduct"
+      },
+      "accepted": "Thank you. Your acceptance is recorded.",
+      "withdrawn": "Consent withdrawn.",
+      "requiredTitle": "These policies changed. Please read and accept the new versions to keep using Quran Class.",
+      "accept": "Accept the new versions",
+      "empty": "No consents recorded yet.",
+      "aboutYou": "About you",
+      "aboutChild": "For {name}",
+      "withdrawnOn": "Withdrawn {date}",
+      "givenOn": "Given {date}",
+      "outdated": "older version",
+      "withdraw": "Withdraw",
+      "monitoringNote": "Classes may be observed by authorized moderators. Without the class monitoring notice, you cannot join classes. Other consents end when you close your account."
+    },
+    "close": {
+      "blockedIntro": "Your account cannot be closed yet:",
+      "blocker": {
+        "staff": "Staff accounts are closed by an administrator.",
+        "ustad": "Ustad accounts are closed through the Ustad team, who also look after your students.",
+        "open-bookings": "{count, plural, one {You have # booking or request still open. Cancel or finish it first.} other {You have # bookings or requests still open. Cancel or finish them first.}}"
+      },
+      "seeBookings": "See your bookings",
+      "intro": "Closing your account signs you out everywhere and stops all messages. Class and payment records are kept; to ask for them to be erased, contact support.",
+      "open": "Close account",
+      "dialogTitle": "Close your account?",
+      "dialogBody": "You will be signed out on every device and will not be able to sign in again. To come back later, contact support.",
+      "children": "These child profiles close with your account, because you are their only guardian:",
+      "reason": "Why are you leaving?",
+      "optional": "optional",
+      "confirm": "I understand that my account closes at once.",
+      "closing": "Closing…",
+      "submit": "Close my account",
+      "unavailable": "We could not check your account just now. Try again later."
+    },
+    "child": {
+      "menu": "Actions for {name}",
+      "edit": "Edit details",
+      "restore": "Restore",
+      "archive": "Archive",
+      "unlink": "Stop being guardian",
+      "done": {
+        "archive": "{name} is archived.",
+        "restore": "{name} is restored.",
+        "unlink": "You are no longer {name}’s guardian."
+      },
+      "cancel": "Cancel",
+      "confirm": {
+        "archive": {
+          "title": "Archive {name}?",
+          "body": "Archived profiles cannot be booked or join classes. Their history is kept, and you can restore them at any time.",
+          "action": "Archive"
+        },
+        "unlink": {
+          "title": "Stop being {name}’s guardian?",
+          "body": "You will no longer see or book for {name}. If no other guardian remains, they must name a new one before taking classes.",
+          "action": "Stop being guardian"
+        }
+      },
+      "saved": "Details saved.",
+      "editTitle": "Edit {name}",
+      "ownLogin": "This learner has their own login and keeps their own details. You can change how you are related.",
+      "fullName": "Full name",
+      "dateOfBirth": "Date of birth",
+      "gender": "Gender",
+      "relation": "Your relation",
+      "saving": "Saving…",
+      "save": "Save",
+      "archivedTag": "Archived",
+      "ownLoginTag": "Own login"
+    },
+    "link": {
+      "metaTitle": "Confirm a learner’s account",
+      "invalidTitle": "This link does not work",
+      "invalidBody": "It may be incomplete or replaced by a newer link. Ask the learner to send you a new one from their Settings.",
+      "loadError": "We could not open this request. Please try again in a moment.",
+      "closed": {
+        "PENDING": {
+          "title": "Waiting for your answer",
+          "body": "{name} is waiting for your answer."
+        },
+        "CONFIRMED": {
+          "title": "Already confirmed",
+          "body": "{name}’s account is already confirmed. Thank you."
+        },
+        "DECLINED": {
+          "title": "Already declined",
+          "body": "This request from {name} was declined. Nothing more is needed."
+        },
+        "SUPERSEDED": {
+          "title": "This link was replaced",
+          "body": "{name} sent a newer request. Please use the latest link you received."
+        },
+        "EXPIRED": {
+          "title": "This link has expired",
+          "body": "Ask {name} to send you a new link from their Settings."
+        }
+      },
+      "eyebrow": "Guardian confirmation",
+      "title": "Confirm {name}’s account",
+      "intro": "{guardian}, {name} has joined Quran Class and named you as their {relation}. As a minor, they can take classes only after you confirm.",
+      "meaningTitle": "What confirming means",
+      "meaning": {
+        "account": "{name} is linked to your own Quran Class account. Signing in or creating an account takes a minute.",
+        "booking": "You choose Ustads, book and pay for classes. {name} cannot book alone.",
+        "monitoring": "Classes may be observed by authorized moderators for safety and quality.",
+        "withdraw": "You can stop being their guardian at any time from your account."
+      },
+      "expires": "This link works until {date}.",
+      "signedInAs": "You are signed in as",
+      "unknown": "If you do not know this learner, choose Decline. No account is needed to decline.",
+      "done": {
+        "CONFIRMED": {
+          "title": "Thank you, the account is confirmed",
+          "body": "{name} can now take classes. Book their first class from your family page.",
+          "cta": "Go to your family page"
+        },
+        "DECLINED": {
+          "title": "You declined",
+          "body": "We let {name} know. Nothing more is needed from you."
+        }
+      },
+      "confirm": "Confirm",
+      "signInToConfirm": "Sign in to confirm",
+      "finishSignUp": "Finish signing up to confirm",
+      "decline": "Decline",
+      "signInHint": "No account yet? Choose Sign in to confirm, then create one with this email address."
+    },
+    "banner": {
+      "body": "Some of our policies changed. Please review and accept the new versions.",
+      "review": "Review now"
+    },
+    "card": {
+      "title": {
+        "PENDING": "Waiting for your guardian",
+        "GRANTED": "Your guardian confirmed your account",
+        "DECLINED": "Your guardian did not confirm"
+      },
+      "body": {
+        "PENDING": "You can take classes once your parent or guardian confirms from the link we sent them.",
+        "GRANTED": "Your guardian books and pays for your classes. You join them from here.",
+        "DECLINED": "Name a different parent or guardian in Settings so you can start classes."
+      },
+      "manage": "Open guardian settings"
+    },
+    "book": {
+      "title": {
+        "PENDING": "Your guardian needs to confirm first",
+        "GRANTED": "Your guardian books your classes"
+      },
+      "body": {
+        "PENDING": "Once your parent or guardian confirms your account, they can book {name} for you.",
+        "GRANTED": "Ask your parent or guardian to book {name} for you from their own account. Your classes then appear on your dashboard."
+      },
+      "manage": "Guardian settings"
+    },
+    "security": {
+      "signingIn": "Password and two-step sign-in",
+      "signingInHint": "Change your password or set up an authenticator app.",
+      "devices": "Signed-in devices",
+      "devicesHint": "See where you are signed in, and sign out of other devices.",
+      "email": "Email address",
+      "emailHint": "Change the email address you sign in with.",
+      "newTab": "(opens in a new tab)"
+    },
+    "admin": {
+      "manageLink": "Open account",
+      "metaTitle": "Account",
+      "readOnly": "You can view this account. Changing it needs the “Manage learner accounts” permission.",
+      "suspend": "Suspend",
+      "suspendTitle": "Suspend {name}?",
+      "suspendBody": "They are signed out at once and cannot sign in until reactivated. Their bookings stay as they are.",
+      "reason": "Reason (kept in the audit log)",
+      "suspended": "Account suspended.",
+      "reactivate": "Reactivate",
+      "reactivateTitle": "Reactivate {name}?",
+      "reactivateBody": "They can sign in again. Child profiles closed with a parent are restored by the parent.",
+      "reactivated": "Account reactivated.",
+      "deactivate": "Close account",
+      "deactivateTitle": "Close {name}’s account?",
+      "deactivateBody": "The account closes for good, the same as closing it from Settings. Children without their own login who have no other guardian close with it.",
+      "deactivated": "Account closed.",
+      "saved": "Account updated.",
+      "edit": "Correct details",
+      "editTitle": "Correct {name}’s details",
+      "fullName": "Full name",
+      "dateOfBirth": "Date of birth",
+      "dateOfBirthHint": "Changing it re-checks the guardian rules.",
+      "gender": "Gender",
+      "unset": "Not set",
+      "country": "Country code",
+      "countryHint": "Two letters, for example PK.",
+      "city": "City",
+      "language": "Language",
+      "timezone": "Time zone",
+      "saving": "Saving…",
+      "save": "Save",
+      "loadError": "This account could not be loaded.",
+      "eyebrow": "Account",
+      "unnamed": "Unnamed",
+      "back": "All people",
+      "details": "Details",
+      "statusReason": "Reason: {reason} ({date})",
+      "email": "Email",
+      "phone": "Mobile number",
+      "verified": "verified",
+      "unverified": "not verified",
+      "place": "City and country",
+      "login": "Sign-in",
+      "ownLogin": "Own login",
+      "managedByParent": "Managed by a parent",
+      "guardianConsent": "Guardian confirmation",
+      "joined": "Joined",
+      "family": "Family",
+      "guardianOf": "Guardian",
+      "primary": "primary",
+      "noAccount": "no account yet",
+      "childOf": "Learner in their care",
+      "archived": "archived",
+      "requests": "Guardian confirmation requests",
+      "requestState": {
+        "PENDING": "Waiting for an answer",
+        "CONFIRMED": "Confirmed",
+        "DECLINED": "Declined",
+        "SUPERSEDED": "Replaced by a newer request",
+        "EXPIRED": "Expired"
+      },
+      "sent": "{count, plural, one {sent once} other {sent # times}}",
+      "consents": "Consents",
+      "actions": "Account actions",
+      "managedAsStaff": "Staff accounts are managed under Staff.",
+      "managedAsUstad": "Ustad accounts are suspended or closed from the Ustad’s profile.",
+      "openBookings": "{count, plural, one {# booking or request is still open, so the account cannot be closed yet. It can be suspended.} other {# bookings or requests are still open, so the account cannot be closed yet. It can be suspended.}}",
+      "childrenClose": "Closing it also closes: {names}.",
+      "history": "Account history"
+    }
+  },
+  "enums": {
+    "relation": {
+      "SIBLING": "Sibling",
+      "GRANDPARENT": "Grandparent"
+    }
+  },
+  "settings": {
+    "key": {
+      "students": {
+        "minSelfRegistrationAge": {
+          "label": "Youngest self sign-up",
+          "description": "Learners younger than this cannot sign up themselves; a parent adds them."
+        },
+        "minChildAge": {
+          "label": "Youngest child profile",
+          "description": "The youngest age a parent can add a child profile for."
+        },
+        "guardianLinkDays": {
+          "label": "Guardian link lifetime",
+          "description": "Days a guardian confirmation link stays valid."
+        }
+      }
+    }
+  },
+  "adminTrust": {
+    "staff": {
+      "perm": {
+        "students": {
+          "manage": "Correct, suspend and close learner and parent accounts"
+        }
+      }
+    }
+  },
+  "problems": {
+    "account-already-active": "The account is already active.",
+    "account-changed": "The account changed meanwhile. Reload and try again.",
+    "account-closure-blocked": "The account cannot be closed yet. Resolve the listed items first.",
+    "account-disabled": "This account is disabled. Contact support if you think this is a mistake.",
+    "account-is-staff": "Staff accounts are managed under Staff.",
+    "account-is-ustad": "Ustad accounts are suspended or closed from the Ustad’s profile.",
+    "account-is-yours": "Manage your own account from Settings, not the admin console.",
+    "account-status-unchanged": "The account is not in a state that allows this.",
+    "adjustment-changed": "This adjustment was already posted.",
+    "adjustment-not-found": "The adjustment does not exist.",
+    "adjustment-not-pending": "This adjustment was already decided.",
+    "adjustment-not-yours": "Only the staff member who requested it can cancel it.",
+    "adjustment-self-approval": "Another staff member must approve an adjustment you requested.",
+    "adult-required": "Parents, guardians and Ustads must be adults.",
+    "already-exists": "This already exists.",
+    "announcement-archived": "An archived announcement cannot change.",
+    "announcement-not-found": "The announcement does not exist.",
+    "announcement-window-invalid": "The announcement must end after it starts.",
+    "assessment-correction-window-closed": "The time to correct this assessment has passed. Ask an academic supervisor.",
+    "assessment-not-submitted": "Edit the draft instead; corrections apply to submitted assessments.",
+    "assignment-changed": "The lesson changed meanwhile. Reload it.",
+    "assignment-closed": "This lesson is already completed or cancelled.",
+    "assignment-not-found": "The lesson does not exist.",
+    "below-minimum-age": "You are too young to sign up yourself. A parent can add you from their own account.",
+    "bookmark-exists": "This ayah is already bookmarked.",
+    "bookmark-limit": "You have reached the bookmark limit. Remove one to add another.",
+    "bookmark-not-found": "The bookmark does not exist.",
+    "child-archived": "This child profile is already archived.",
+    "child-has-login": "This learner has their own login. Stop being their guardian instead.",
+    "child-has-open-bookings": "This child has bookings that are still open. Cancel or finish them first.",
+    "child-is-adult": "Adult learners sign up with their own account.",
+    "child-manages-own-profile": "This learner has their own login and keeps their name, date of birth and gender up to date themself.",
+    "child-needs-guardian": "A child without a login needs a guardian. Archive the profile instead.",
+    "child-not-archived": "This child profile is not archived.",
+    "child-not-found": "The child does not exist.",
+    "child-too-young": "This child is younger than the youngest age we teach.",
+    "class-closed": "This class was cancelled or moved.",
+    "consent-not-found": "The consent does not exist.",
+    "consent-not-withdrawable": "This consent cannot be withdrawn on its own. Close the account, or archive the child profile, instead.",
+    "consent-withdrawn": "This consent was already withdrawn.",
+    "credit-amount-invalid": "The credit amount must be positive.",
+    "credit-exceeds-paid": "The credit is more than can still be returned from this invoice.",
+    "credit-source-missing": "Credit must come from an invoice.",
+    "curriculum-not-available": "The program must be a published curriculum.",
+    "dispute-already-open": "A dispute for this invoice is already open.",
+    "dispute-amount-required": "Give the amount to return.",
+    "dispute-changed": "The dispute changed meanwhile. Reload it.",
+    "dispute-not-found": "The dispute does not exist.",
+    "dispute-not-open": "This dispute was already resolved.",
+    "email-not-verified": "Verify your email address first.",
+    "examiner-not-found": "Choose an examiner from the staff list.",
+    "guardian-already-confirmed": "Your guardian has already confirmed your account.",
+    "guardian-cannot-be-learner": "A parent or guardian must confirm this account, not the learner.",
+    "guardian-change-limit": "You changed your guardian too often today. Try again tomorrow or contact support.",
+    "guardian-email-is-yours": "Enter your parent’s or guardian’s email address, not your own.",
+    "guardian-link-expired": "This link has expired. Ask the learner to send a new one.",
+    "guardian-link-invalid": "This confirmation link is not valid.",
+    "guardian-missing": "Add your guardian’s details before sending a link.",
+    "guardian-must-book": "Your parent or guardian books and pays for your classes from their account.",
+    "guardian-not-required": "Your account does not need a guardian’s confirmation.",
+    "guardian-request-closed": "This request has already been answered.",
+    "guardian-request-not-found": "The request does not exist.",
+    "guardian-resend-limit": "Too many links were sent for this request. Contact support for help.",
+    "guardian-resend-too-soon": "A link was sent a moment ago. Please wait before sending another.",
+    "hifz-exam-closed": "This exam has already been decided or cancelled.",
+    "hifz-exam-juz-invalid": "Choose the Juz to examine, from 1 to 30.",
+    "hifz-exam-not-applicable": "Only Hifz certificates link a Hifz exam.",
+    "hifz-exam-not-found": "The Hifz exam does not exist.",
+    "hifz-exam-required": "A Hifz certificate needs a passed Hifz completion exam of this learner.",
+    "hifz-exam-results-incomplete": "Give one result for each examined Juz.",
+    "identity-provider-misconfigured": "Sign-in is not set up correctly. Please contact support.",
+    "identity-provider-unavailable": "Sign-in is unavailable right now. Please try again shortly.",
+    "internal-error": "Something went wrong on our side. Please try again.",
+    "invalid-duration": "A class must last at least one minute.",
+    "invoice-amount-invalid": "The invoice amount is invalid.",
+    "invoice-not-disputable": "Only a paid invoice can be disputed.",
+    "invoice-not-voidable": "Only an unpaid invoice can be voided.",
+    "learner-archived": "This child profile is archived. Restore it to book or join classes.",
+    "learner-inactive": "This learner’s account is not active.",
+    "lesson-not-in-curriculum": "The lesson belongs to a different program.",
+    "monitoring-consent-required": "Classes may be observed by authorized moderators. Accept the class monitoring notice in Settings to join.",
+    "mushaf-edition-not-found": "The edition does not exist.",
+    "mushaf-empty": "This edition has no imported text.",
+    "mushaf-not-importable": "Only an imported edition can be verified.",
+    "mushaf-page-invalid": "That page is not in this edition.",
+    "mushaf-text-unavailable": "This Quran edition is not available. Text is shown only from a licensed, verified edition.",
+    "no-credit-available": "You have no class credit to use.",
+    "not-an-active-ustad": "Only an active Ustad can do this.",
+    "not-found": "Not found.",
+    "not-the-examiner": "Only the examiner or an academic supervisor can record results.",
+    "not-your-exception": "This time off belongs to another Ustad.",
+    "nothing-to-settle": "Nothing is left to settle on this invoice.",
+    "notification-not-found": "The notification does not exist.",
+    "otp-daily-limit": "Too many codes today. Try again tomorrow.",
+    "otp-not-requested": "Ask for a code first.",
+    "payout-proof-not-found": "No proof was attached to this payout.",
+    "phone-not-verified": "Verify your mobile number first. You can do it in Settings.",
+    "placement-session-invalid": "That class does not belong to this learner.",
+    "revision-track-exists": "This learner already revises that Juz or Surah on that cycle.",
+    "revision-track-not-found": "The revision track does not exist.",
+    "settlement-cycle-used": "You already requested a withdrawal in this settlement cycle.",
+    "statement-range-invalid": "Pick a shorter date range, with the start before the end.",
+    "too-many-children": "You have reached the limit of children on one account.",
+    "unapplied-payment-not-found": "Nothing is waiting to be settled on this invoice.",
+    "user-not-found": "The user does not exist."
+  }
+}

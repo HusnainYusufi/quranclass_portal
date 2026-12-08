@@ -3,6 +3,7 @@ import { ChevronDownIcon, FilterIcon, XIcon } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
+import { AuditTabs } from '@/components/admin-trust/audit-tabs';
 import { JsonView } from '@/components/admin-trust/json-view';
 import {
   Fact,
@@ -115,6 +116,7 @@ async function Audit({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <PageHeader eyebrow={tAdmin('eyebrow')} title={tAdmin('audit')} />
+      <AuditTabs current="log" />
       <form
         method="get"
         action=""

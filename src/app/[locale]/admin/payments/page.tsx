@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { SearchBox } from '@/components/admin/search-box';
+import { searchTerm } from '@/lib/api/admin-platform-shared';
 import { CopyIcon, TriangleAlertIcon } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
@@ -35,8 +37,11 @@ async function Queue({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const status = statusParam(params.status, PAYMENT_STATUSES, 'PENDING_VERIFICATION');
   const cursor = one(params.cursor);
+  const { raw, q } = searchTerm(params.q);
+  const tSearch = await getTranslations('adminPlatform.search');
   const page = await listAdminPayments({
     status: status === 'all' ? undefined : status,
+    q,
     cursor,
     limit: 25,
   });
@@ -51,11 +56,19 @@ async function Queue({ searchParams }: { searchParams: SearchParams }) {
     <>
       <ModuleHeader module="payments" current="queue" viewer={viewer} />
       <Hint>{t('hint')}</Hint>
+      <SearchBox
+        id="payments-q"
+        value={raw}
+        placeholder={tSearch('payments')}
+        keep={{ status }}
+        pathname="/admin/payments"
+      />
       <StatusTabs
         pathname="/admin/payments"
         statuses={PAYMENT_STATUSES}
         current={status}
         label={(s) => tStatus(s)}
+        query={{ q }}
       />
       {page.items.length === 0 ? (
         <Notice title={status === 'PENDING_VERIFICATION' ? t('emptyTitle') : t('emptyOther')}>
@@ -136,7 +149,7 @@ async function Queue({ searchParams }: { searchParams: SearchParams }) {
       )}
       <Pager
         pathname="/admin/payments"
-        query={{ status }}
+        query={{ status, q }}
         cursor={cursor}
         nextCursor={page.nextCursor}
       />

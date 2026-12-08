@@ -1,4 +1,4 @@
-import { BellIcon, LogOutIcon } from 'lucide-react';
+import { BellIcon, LogOutIcon, SettingsIcon } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Suspense, type ReactNode } from 'react';
 import { signOutAction } from '@/app/actions/sign-out';
@@ -67,6 +67,20 @@ async function NotificationBell() {
   );
 }
 
+/** Account settings (profile, security, consents) for every role. */
+function SettingsLink({ label }: { label: string }) {
+  return (
+    <Link
+      href="/app/settings"
+      aria-label={label}
+      title={label}
+      className="inline-flex size-9 items-center justify-center rounded-md text-ink-2 transition-colors duration-[250ms] hover:bg-accent hover:text-ink-1 motion-reduce:transition-none"
+    >
+      <SettingsIcon aria-hidden="true" className="size-4" />
+    </Link>
+  );
+}
+
 /** Signed-in frame shared by the app and admin areas. */
 export async function Shell({ navLabel, sideNav, mobileNav, children }: ShellProps) {
   const t = await getTranslations();
@@ -82,6 +96,7 @@ export async function Shell({ navLabel, sideNav, mobileNav, children }: ShellPro
             {sideNav}
           </nav>
           <div className="flex items-center gap-1 border-t border-rule pt-sm">
+            <SettingsLink label={t('account.nav.settings')} />
             <LanguageSwitch />
             <ThemeToggle
               labels={{
@@ -104,6 +119,7 @@ export async function Shell({ navLabel, sideNav, mobileNav, children }: ShellPro
             <Wordmark />
             <div className="flex items-center gap-1">
               <NotificationBell />
+              <SettingsLink label={t('account.nav.settings')} />
               <LanguageSwitch />
               <form action={signOutAction}>
                 <Button

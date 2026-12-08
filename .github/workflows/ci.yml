@@ -1,0 +1,103 @@
+# Portal CI (backend repository: docs/ops/deployment.md, "CI/CD"). Every push
+# and pull request: format, lint, typecheck and a production build. Pushes to
+# main also build and push ghcr.io/<owner>/quranclass-portal:<sha>, which the
+# backend repository's Deploy workflow runs.
+#
+# Repository variable (optional): NEXT_PUBLIC_SENTRY_DSN, built into the
+# browser bundle. Server settings are read at run time, not here.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      # Placeholders: the build validates server settings lazily and calls no API.
+      NEXTAUTH_URL: http://localhost:3300
+      NEXTAUTH_SECRET: ci-only-placeholder-secret-not-used-anywhere
+      KEYCLOAK_ISSUER: http://localhost:8180/realms/quranclass
+      KEYCLOAK_CLIENT_ID: quranclass-portal
+      KEYCLOAK_CLIENT_SECRET: ci-placeholder
+      API_BASE_URL: http://localhost:4000/api/v1
+    steps:
+      - uses: actions/checkout@v5
+
+      # Version from package.json "packageManager".
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Format
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Build
+        run: mkdir -p public && pnpm build
+
+  image:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Registry path
+        # GHCR image names must be lowercase.
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/quranclass-portal" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runtime
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:main
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          build-args: |
+            APP_VERSION=${{ github.sha }}
+            NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

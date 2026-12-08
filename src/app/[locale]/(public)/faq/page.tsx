@@ -7,10 +7,15 @@ import { ButtonLink } from '@/components/ui/button-link';
 import { Notice } from '@/components/ui/notice';
 import { Skeleton } from '@/components/ui/skeleton';
 import { listFaqs, type Faq } from '@/lib/api/cms';
+import { alternatesFor } from '@/lib/site';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('learner.questions');
-  return { title: t('metaTitle'), description: t('intro') };
+  return {
+    title: t('metaTitle'),
+    description: t('intro'),
+    alternates: alternatesFor(await getLocale(), '/faq'),
+  };
 }
 
 async function Questions() {

@@ -6,6 +6,7 @@ import { Suspense } from 'react';
 import { PageHeader } from '@/components/app/page-header';
 import { requireLearner } from '@/components/learner/access';
 import { CertificateCard } from '@/components/learner/certificate-card';
+import { qrDataUri } from '@/components/lms/qr';
 import { CopyButton } from '@/components/learner/copy-button';
 import { zonedFormatter } from '@/components/learner/format-server';
 import { DetailSkeleton, LoadError } from '@/components/learner/page-states';
@@ -39,6 +40,8 @@ async function CertificateDetail({ params }: { params: Params }) {
   const visible = certificate.status === 'ISSUED' || certificate.status === 'REVOKED';
   if (!visible) notFound();
   const revoked = certificate.status === 'REVOKED';
+  const qrSrc = revoked ? null : await qrDataUri(certificate.verifyUrl);
+  const tLms = await getTranslations('lms.certificate');
 
   return (
     <>
@@ -75,6 +78,9 @@ async function CertificateDetail({ params }: { params: Params }) {
           issuedAt={certificate.issuedAt}
           revoked={revoked}
           verifyLabel={t('verifyAt', { url: certificate.verifyUrl })}
+          approvedByName={certificate.approvedByName ?? null}
+          qrSrc={qrSrc}
+          qrLabel={tLms('qrLabel')}
         />
         <section className="flex flex-wrap items-center justify-between gap-sm rounded-xl border border-rule bg-paper-raised p-md print:hidden">
           <p className="flex min-w-0 gap-xs text-body-sm text-ink-2">

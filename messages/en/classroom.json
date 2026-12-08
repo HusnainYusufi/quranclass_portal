@@ -68,6 +68,10 @@
       "unavailable": {
         "title": "The room isn’t available",
         "body": "We couldn’t get you a place in the room right now."
+      },
+      "ended-by-ustad": {
+        "title": "Your Ustad ended the class",
+        "body": "The room is closed. If the class ended too soon, you can ask for a review from the class page."
       }
     },
     "prejoin": {
@@ -127,7 +131,9 @@
       "emptyRoom": "Nobody is in the room yet.",
       "waiting": "Waiting for the other side",
       "waitingFor": "Waiting for {name}",
-      "waitingHint": "They’ll appear here as soon as they join. You don’t need to do anything."
+      "waitingHint": "They’ll appear here as soon as they join. You don’t need to do anything.",
+      "screenOf": "Screen shared by {name}",
+      "sharing": "{name} is sharing their screen"
     },
     "quality": {
       "excellent": "Connection: excellent",
@@ -179,7 +185,13 @@
       "stopObserving": "Stop observing",
       "stopObservingTitle": "Stop observing?",
       "stopObservingBody": "Your observation ends and is closed in the log. A new observation needs a new reason.",
-      "close": "Close"
+      "close": "Close",
+      "shareScreen": "Share screen",
+      "stopSharing": "Stop sharing",
+      "youAreSharing": "You’re sharing your screen. Everyone in the class can see it.",
+      "shareFailed": "Your screen couldn’t be shared. Check your browser’s permission and try again.",
+      "endHint": "Or end the class for everyone: the room closes and attendance is decided straight away.",
+      "endForEveryone": "End class for everyone"
     },
     "reader": {
       "eyebrow": "Today’s lesson",
@@ -198,7 +210,8 @@
       "instructions": "Ustad’s note",
       "recent": "Recent assessments",
       "homework": "Practice",
-      "nextLesson": "Next"
+      "nextLesson": "Next",
+      "rangeOfAt": "Ayahs {from} to {to} of {total}. Reading now: ayah {current}"
     },
     "tally": {
       "title": "Quick tally",
@@ -235,6 +248,118 @@
       "send": "Send report",
       "sending": "Sending…",
       "sent": "Report {number} sent. We’ll be in touch."
+    },
+    "tabs": {
+      "lesson": "Lesson",
+      "chat": "Chat",
+      "unread": "{count, plural, one {# new message} other {# new messages}}"
+    },
+    "network": {
+      "title": "Network check",
+      "running": "Checking your connection…",
+      "verdict": {
+        "good": "Good",
+        "fair": "Fair",
+        "weak": "Weak",
+        "failed": "Couldn’t connect"
+      },
+      "rtt": "Round trip",
+      "jitter": "Jitter",
+      "loss": "Packet loss",
+      "upload": "Upload",
+      "ms": "{value} ms",
+      "mbps": "{value} Mbps",
+      "path": "({path})",
+      "pathUdp": "direct connection",
+      "pathTcp": "direct over TCP: UDP seems blocked",
+      "pathRelay": "through a relay over {protocol}",
+      "advice": {
+        "good": "Your connection is ready for video and clear recitation.",
+        "fair": "Video should work. If it stutters, the class switches to audio only to keep the recitation clear.",
+        "weak": "Your connection is weak. Start with audio only, sit closer to your Wi-Fi router, or pause other downloads.",
+        "failed": "We couldn’t reach the class server. You can still try to join; if it fails, try another network or turn off a VPN."
+      },
+      "relayOk": "A firewall-friendly route works, so joining should still succeed.",
+      "startAudioOnly": "Start with audio only",
+      "again": "Check again"
+    },
+    "chat": {
+      "log": "Class chat",
+      "empty": "No messages yet.",
+      "you": "You",
+      "label": "Message",
+      "placeholder": "Write a message",
+      "send": "Send",
+      "note": "Chat is kept with the class and staff may review it.",
+      "closed": "The chat is closed.",
+      "readOnly": "You can read the chat but not write in it."
+    },
+    "reading": {
+      "leadTitle": "Reading now",
+      "followTitle": "Your Ustad is reading",
+      "follow": "Follow my Ustad",
+      "notStarted": "Not started yet",
+      "surah": "Surah {number}",
+      "surahAyah": "{surah}, ayah {ayah}",
+      "page": "Page {page}",
+      "juz": "Juz {juz}",
+      "ayah": "Ayah",
+      "pageLabel": "Page",
+      "previous": "Previous {what}",
+      "next": "Next {what}",
+      "leadHint": "Move the ayah or page as you read: your student’s screen follows.",
+      "leadShared": "Your student sees this place as you move it.",
+      "jump": "Go to your Ustad’s place: {where}"
+    },
+    "end": {
+      "title": "End the class for everyone?",
+      "body": "The room closes for you and your student, and attendance is decided now.",
+      "bodyEarly": "The class is ending before its scheduled time. Tell us why: staff see it with the class.",
+      "reason": "Reason",
+      "choose": "Choose a reason",
+      "reasons": {
+        "LESSON_COMPLETE": "The lesson is finished",
+        "STUDENT_LEFT": "The student left",
+        "STUDENT_UNWELL": "The student is unwell or had to stop",
+        "TECHNICAL": "Sound, video or connection problems",
+        "SAFEGUARDING": "A safety or conduct concern",
+        "OTHER": "Something else"
+      },
+      "note": "Note",
+      "noteHint": "Optional, unless you chose “Something else”.",
+      "reasonRequired": "Choose a reason.",
+      "noteRequired": "Add a short note.",
+      "cancel": "Keep the class going",
+      "confirm": "End class",
+      "ending": "Ending…"
+    },
+    "outcome": {
+      "title": "Class outcome",
+      "endedEarly": "The Ustad ended this class at {time}: {reason}.",
+      "disputedByMe": "You asked for a review.",
+      "disputedByOther": "The other side asked for a review.",
+      "disputedDetail": "Recorded as “{status}”, reason: {reason}. Asked on {time}. Our team will decide and let you know.",
+      "window": "Something wrong with this outcome? You can ask for a review until {time}.",
+      "dispute": "Ask for a review",
+      "dialogTitle": "Ask for a review of this class",
+      "dialogBody": "The class goes to our team for a decision. Tell us what happened; the other side is told a review was asked for.",
+      "reason": "What is wrong?",
+      "choose": "Choose one",
+      "reasons": {
+        "WRONG_NO_SHOW": "Marked absent, but I was there",
+        "CLASS_DID_NOT_HAPPEN": "The class didn’t really take place",
+        "CLASS_TOO_SHORT": "The class was much shorter than booked",
+        "TECHNICAL_PROBLEM": "A technical problem spoilt the class",
+        "OTHER": "Something else"
+      },
+      "details": "What happened?",
+      "detailsHint": "At least 10 characters. Times help.",
+      "reasonRequired": "Choose what is wrong.",
+      "detailsTooShort": "Write at least 10 characters.",
+      "cancel": "Cancel",
+      "send": "Ask for a review",
+      "sending": "Sending…",
+      "sent": "Review asked for. Reference {number}."
     }
   },
   "observe": {
@@ -287,7 +412,8 @@
     "endedBody": "The room closed while you were observing. Your observation is saved in the log.",
     "stoppedTitle": "Observation ended",
     "stoppedBody": "Your notes and times are saved in the monitoring log.",
-    "observeAgain": "Observe again"
+    "observeAgain": "Observe again",
+    "panelTab": "Observation"
   },
   "classEnums": {
     "status": {
@@ -754,7 +880,23 @@
     "reschedule-changed": "That proposal changed. Reload and try again.",
     "reschedule-not-pending": "That proposal was already answered.",
     "not-your-request": "That request isn’t yours to change.",
-    "earning-changed": "Your earnings changed. Reload and try again."
+    "earning-changed": "Your earnings changed. Reload and try again.",
+    "class-end-ustad-only": "Only the class’s Ustad can end it.",
+    "class-not-live": "This class isn’t running.",
+    "class-not-started": "The class hasn’t started yet, so it can’t be ended. Leave the room instead.",
+    "end-reason-required": "Choose why the class is ending early.",
+    "reading-position-ustad-only": "Only the Ustad moves the reading position.",
+    "chat-disabled": "Chat is turned off for classes.",
+    "chat-closed": "The chat closed with the class.",
+    "chat-links-not-allowed": "Links can’t be sent in this class chat. Send the message without the link.",
+    "class-already-under-review": "This class is already being reviewed.",
+    "class-not-disputable": "This outcome can’t be disputed.",
+    "class-already-disputed": "A review was already asked for.",
+    "dispute-window-closed": "The time to ask for a review has passed. Contact support if you still need help.",
+    "class-not-disputed": "This class wasn’t disputed, so there is no original outcome to keep.",
+    "observation-ended": "This observation has ended. Start a new one with a reason.",
+    "earning-already-paid": "The Ustad was already paid for this class. Settle it through payouts instead.",
+    "class-changed": "The class changed in the meantime. Reload the page and try again."
   },
   "ustadProfile": {
     "facts": {

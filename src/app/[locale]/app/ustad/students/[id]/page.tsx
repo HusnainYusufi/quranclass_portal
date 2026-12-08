@@ -6,14 +6,15 @@ import { Suspense } from 'react';
 import { ButtonLink } from '@/components/ui/button-link';
 import { EmptyNote } from '@/components/teaching/filters';
 import { optional } from '@/components/teaching/load';
-import { taughtStudents } from '@/components/teaching/students';
+import { UstadLearnerSections } from '@/components/lms/ustad-sections';
 import { Link } from '@/i18n/navigation';
-import { isNotFound } from '@/lib/api/errors';
+import { ApiProblemError, isNotFound } from '@/lib/api/errors';
 import {
   getStudentProgress,
   listStudentAssignments,
   type StudentProgress,
 } from '@/lib/api/teaching';
+import { listTaughtLearners } from '@/lib/api/ustad-lifecycle';
 import { requireArea } from '@/lib/auth/viewer';
 import { AreaSkeleton } from '../../../area-skeleton';
 
@@ -27,12 +28,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('metaTitle'), robots: { index: false } };
 }
 
-async function loadProgress(id: string): Promise<StudentProgress> {
+/** Null when the Ustad no longer teaches the learner and the access window has passed. */
+async function loadProgress(id: string): Promise<StudentProgress | null> {
   try {
     return await getStudentProgress(id);
   } catch (error) {
     unstable_rethrow(error);
     if (isNotFound(error)) notFound();
+    if (error instanceof ApiProblemError && error.status === 403) return null;
     throw error;
   }
 }
@@ -48,12 +51,25 @@ async function Student({ params }: { params: Params }) {
   const tRating = await getTranslations('teaching.assessment.ratings');
   const tSpec = await getTranslations('enums.specialization');
   const format = await getFormatter();
+  const tScheduling = await getTranslations('scheduling.ustadBooking');
   const [progress, students, assignments] = await Promise.all([
     loadProgress(id),
-    optional(() => taughtStudents()),
+    optional(() => listTaughtLearners()),
     optional(() => listStudentAssignments(id, { limit: 10 })),
   ]);
-  const booking = students?.find((b) => b.student.id === id);
+  const learner = students?.find((s) => s.studentId === id);
+  if (!progress) {
+    const tLearner = await getTranslations('lifecycle.learners');
+    return (
+      <>
+        <ButtonLink href="/app/ustad/students" variant="ghost" size="sm" className="-ms-3 mb-sm">
+          <ArrowLeftIcon aria-hidden="true" className="rtl:rotate-180" />
+          {t('back')}
+        </ButtonLink>
+        <EmptyNote title={tLearner('accessEndedTitle')}>{tLearner('accessEndedBody')}</EmptyNote>
+      </>
+    );
+  }
   const n = (value: number, digits = 0) => format.number(value, { maximumFractionDigits: digits });
 
   const totals = [
@@ -71,14 +87,23 @@ async function Student({ params }: { params: Params }) {
       </ButtonLink>
       <header className="mb-xl space-y-xs">
         <p className="label-caps text-gold-ink">
-          {booking ? tSpec(booking.specialization) : t('eyebrow')}
+          {learner?.learningObjective ? tSpec(learner.learningObjective) : t('eyebrow')}
         </p>
         <h1 className="headline text-h2" dir="auto">
-          {booking?.student.name ?? t('eyebrow')}
+          {learner?.fullName ?? t('eyebrow')}
         </h1>
         <p className="text-body text-ink-2">
           {t('assessed', { count: progress.assessmentsSubmitted })}
         </p>
+        {learner?.nextClass && (
+          <ButtonLink
+            href={`/app/ustad/bookings/${learner.nextClass.bookingId}`}
+            variant="outline"
+            size="sm"
+          >
+            {tScheduling('openBooking')}
+          </ButtonLink>
+        )}
       </header>
 
       <section aria-labelledby="totals-title" className="mb-lg">
@@ -247,6 +272,7 @@ async function Student({ params }: { params: Params }) {
           )}
         </div>
       </div>
+      <UstadLearnerSections studentId={id} insights={progress} timeZone={viewer.me.timezone} />
       {progress.assessmentsSubmitted === 0 && surahs.length === 0 && (
         <div className="mt-lg">
           <EmptyNote title={t('emptyTitle')}>{t('emptyBody')}</EmptyNote>

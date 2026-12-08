@@ -3,12 +3,17 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { redirect } from '@/i18n/navigation';
 import { VerifyForm } from './verify-form';
+import { alternatesFor } from '@/lib/site';
 
 type SearchParams = Promise<{ code?: string | string[] }>;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('learner.verification');
-  return { title: t('metaTitle'), description: t('intro') };
+  return {
+    title: t('metaTitle'),
+    description: t('intro'),
+    alternates: alternatesFor(await getLocale(), '/verify'),
+  };
 }
 
 async function Lookup({ searchParams }: { searchParams: SearchParams }) {

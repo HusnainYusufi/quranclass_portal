@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { notFound, unstable_rethrow } from 'next/navigation';
 import { Suspense } from 'react';
 import { ButtonLink } from '@/components/ui/button-link';
+import { OutcomeSection } from '@/components/classroom/outcome-section';
 import { AssessmentForm } from '@/components/teaching/assessment-form';
 import { StatusPill } from '@/components/teaching/class-list';
 import { LessonPanel } from '@/components/teaching/lesson-panel';
@@ -20,6 +21,7 @@ import {
   type SessionStatus,
 } from '@/lib/api/classes';
 import { isNotFound } from '@/lib/api/errors';
+import { listAssessmentRevisions } from '@/lib/api/lms';
 import { requireArea } from '@/lib/auth/viewer';
 import { cn } from '@/lib/utils';
 import { AreaSkeleton } from '../../../area-skeleton';
@@ -78,12 +80,20 @@ async function ClassPage({ params }: { params: Params }) {
   // Server Component: rendered once per request, so one reading of the clock.
   const now = new Date().getTime();
 
-  const [lesson, assessment, surahs, reschedules] = await Promise.all([
+  const [lesson, assessment, surahs, reschedules, revisions] = await Promise.all([
     optional(() => getClassLesson(id)),
     optional(() => getAssessment(id)),
     optional(() => listSurahs()),
     optional(() => listReschedules(id)),
+    optional(() => listAssessmentRevisions(id)),
   ]);
+  // The Ustad corrects within the window the API reports; supervisors at any time.
+  const canCorrect =
+    assessment?.status === 'SUBMITTED' &&
+    (viewer.can('assessments.review') ||
+      (assessment.correctableUntil
+        ? new Date(assessment.correctableUntil).getTime() > now
+        : false));
   const surahOptions = (surahs ?? []).map(
     ({ number, transliteration, nameEnglish, ayahCount }) => ({
       number,
@@ -147,6 +157,8 @@ async function ClassPage({ params }: { params: Params }) {
               surahs={surahOptions}
               canSubmit={SUBMITTABLE.includes(session.status)}
               timeZone={timeZone}
+              revisions={revisions?.items ?? []}
+              canCorrect={canCorrect}
             />
           ) : (
             <p className="rounded-2xl border border-dashed border-rule-strong p-lg text-body-sm text-ink-3">
@@ -159,6 +171,13 @@ async function ClassPage({ params }: { params: Params }) {
           {lesson && live && (
             <LessonPanel sessionId={session.id} initial={lesson.assignment} surahs={surahOptions} />
           )}
+          <OutcomeSection
+            sessionId={session.id}
+            earlyEnd={session.earlyEnd}
+            dispute={session.dispute}
+            disputeUntil={session.disputeUntil}
+            timeZone={timeZone}
+          />
           <ReschedulePanel
             sessionId={session.id}
             items={reschedules ?? (session.pendingReschedule ? [session.pendingReschedule] : [])}

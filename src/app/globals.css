@@ -39,8 +39,8 @@
   /* Gold is 2.2:1 on paper: ornament, rules and fills under dark text only. */
   --gold: oklch(0.733 0.1 83.3);
   --gold-tint: oklch(0.733 0.1 83.3 / 0.16);
-  /* Gold for text on paper: 5.0:1. */
-  --gold-ink: oklch(0.53 0.09 78);
+  /* Gold for text: 5.7:1 on paper, 5.1:1 on gold-tint. */
+  --gold-ink: oklch(0.5 0.09 78);
 
   --rule: oklch(0.24 0.017 163.1 / 0.09);
   --rule-strong: oklch(0.24 0.017 163.1 / 0.17);

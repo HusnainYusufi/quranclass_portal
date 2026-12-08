@@ -9,8 +9,17 @@ import { UstadRates } from './ustad-rates';
 import { UstadRating } from './ustad-rating';
 import { VerifiedMark } from './verified-mark';
 
-/** One entry of the Find an Ustad list. The whole row opens the profile. */
-export function UstadRow({ teacher }: { teacher: TeacherCard }) {
+/**
+ * One entry of the Find an Ustad list. The whole row opens the profile.
+ * `showRating` is false while reviews are switched off.
+ */
+export function UstadRow({
+  teacher,
+  showRating = true,
+}: {
+  teacher: TeacherCard;
+  showRating?: boolean;
+}) {
   const t = useTranslations();
   const languages = teacher.languages
     .map((code) => (isTeachingLanguage(code) ? t(`languages.${code}`) : code.toUpperCase()))
@@ -49,7 +58,7 @@ export function UstadRow({ teacher }: { teacher: TeacherCard }) {
         </ul>
         <p className="flex flex-wrap items-center gap-x-md gap-y-1 text-body-sm text-ink-3">
           <span>{t('ustad.experience', { count: teacher.yearsExperience })}</span>
-          <UstadRating rating={teacher.rating} />
+          {showRating && <UstadRating rating={teacher.rating} />}
           <span className="tabular">{t('ustad.students', { count: teacher.activeStudents })}</span>
           {languages && <span>{languages}</span>}
         </p>

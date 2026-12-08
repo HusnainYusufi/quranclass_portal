@@ -84,7 +84,23 @@ async function Invoices() {
   const viewer = await requireLearner();
   const t = await getTranslations('learner.invoices');
   const z = await zonedFormatter(viewer.me.timezone);
-  const header = <PageHeader eyebrow={t('eyebrow')} title={t('title')} />;
+  const tFinance = await getTranslations('finance.invoice');
+  const header = (
+    <PageHeader
+      eyebrow={t('eyebrow')}
+      title={t('title')}
+      actions={
+        <>
+          <ButtonLink href="/app/invoices/credits" variant="outline" size="sm">
+            {tFinance('creditsLink')}
+          </ButtonLink>
+          <ButtonLink href="/app/invoices/statement" variant="outline" size="sm">
+            {tFinance('statementLink')}
+          </ButtonLink>
+        </>
+      }
+    />
+  );
 
   let invoices: InvoiceView[];
   try {

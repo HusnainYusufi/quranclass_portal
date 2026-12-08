@@ -1,5 +1,12 @@
 import type { Metadata } from 'next';
-import { CheckIcon, ChevronDownIcon, HistoryIcon, SearchIcon, UserCogIcon } from 'lucide-react';
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  HistoryIcon,
+  SearchIcon,
+  UserCogIcon,
+  UserRoundPenIcon,
+} from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
@@ -54,6 +61,7 @@ async function People({ searchParams }: { searchParams: SearchParams }) {
   const tCommon = await getTranslations('adminTrust.common');
   const tType = await getTranslations('adminTrust.enums.peopleType');
   const tStatus = await getTranslations('adminTrust.enums.accountStatus');
+  const tAccount = await getTranslations('account.admin');
   const format = await getFormatter();
 
   const params = await searchParams;
@@ -211,6 +219,17 @@ async function People({ searchParams }: { searchParams: SearchParams }) {
                     </Fact>
                   </dl>
                   <ul className="space-y-1 text-body-sm">
+                    {person.accountType !== 'STAFF' && person.accountType !== 'USTAD_APPLICANT' && (
+                      <li>
+                        <Link
+                          href={`/admin/students/${person.id}`}
+                          className="inline-flex min-h-11 items-center gap-1.5 text-green underline-offset-4 hover:underline"
+                        >
+                          <UserRoundPenIcon aria-hidden="true" className="size-4" />
+                          {tAccount('manageLink')}
+                        </Link>
+                      </li>
+                    )}
                     {canAudit && (
                       <>
                         <li>

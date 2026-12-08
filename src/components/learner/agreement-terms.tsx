@@ -2,6 +2,7 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import type { AgreementView, WeeklySlot } from '@/lib/api/bookings';
 import { WeeklyLines } from './booking-parts';
+import { Markdown } from './markdown';
 import { zoned } from './zoned-format';
 
 type Json = Record<string, unknown>;
@@ -47,13 +48,14 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
 /**
  * The agreement snapshot both parties accept (PRD §8, AC-11), laid out as
  * numbered clauses. Labels are translated; the recorded policy sentences are
- * shown exactly as stored, in English.
+ * shown exactly as stored, in English. Also renders a preview (no booking
+ * yet), where the payment due time is still open.
  */
 export function AgreementTerms({
   agreement,
   viewerTimezone,
 }: {
-  agreement: AgreementView;
+  agreement: Pick<AgreementView, 'terms' | 'version'>;
   viewerTimezone: string;
 }) {
   const t = useTranslations('learner.agreement');
@@ -69,6 +71,11 @@ export function AgreementTerms({
   const payment = obj(terms.payment);
   const cancellation = obj(terms.cancellation);
   const missed = obj(terms.missedClasses);
+  const policy = obj(terms.policy);
+  const document = obj(terms.document);
+  // The published wording for this version, in the reader's language when there is one.
+  const wording = obj(locale === 'ur' && document.ur ? document.ur : document.en);
+  const wordingLang = locale === 'ur' && document.ur ? 'ur' : 'en';
   const zone = str(schedule.timezone) ?? viewerTimezone;
   const z = zoned(format, viewerTimezone);
   const currency = str(fees.currency) ?? 'PKR';
@@ -176,22 +183,29 @@ export function AgreementTerms({
         </dl>
       </Clause>
       <Clause index={6} title={t('payment')}>
-        {str(payment.dueBy) && (
-          <dl>
-            <Row label={t('dueBy')} value={z.dateTime(str(payment.dueBy) ?? '')} />
-          </dl>
-        )}
+        <dl>
+          <Row
+            label={t('dueBy')}
+            value={str(payment.dueBy) ? z.dateTime(str(payment.dueBy) ?? '') : t('dueOnAccept')}
+          />
+        </dl>
         {recorded(str(payment.terms))}
       </Clause>
       <Clause index={7} title={t('cancellation')}>
-        {num(cancellation.noticeHours) !== null && (
-          <dl>
+        <dl className="space-y-1">
+          {num(cancellation.noticeHours) !== null && (
             <Row
               label={t('notice')}
               value={t('hours', { count: num(cancellation.noticeHours) ?? 0 })}
             />
-          </dl>
-        )}
+          )}
+          {num(policy.rescheduleNoticeHours) !== null && (
+            <Row
+              label={t('rescheduleNotice')}
+              value={t('hours', { count: num(policy.rescheduleNoticeHours) ?? 0 })}
+            />
+          )}
+        </dl>
         {recorded(str(cancellation.terms))}
       </Clause>
       <Clause index={8} title={t('missed')}>
@@ -216,6 +230,18 @@ export function AgreementTerms({
       <Clause index={9} title={t('monitoring')}>
         {recorded(str(terms.monitoring))}
       </Clause>
+      {Object.keys(document).length > 0 && (
+        <Clause index={10} title={t('document')}>
+          {str(wording.body) ? (
+            <div lang={wordingLang} dir="auto" className="space-y-xs">
+              {str(wording.title) && <p className="font-medium text-ink-1">{str(wording.title)}</p>}
+              <Markdown source={str(wording.body) ?? ''} />
+            </div>
+          ) : (
+            <p>{t('documentMissing')}</p>
+          )}
+        </Clause>
+      )}
       <p className="border-t border-rule pt-sm text-body-sm text-ink-3">
         {t('version', { version: agreement.version })}
       </p>

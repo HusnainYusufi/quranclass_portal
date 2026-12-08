@@ -1,39 +1,17 @@
-import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { UstadNav } from '@/components/teaching/ustad-nav';
+import { AreaIntl } from '@/i18n/area-intl';
 
 /**
- * Everything the workspace's Client Components translate: the root list
- * (which this layout may not change) plus the teaching namespaces.
+ * The Ustad workspace (PRD §7, §9, §10, §17): one strip of sections above
+ * every page. It replaces the app layout's client messages with the `ustad`
+ * set, which adds the teaching namespaces (src/i18n/client-namespaces.ts).
  */
-const NAMESPACES = [
-  'common',
-  'language',
-  'errors',
-  'problems',
-  'auth',
-  'onboarding',
-  'enums',
-  'languages',
-  'app',
-  'application',
-  'ustadProfile',
-  'review',
-  'settings',
-  'classroom',
-  'classEnums',
-  'teaching',
-] as const;
-
-/** The Ustad workspace (PRD §7, §9, §10, §17): one strip of sections above every page. */
-export default async function UstadLayout({ children }: { children: ReactNode }) {
-  const messages = await getMessages();
-  const picked = Object.fromEntries(NAMESPACES.map((ns) => [ns, messages[ns]]));
+export default function UstadLayout({ children }: { children: ReactNode }) {
   return (
-    <NextIntlClientProvider messages={picked}>
+    <AreaIntl area="ustad">
       <UstadNav />
       {children}
-    </NextIntlClientProvider>
+    </AreaIntl>
   );
 }

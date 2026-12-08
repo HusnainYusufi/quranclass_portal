@@ -10,6 +10,7 @@ import { juzFill } from '@/components/learner/progress/compute';
 import { JuzGrid } from '@/components/learner/progress/juz-grid';
 import { LearnerSwitch } from '@/components/learner/progress/learner-switch';
 import { ProgressRing } from '@/components/learner/progress/progress-ring';
+import { ProgressExtras } from '@/components/lms/progress-extras';
 import { ButtonLink } from '@/components/ui/button-link';
 import { Notice } from '@/components/ui/notice';
 import {
@@ -161,6 +162,13 @@ async function Progress({ searchParams }: { searchParams: SearchParams }) {
               </div>
             ))}
           </section>
+
+          <ProgressExtras
+            studentId={selected.id}
+            insights={progress}
+            surahNames={Object.fromEntries(surahs.map((s) => [s.number, s.transliteration]))}
+            timeZone={viewer.me.timezone}
+          />
 
           <div className="grid gap-md lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="min-w-0 space-y-md">

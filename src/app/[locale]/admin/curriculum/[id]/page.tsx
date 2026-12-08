@@ -8,7 +8,6 @@ import { CurriculumDialog } from '@/components/admin-trust/curriculum/curriculum
 import { LessonDialog, type SurahOption } from '@/components/admin-trust/curriculum/lesson-dialog';
 import { LessonList } from '@/components/admin-trust/curriculum/lesson-list';
 import { CurriculumTransitions } from '@/components/admin-trust/curriculum/transitions';
-import { TrustIntl } from '@/components/admin-trust/intl';
 import { Fact } from '@/components/admin-trust/listing';
 import { CurriculumStatusPill } from '@/components/admin-trust/status';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -97,7 +96,7 @@ async function CurriculumDetail({ params }: { params: Params }) {
     format.dateTime(new Date(iso), { dateStyle: 'medium', timeZone: viewer.me.timezone });
 
   return (
-    <TrustIntl sections={['curriculum']}>
+    <>
       <Link
         href="/admin/curriculum"
         className="mb-sm inline-flex min-h-11 items-center gap-1 text-body-sm text-ink-3 hover:text-ink-1"
@@ -207,7 +206,7 @@ async function CurriculumDetail({ params }: { params: Params }) {
           )}
         </aside>
       </div>
-    </TrustIntl>
+    </>
   );
 }
 

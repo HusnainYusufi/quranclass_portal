@@ -34,12 +34,21 @@ export interface EarningsSummary {
   minPayoutMinor: number;
   /** When the next pending earning becomes available, if any. */
   nextAvailableAt: string | null;
+  /** One withdrawal per settlement cycle (finance.settlementCycle). */
+  settlementCycle: 'WEEKLY' | 'MONTHLY';
+  currentCycleKey: string;
+  nextCycleStartsAt: string;
+  /** True when a withdrawal was already requested in the current cycle. */
+  withdrawalThisCycle: boolean;
 }
 
 export interface Earning {
   id: string;
-  sessionId: string;
-  bookingId: string;
+  /** SESSION for a delivered class; ADJUSTMENT for an approved clawback (negative) or credit. */
+  kind: 'SESSION' | 'ADJUSTMENT';
+  sessionId: string | null;
+  bookingId: string | null;
+  adjustmentId: string | null;
   grossMinor: number;
   commissionBasisPoints: number;
   commissionMinor: number;
@@ -72,6 +81,8 @@ export interface Payout {
   decidedAt: string | null;
   paidAt: string | null;
   reference: string | null;
+  hasProof: boolean;
+  cycleKey: string | null;
   createdAt: string;
 }
 
@@ -180,4 +191,52 @@ export function makeDefaultPayoutAccount(id: string): Promise<OwnPayoutAccount> 
     method: 'POST',
     auth,
   });
+}
+
+/** GET /withdrawals/:id/proof: a short-lived link to the transfer proof finance attached. */
+export function getOwnPayoutProofUrl(id: string): Promise<{ url: string; expiresAt: string }> {
+  return apiRequest(`/withdrawals/${encodeURIComponent(id)}/proof`, { auth });
+}
+
+export interface TeacherStatement {
+  teacher: { id: string; displayName: string };
+  from: string;
+  to: string;
+  timeZone: string;
+  currency: string;
+  generatedAt: string;
+  earnings: {
+    id: string;
+    kind: 'SESSION' | 'ADJUSTMENT';
+    at: string;
+    sessionId: string | null;
+    classAt: string | null;
+    grossMinor: number;
+    commissionMinor: number;
+    netMinor: number;
+    status: EarningStatus;
+  }[];
+  payouts: {
+    id: string;
+    at: string;
+    amountMinor: number;
+    status: PayoutStatus;
+    reference: string | null;
+    paidAt: string | null;
+  }[];
+  totals: {
+    grossMinor: number;
+    commissionMinor: number;
+    netMinor: number;
+    adjustmentsMinor: number;
+    paidOutMinor: number;
+  };
+}
+
+/** GET /me/earnings/statement: earnings and payouts for a date range (Asia/Karachi). */
+export function getEarningsStatement(query: {
+  from?: string;
+  to?: string;
+}): Promise<TeacherStatement> {
+  return apiRequest('/me/earnings/statement', { auth, query });
 }

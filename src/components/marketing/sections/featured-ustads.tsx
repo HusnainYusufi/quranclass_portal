@@ -5,6 +5,7 @@ import { ButtonLink } from '@/components/ui/button-link';
 import { Notice } from '@/components/ui/notice';
 import { Skeleton } from '@/components/ui/skeleton';
 import { UstadCard } from '@/components/ustad/ustad-card';
+import { getSiteSettings } from '@/lib/api/public-content';
 import { listTeachers } from '@/lib/api/teachers';
 import type { Page, TeacherCard } from '@/lib/api/types';
 import { SectionHeading } from './section-heading';
@@ -14,6 +15,7 @@ const FEATURED_COUNT = 6;
 async function FeaturedList() {
   const t = await getTranslations('home.teachers');
   let page: Page<TeacherCard>;
+  const settings = await getSiteSettings().catch(() => null);
   try {
     page = await listTeachers({ limit: FEATURED_COUNT });
   } catch {
@@ -33,7 +35,7 @@ async function FeaturedList() {
     <ul className="grid gap-md sm:grid-cols-2 lg:grid-cols-3">
       {page.items.map((teacher) => (
         <li key={teacher.id}>
-          <UstadCard teacher={teacher} />
+          <UstadCard teacher={teacher} showRating={settings?.reviewsEnabled ?? true} />
         </li>
       ))}
     </ul>

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { sameOriginPath } from '@/lib/security/same-origin-path';
 
 /**
  * A small, safe Markdown renderer for CMS posts: headings, paragraphs, lists,
@@ -77,8 +78,7 @@ function parseBlocks(source: string): Block[] {
 function safeHref(href: string): string | null {
   const value = href.trim();
   if (/^https?:\/\//i.test(value) || /^mailto:/i.test(value)) return value;
-  if (value.startsWith('/') && !value.startsWith('//')) return value;
-  return null;
+  return sameOriginPath(value);
 }
 
 const INLINE = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\*[^*]+\*|_[^_]+_)|(\[[^\]]+\]\([^)\s]+\))/;

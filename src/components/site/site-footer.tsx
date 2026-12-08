@@ -10,8 +10,8 @@ export async function SiteFooter() {
       title: t('footer.learn'),
       links: [
         { href: '/ustads', label: t('nav.findUstad') },
-        { href: '/#how-it-works', label: t('nav.howItWorks') },
-        { href: '/#pricing', label: t('nav.pricing') },
+        { href: '/how-it-works', label: t('site.footer.howItWorks') },
+        { href: '/pricing', label: t('site.footer.pricing') },
         { href: '/ustads?trial=true', label: t('footer.freeTrial') },
         { href: '/blog', label: t('footer.blog') },
         { href: '/faq', label: t('footer.faq') },
@@ -26,6 +26,14 @@ export async function SiteFooter() {
       ],
     },
     {
+      title: t('site.footer.company'),
+      links: [
+        { href: '/about', label: t('site.footer.about') },
+        { href: '/help', label: t('site.footer.help') },
+        { href: '/contact', label: t('site.footer.contact') },
+      ],
+    },
+    {
       title: t('footer.legal'),
       links: LEGAL_SLUGS.filter((slug) => slug !== 'teacher-agreement').map((slug) => ({
         href: `/legal/${slug}`,
@@ -36,7 +44,7 @@ export async function SiteFooter() {
 
   return (
     <footer className="mt-2xl border-t border-rule">
-      <div className="page-container grid gap-xl py-xl md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="page-container grid gap-xl py-xl sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
         <div className="max-w-[34ch] space-y-sm">
           <Wordmark />
           <p className="text-body-sm text-ink-3">{t('footer.tagline')}</p>

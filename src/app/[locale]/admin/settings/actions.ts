@@ -14,7 +14,7 @@ export async function saveSettingAction(input: unknown): Promise<ActionResult<Sy
     z.object({ key, value: z.json() }),
     input,
     ({ key, value }) => setSetting(key, value),
-    { refreshPage: true },
+    { refreshPage: true, tags: ['settings'] },
   );
 }
 
@@ -24,6 +24,6 @@ export async function saveFlagAction(input: unknown): Promise<ActionResult<Featu
     z.object({ key, enabled: z.boolean() }),
     input,
     ({ key, enabled }) => setFeatureFlag(key, enabled),
-    { refreshPage: true },
+    { refreshPage: true, tags: ['settings'] },
   );
 }

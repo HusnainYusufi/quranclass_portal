@@ -4,6 +4,8 @@
  * API's OpenAPI document.
  */
 
+import type { CatalogSort, DayPart, Weekday } from '@/lib/teacher-search-shared';
+
 export const SPECIALIZATIONS = ['QAIDA', 'NAZRA', 'TAJWEED', 'HIFZ', 'REVISION'] as const;
 export type Specialization = (typeof SPECIALIZATIONS)[number];
 
@@ -103,7 +105,18 @@ export interface TeacherFilters {
   gender?: Gender;
   rank?: TeacherRank;
   minExperience?: number;
+  /** 1 to 5; ignored by the API while reviews are switched off. */
+  minRating?: number;
+  minHourlyFeeMinor?: number;
   maxHourlyFeeMinor?: number;
+  maxMonthlyFeeMinor?: number;
+  /** Free on any of these days... */
+  days?: Weekday[];
+  /** ...during any of these parts of the day, in `tz`. */
+  times?: DayPart[];
+  /** IANA time zone of the searcher. */
+  tz?: string;
+  sort?: CatalogSort;
   trial?: boolean;
   cursor?: string;
   limit?: number;
@@ -124,7 +137,18 @@ export interface Me {
   accountType: AccountType | null;
   /** The caller's own learner profile; null for parents without one. */
   studentProfileId: string | null;
+  gender: Gender | null;
+  /** YYYY-MM-DD */
+  dateOfBirth: string | null;
+  country: string | null;
+  city: string | null;
+  /** A short-lived link to the profile photo. */
+  avatarUrl: string | null;
+  /** For a minor who signed up themself: whether their guardian confirmed. */
+  guardianConsent: GuardianConsentStatus | null;
 }
+
+export type GuardianConsentStatus = 'NOT_REQUIRED' | 'PENDING' | 'GRANTED' | 'DECLINED';
 
 export interface GuardianDetails {
   fullName: string;
@@ -167,10 +191,19 @@ export interface Child {
   /** The child's learner profile id: use this for bookings, progress and certificates. */
   studentId: string;
   fullName: string;
-  dateOfBirth: string;
-  gender: Gender;
+  /** YYYY-MM-DD. Null until known, e.g. for a minor who signed up on their own. */
+  dateOfBirth: string | null;
+  gender: Gender | null;
   learningObjective: Specialization;
   currentLevel: LearnerLevel;
+  relation: string;
+  /** A minor with their own login who named this parent as guardian. */
+  hasLogin: boolean;
+  /** Archived profiles cannot be booked or join classes until restored. */
+  archived: boolean;
+  guardianConsentStatus: GuardianConsentStatus;
+  /** This parent is the primary guardian. */
+  isPrimary: boolean;
 }
 
 /** POST /me/children */
@@ -290,6 +323,8 @@ export interface InterviewSlot {
   durationMinutes: number;
   mode: InterviewMode;
   meetingUrl: string | null;
+  /** The address of an in-person interview. */
+  location: string | null;
   status: InterviewStatus;
 }
 
@@ -486,6 +521,8 @@ export interface ScheduleInterviewInput {
   durationMinutes: number;
   mode: InterviewMode;
   meetingUrl?: string;
+  /** Required for IN_PERSON. */
+  location?: string;
 }
 
 export const CRITERIA = [

@@ -2,6 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { apiRequest } from './client';
 import type { Assignment, AssessmentBrief } from './classes';
+import type { ProgressInsights } from './lms-shared';
 import type { Page } from './types';
 
 /**
@@ -61,6 +62,8 @@ export function createOwnException(input: {
   startsAt: string;
   endsAt: string;
   reason?: string;
+  /** Required (true) when booked classes fall inside; otherwise the API answers 409. */
+  acknowledgeConflicts?: boolean;
 }): Promise<AvailabilityException> {
   return apiRequest<AvailabilityException>('/me/availability/exceptions', {
     method: 'POST',
@@ -179,7 +182,8 @@ interface KindTotals {
   percent: number;
 }
 
-export interface StudentProgress {
+/** Includes attendance, skills, mistake trend and milestones (PRD §16) when the API sends them. */
+export interface StudentProgress extends Partial<ProgressInsights> {
   studentId: string;
   memorization: KindTotals;
   revision: KindTotals;

@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
 import { TeacherStatusBadge } from '@/components/admin/status-badge';
 import { TeacherActions } from '@/components/admin/teacher-actions';
+import { UstadsTabs } from '@/components/admin/ustads/ustads-tabs';
 import { PageHeader } from '@/components/app/page-header';
 import { ButtonLink } from '@/components/ui/button-link';
 import { Notice } from '@/components/ui/notice';
@@ -32,11 +33,22 @@ async function Ustads({ searchParams }: { searchParams: SearchParams }) {
   const t = await getTranslations('review.ustads');
   if (!viewer.can('teachers.manage')) {
     if (!viewer.can('teachers.approve')) return <Forbidden title={tAdmin('ustads')} />;
+    const tTabs = await getTranslations('lifecycle.tabs');
     return (
       <>
         <PageHeader eyebrow={tAdmin('eyebrow')} title={tAdmin('ustads')} />
-        <Notice title={t('approveOnlyTitle')}>
-          <p>{t('approveOnlyBody')}</p>
+        <Notice
+          title={t('approveOnlyTitle')}
+          actions={
+            <>
+              <ButtonLink href="/admin/ustads/rate-proposals">{tTabs('proposals')}</ButtonLink>
+              <ButtonLink href="/admin/ustads/changes" variant="outline">
+                {tTabs('changes')}
+              </ButtonLink>
+            </>
+          }
+        >
+          <p>{tTabs('approveOnlyBody')}</p>
         </Notice>
       </>
     );
@@ -58,6 +70,7 @@ async function Ustads({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <PageHeader eyebrow={tAdmin('eyebrow')} title={tAdmin('ustads')} />
+      <UstadsTabs current="ustads" canManage canApprove={viewer.can('teachers.approve')} />
       <nav aria-label={t('filterLabel')} className="-mx-md mb-md overflow-x-auto px-md">
         <ul className="flex gap-xs">
           {(['all', ...TEACHER_STATUSES] as const).map((tab) => (
@@ -109,7 +122,13 @@ async function Ustads({ searchParams }: { searchParams: SearchParams }) {
               {page.items.map((teacher) => (
                 <tr key={teacher.id} className="align-top">
                   <td className="px-md py-sm">
-                    <p className="font-medium text-ink-1">{teacher.displayName}</p>
+                    <Link
+                      href={`/admin/ustads/${teacher.id}`}
+                      className="font-medium text-ink-1 underline-offset-4 hover:underline"
+                      dir="auto"
+                    >
+                      {teacher.displayName}
+                    </Link>
                     <p className="text-ink-3">
                       {teacher.approvedAt
                         ? t('approvedOn', {

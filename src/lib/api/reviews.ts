@@ -8,6 +8,31 @@ export interface PublicReview {
   comment: string | null;
   authorFirstName: string;
   createdAt: string;
+  dimensions?: ReviewDimensions;
+}
+
+/** Sub-ratings 1–5 (PRD §21); null on reviews written before they existed. */
+export interface ReviewDimensions {
+  teachingQuality: number | null;
+  quranKnowledge: number | null;
+  communication: number | null;
+  punctuality: number | null;
+  professionalism: number | null;
+}
+
+type DimensionInput = { [K in keyof ReviewDimensions]: number };
+
+/** GET /teachers/:id/reviews/summary: average, stars and sub-rating averages. */
+export interface ReviewSummary {
+  teacherId: string;
+  count: number;
+  average: number | null;
+  distribution: Record<'1' | '2' | '3' | '4' | '5', number>;
+  dimensions: ReviewDimensions;
+}
+
+export function getReviewSummary(teacherId: string): Promise<ReviewSummary> {
+  return apiRequest<ReviewSummary>(`/teachers/${teacherId}/reviews/summary`);
 }
 
 export interface OwnReview {
@@ -19,6 +44,7 @@ export interface OwnReview {
   status: 'PUBLISHED' | 'HIDDEN';
   createdAt: string;
   updatedAt: string;
+  dimensions?: ReviewDimensions;
 }
 
 export function listTeacherReviews(
@@ -37,7 +63,7 @@ export function getOwnReview(bookingId: string): Promise<OwnReview> {
 
 export function createReview(
   bookingId: string,
-  body: { rating: number; comment?: string },
+  body: { rating: number; comment?: string } & DimensionInput,
 ): Promise<OwnReview> {
   return apiRequest<OwnReview>(`/bookings/${bookingId}/review`, {
     method: 'POST',
@@ -48,7 +74,7 @@ export function createReview(
 
 export function updateReview(
   bookingId: string,
-  body: { rating?: number; comment?: string | null },
+  body: { rating?: number; comment?: string | null } & Partial<DimensionInput>,
 ): Promise<OwnReview> {
   return apiRequest<OwnReview>(`/bookings/${bookingId}/review`, {
     method: 'PATCH',

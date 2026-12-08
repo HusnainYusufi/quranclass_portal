@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { SearchBox } from '@/components/admin/search-box';
+import { searchTerm } from '@/lib/api/admin-platform-shared';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
@@ -33,16 +35,19 @@ async function Invoices({ searchParams }: { searchParams: SearchParams }) {
   const payerId = uuidParam(params.payerId);
   const bookingId = uuidParam(params.bookingId);
   const cursor = one(params.cursor);
+  const { raw, q } = searchTerm(params.q);
+  const tSearch = await getTranslations('adminPlatform.search');
   const page = await listAdminInvoices({
     status: status === 'all' ? undefined : status,
     payerId,
     bookingId,
+    q,
     cursor,
     limit: 25,
   });
   const date = (iso: string) =>
     format.dateTime(new Date(iso), { dateStyle: 'medium', timeZone: viewer.me.timezone });
-  const filters = { payerId, bookingId };
+  const filters = { payerId, bookingId, q };
 
   return (
     <>
@@ -53,6 +58,13 @@ async function Invoices({ searchParams }: { searchParams: SearchParams }) {
           clearHref="/admin/payments/invoices"
         />
       )}
+      <SearchBox
+        id="invoices-q"
+        value={raw}
+        placeholder={tSearch('invoices')}
+        keep={{ status, payerId, bookingId }}
+        pathname="/admin/payments/invoices"
+      />
       <StatusTabs
         pathname="/admin/payments/invoices"
         statuses={INVOICE_STATUSES}

@@ -4,6 +4,15 @@ import { FlagIcon } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { joinTokenAction, sendQualityAction } from '@/app/[locale]/classroom/actions';
+import {
+  getLessonAction,
+  getReadingPositionAction,
+  joinAttemptAction,
+  listChatAction,
+  presenceAction,
+  sendChatAction,
+  setReadingPositionAction,
+} from '@/app/[locale]/classroom/live-actions';
 import { useProblemMessage } from '@/components/forms/use-problem-message';
 import { LessonForm, type SurahOption } from '@/components/teaching/lesson-form';
 import { Button } from '@/components/ui/button';
@@ -18,20 +27,34 @@ import {
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import type { ActionError } from '@/lib/api/errors';
 import type { Assessment, ClassLesson, ClassSession, JoinToken } from '@/lib/api/classes';
-import type { PeerRole, TokenGrant } from './controller';
+import type {
+  NetworkVerdict,
+  ReadingPosition,
+  ReadingPositionInput,
+} from '@/lib/api/classroom-live-shared';
+import { ChatPanel, useClassChat } from './chat-panel';
+import type { ControllerOptions, PeerRole, TokenGrant } from './controller';
 import { DeviceFields, useDeviceLists } from './device-fields';
 import { loadPrefs, savePrefs, type DevicePrefs } from './devices';
+import { EndClassDialog } from './end-class-dialog';
 import { Gate, type GateKind } from './gate';
 import { useClassroom, useNow } from './hooks';
 import { LiveRoom } from './live-room';
+import { NetworkCheckCard } from './network-check-card';
 import { Prejoin, type JoinTracks } from './prejoin';
 import { Reader } from './reader';
+import { newerPosition, ReadingPositionPanel } from './reading-position';
 import { ReportDialog } from './report-dialog';
+import { SideTabs } from './side-tabs';
 import { Tally } from './tally';
 
 /** Tokens live 10 minutes; fetch a new one before joining with an old one. */
 const TOKEN_FRESH_MS = 8 * 60_000;
 const ENDED_CODES = new Set(['class-finished', 'class-too-late', 'class-not-confirmed']);
+/** The Ustad's steps through the ayahs are sent once they settle. */
+const POSITION_DEBOUNCE_MS = 250;
+
+type RoomHandlers = Required<Pick<ControllerOptions, 'onMessage' | 'onResync' | 'onHeartbeat'>>;
 
 type TokenState =
   | { status: 'loading' }
@@ -129,6 +152,64 @@ function ClassroomClient({
   const [prefs, setPrefs] = useState<DevicePrefs>(loadPrefs);
   const lists = useDeviceLists(stage === 'room');
   const fetching = useRef(false);
+  const [sideTab, setSideTab] = useState<'lesson' | 'chat'>('lesson');
+  const [endOpen, setEndOpen] = useState(false);
+  const [position, setPosition] = useState<ReadingPosition | null>(null);
+  const [network, setNetwork] = useState<NetworkVerdict>();
+  const [startAudioOnly, setStartAudioOnly] = useState(false);
+  const positionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const loadChat = useCallback(async () => {
+    const result = await listChatAction({ sessionId: session.id });
+    return result.ok ? result.data : null;
+  }, [session.id]);
+  const postChat = useCallback(
+    async (input: { clientId: string; body: string }) => {
+      const result = await sendChatAction({ sessionId: session.id, ...input });
+      return result.ok
+        ? ({ ok: true, message: result.data } as const)
+        : ({ ok: false, error: problem(result.error) } as const);
+    },
+    [problem, session.id],
+  );
+  const chat = useClassChat({ load: loadChat, send: postChat });
+  const { setVisible: setChatVisible } = chat;
+  useEffect(() => {
+    setChatVisible(stage === 'room' && sideTab === 'chat');
+  }, [setChatVisible, sideTab, stage]);
+
+  const reloadLesson = useCallback(async () => {
+    const result = await getLessonAction({ sessionId: session.id });
+    if (result.ok) setLesson(result.data);
+  }, [session.id]);
+  const reloadPosition = useCallback(async () => {
+    const result = await getReadingPositionAction({ sessionId: session.id });
+    if (result.ok) setPosition((current) => newerPosition(current, result.data.position));
+  }, [session.id]);
+
+  // The controller is made once; it calls the latest handlers through this ref.
+  const handlers = useRef<RoomHandlers | null>(null);
+  useEffect(() => {
+    handlers.current = {
+      onMessage: (topic, data, from) => {
+        if (topic === 'chat' && !from) chat.receive(data);
+        else if (topic === 'reading' && !from) {
+          const next = (data as { position?: ReadingPosition } | null)?.position ?? null;
+          setPosition((current) => newerPosition(current, next));
+        } else if (topic === 'lesson' && from?.role === 'USTAD' && !isUstad) {
+          void reloadLesson();
+        }
+      },
+      onResync: () => {
+        void chat.resync();
+        void reloadPosition();
+        if (!isUstad) void reloadLesson();
+      },
+      onHeartbeat: (participantSid) => {
+        void presenceAction({ sessionId: session.id, participantSid });
+      },
+    };
+  });
 
   const refreshToken = useCallback(async (): Promise<TokenGrant | null> => {
     const result = await joinTokenAction({ sessionId: session.id });
@@ -143,6 +224,9 @@ function ClassroomClient({
     onSamples: (samples) => {
       void sendQualityAction({ sessionId: session.id, samples });
     },
+    onMessage: (...args) => handlers.current?.onMessage(...args),
+    onResync: () => handlers.current?.onResync(),
+    onHeartbeat: (sid) => handlers.current?.onHeartbeat(sid),
   });
 
   const fetchToken = useCallback(async () => {
@@ -182,6 +266,17 @@ function ClassroomClient({
     setJoining(true);
     setJoinError(undefined);
     setPrefs(tracks.prefs);
+    // Join time runs from the tap to connected, for the classes report.
+    const tappedAt = new Date();
+    const telemetry = (outcome: 'CONNECTED' | 'FAILED', extra: Record<string, unknown> = {}) =>
+      void joinAttemptAction({
+        sessionId: session.id,
+        outcome,
+        joinMs: Date.now() - tappedAt.getTime(),
+        attemptedAt: tappedAt.toISOString(),
+        ...(network ? { networkVerdict: network } : {}),
+        ...extra,
+      });
     try {
       let grant = token.status === 'ok' ? token.grant : null;
       if (!grant || (token.status === 'ok' && Date.now() - token.at > TOKEN_FRESH_MS)) {
@@ -197,15 +292,40 @@ function ClassroomClient({
         { url: grant.url, token: grant.token },
         { mic: tracks.mic, camera: tracks.camera },
       );
+      const path = await controller.path();
+      telemetry('CONNECTED', {
+        ...(path?.candidateType ? { candidateType: path.candidateType } : {}),
+        ...(path?.protocol ? { protocol: path.protocol } : {}),
+      });
+      if (startAudioOnly) void controller.setAudioOnly(true).catch(() => undefined);
       if (tracks.prefs.speaker) {
         void controller.switchDevice('audiooutput', tracks.prefs.speaker).catch(() => undefined);
       }
-    } catch {
+      void reloadPosition();
+    } catch (error) {
+      telemetry('FAILED', {
+        errorCode: (error instanceof Error ? error.name || 'Error' : 'unknown').slice(0, 80),
+      });
       setStage('prejoin');
       setJoinError(t('joinFailed'));
     } finally {
       setJoining(false);
     }
+  };
+
+  /** The Ustad moves the reading position: shown at once, saved and sent once it settles. */
+  const leadPosition = (next: ReadingPositionInput) => {
+    setPosition((current) => ({
+      ...next,
+      updatedAt: new Date().toISOString(),
+      seq: Math.max(Date.now(), (current?.seq ?? 0) + 1),
+    }));
+    if (positionTimer.current) clearTimeout(positionTimer.current);
+    positionTimer.current = setTimeout(() => {
+      void setReadingPositionAction({ sessionId: session.id, ...next }).then((result) => {
+        if (result.ok) setPosition((current) => newerPosition(current, result.data));
+      });
+    }, POSITION_DEBOUNCE_MS);
   };
 
   const rejoin = () => {
@@ -289,7 +409,9 @@ function ClassroomClient({
     const stillOpen = now < new Date(session.joinClosesAt).getTime();
     return (
       <Gate
-        kind={after}
+        kind={
+          after === 'ended' && snapshot.endedBy === 'USTAD' && !isUstad ? 'ended-by-ustad' : after
+        }
         heading={heading}
         summary={summary}
         homeHref={homeHref}
@@ -320,6 +442,17 @@ function ClassroomClient({
         joining={joining}
         error={joinError}
         onJoin={(tracks) => void join(tracks)}
+        network={
+          <NetworkCheckCard
+            sessionId={session.id}
+            audioOnly={startAudioOnly}
+            onAudioOnly={setStartAudioOnly}
+            onResult={(result) => {
+              setNetwork(result.verdict);
+              if (result.verdict === 'weak') setStartAudioOnly(true);
+            }}
+          />
+        }
       />
     );
   }
@@ -328,6 +461,35 @@ function ClassroomClient({
   const expected: { name: string; role: PeerRole }[] = isUstad
     ? [{ name: session.student.fullName, role: 'STUDENT' }]
     : [{ name: session.teacher.displayName, role: 'USTAD' }];
+  const grant = token.status === 'ok' ? token.grant : null;
+  const chatEnabled = grant?.chatEnabled ?? false;
+  const currentAyah =
+    position?.ayah && position.surahNumber === lesson?.surah?.number ? position.ayah : null;
+  const lessonPanel = (
+    <>
+      <Reader
+        lesson={lesson}
+        canEdit={isUstad}
+        onEdit={() => setEditingLesson(true)}
+        currentAyah={currentAyah}
+        position={
+          lesson?.assignment || position ? (
+            <ReadingPositionPanel
+              lesson={lesson}
+              position={position}
+              lead={isUstad}
+              onLead={isUstad ? leadPosition : undefined}
+            />
+          ) : null
+        }
+      />
+      {isUstad && (
+        <div className="border-t border-rule">
+          <Tally sessionId={session.id} initial={assessment} />
+        </div>
+      )}
+    </>
+  );
 
   return (
     <>
@@ -345,6 +507,8 @@ function ClassroomClient({
         sideTitle={t('sideTitle')}
         onLeave={() => void controller.leave()}
         onOpenSettings={() => setSettingsOpen(true)}
+        canShareScreen={grant?.canShareScreen ?? false}
+        onEndClass={isUstad ? () => setEndOpen(true) : undefined}
         menu={
           <DropdownMenuItem onSelect={() => setReportOpen(true)}>
             <FlagIcon aria-hidden="true" />
@@ -352,16 +516,43 @@ function ClassroomClient({
           </DropdownMenuItem>
         }
         side={
-          <>
-            <Reader lesson={lesson} canEdit={isUstad} onEdit={() => setEditingLesson(true)} />
-            {isUstad && (
-              <div className="border-t border-rule">
-                <Tally sessionId={session.id} initial={assessment} />
-              </div>
-            )}
-          </>
+          chatEnabled ? (
+            <SideTabs
+              label={t('sideTitle')}
+              value={sideTab}
+              onValueChange={(id) => setSideTab(id === 'chat' ? 'chat' : 'lesson')}
+              tabs={[
+                { id: 'lesson', label: t('tabs.lesson'), content: lessonPanel },
+                {
+                  id: 'chat',
+                  label: t('tabs.chat'),
+                  badge: chat.unread,
+                  badgeLabel: t('tabs.unread', { count: chat.unread }),
+                  content: (
+                    <ChatPanel
+                      messages={chat.messages}
+                      selfId={grant?.identity}
+                      onSend={chat.sendMessage}
+                    />
+                  ),
+                },
+              ]}
+            />
+          ) : (
+            lessonPanel
+          )
         }
       />
+
+      {isUstad && endOpen && (
+        <EndClassDialog
+          sessionId={session.id}
+          endsAt={session.endsAt}
+          open={endOpen}
+          onOpenChange={setEndOpen}
+          onEnded={() => void controller.endLocally()}
+        />
+      )}
 
       <Dialog open={editingLesson} onOpenChange={setEditingLesson}>
         <DialogContent
@@ -380,6 +571,8 @@ function ClassroomClient({
             onSaved={(saved) => {
               setLesson(saved);
               setEditingLesson(false);
+              // The learner's page reloads the lesson when it hears this.
+              void controller.announceLessonChange().catch(() => undefined);
             }}
           />
         </DialogContent>

@@ -6,6 +6,8 @@ import { Block, Facts } from '@/components/admin-ops/facts';
 import { Money } from '@/components/admin-ops/money';
 import { OpsTable } from '@/components/admin-ops/ops-table';
 import { isUuid } from '@/components/admin-ops/page-utils';
+import { RequestAdjustmentDialog } from '@/components/admin-ops/adjustment-actions';
+import { OpenDisputeDialog } from '@/components/admin-ops/dispute-actions';
 import { RefundInvoiceDialog } from '@/components/admin-ops/payment-actions';
 import {
   BackLink,
@@ -44,6 +46,7 @@ async function Detail({ params }: { params: Params }) {
   const tNav = await getTranslations('adminOps.nav');
   if (!viewer.can('payments.verify')) return <Forbidden title={tNav('invoices')} />;
   const t = await getTranslations('adminOps.invoices');
+  const tFinance = await getTranslations('finance.invoices');
   const tPay = await getTranslations('adminOps.payments');
   const tMethod = await getTranslations('adminOps.method');
   const tCommon = await getTranslations('adminOps.common');
@@ -59,9 +62,12 @@ async function Detail({ params }: { params: Params }) {
       timeStyle: 'short',
       timeZone: viewer.me.timezone,
     });
-  const refundable = invoice.totalMinor - invoice.refundedMinor;
+  const refundable = invoice.totalMinor - invoice.refundedMinor - invoice.creditReturnedMinor;
   const canRefund =
     viewer.can('refunds.manage') && REFUNDABLE.has(invoice.status) && refundable > 0;
+  const canDispute =
+    viewer.can('refunds.manage') &&
+    (invoice.status === 'PAID' || invoice.status === 'PARTIALLY_REFUNDED');
 
   return (
     <>
@@ -81,6 +87,17 @@ async function Detail({ params }: { params: Params }) {
               <ButtonLink href={`/admin/bookings/${invoice.bookingId}`} variant="outline">
                 {t('openBooking')}
               </ButtonLink>
+            )}
+            {canDispute && <OpenDisputeDialog invoiceId={invoice.id} />}
+            {viewer.can('refunds.manage') && (
+              <RequestAdjustmentDialog
+                teachers={[]}
+                preset={{
+                  kind: 'PAYER_CREDIT',
+                  payerId: invoice.payerId,
+                  payerName: invoice.number,
+                }}
+              />
             )}
             {canRefund && (
               <RefundInvoiceDialog
@@ -123,6 +140,22 @@ async function Detail({ params }: { params: Params }) {
                 <dt>{t('refunded')}</dt>
                 <dd>
                   −<Money minor={invoice.refundedMinor} currency={invoice.currency} />
+                </dd>
+              </div>
+            )}
+            {invoice.creditAppliedMinor > 0 && (
+              <div className="flex justify-between gap-md">
+                <dt className="text-ink-3">{tFinance('creditApplied')}</dt>
+                <dd>
+                  <Money minor={invoice.creditAppliedMinor} currency={invoice.currency} />
+                </dd>
+              </div>
+            )}
+            {invoice.creditReturnedMinor > 0 && (
+              <div className="flex justify-between gap-md">
+                <dt className="text-ink-3">{tFinance('creditReturned')}</dt>
+                <dd>
+                  <Money minor={invoice.creditReturnedMinor} currency={invoice.currency} />
                 </dd>
               </div>
             )}

@@ -111,6 +111,7 @@ async function Result({ params }: { params: Params }) {
         number={result.number}
         issuedAt={result.issuedAt}
         revoked={revoked}
+        approvedByName={result.approvedByName ?? null}
       />
       <p className="text-body-sm text-ink-3">{t('privacy')}</p>
     </div>

@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { SearchBox } from '@/components/admin/search-box';
+import { searchTerm } from '@/lib/api/admin-platform-shared';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
@@ -34,16 +36,19 @@ async function Bookings({ searchParams }: { searchParams: SearchParams }) {
   const teacherId = uuidParam(params.teacherId);
   const studentId = uuidParam(params.studentId);
   const cursor = one(params.cursor);
+  const { raw, q } = searchTerm(params.q);
+  const tSearch = await getTranslations('adminPlatform.search');
   const page = await listAdminBookings({
     status: status === 'all' ? undefined : status,
     teacherId,
     studentId,
+    q,
     cursor,
     limit: 25,
   });
   const date = (iso: string) =>
     format.dateTime(new Date(`${iso}T00:00:00Z`), { dateStyle: 'medium', timeZone: 'UTC' });
-  const filters = { teacherId, studentId };
+  const filters = { teacherId, studentId, q };
 
   return (
     <>
@@ -54,6 +59,13 @@ async function Bookings({ searchParams }: { searchParams: SearchParams }) {
           clearHref="/admin/bookings"
         />
       )}
+      <SearchBox
+        id="bookings-q"
+        value={raw}
+        placeholder={tSearch('bookings')}
+        keep={{ status, teacherId, studentId }}
+        pathname="/admin/bookings"
+      />
       <StatusTabs
         pathname="/admin/bookings"
         statuses={BOOKING_STATUSES}

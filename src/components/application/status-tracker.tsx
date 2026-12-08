@@ -172,6 +172,7 @@ async function StatusCard({
 }) {
   const t = await getTranslations('application.status');
   const tMode = await getTranslations('enums.interviewMode');
+  const tRoom = await getTranslations('lifecycle.room');
 
   if (app.status === 'INTERVIEW_SCHEDULED' && app.interview) {
     const interview = app.interview;
@@ -216,6 +217,24 @@ async function StatusCard({
             <ExternalLinkIcon aria-hidden="true" className="size-4" />
             <span className="sr-only">{t('opensNewTab')}</span>
           </a>
+        )}
+        {interview.mode === 'IN_PERSON' && interview.location && (
+          <p dir="auto" className="mt-md flex gap-sm text-body">
+            <MapPinIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-gold" />
+            <span>
+              <span className="sr-only">{tRoom('location')} </span>
+              {interview.location}
+            </span>
+          </p>
+        )}
+        {interview.mode === 'IN_PLATFORM' && (
+          <ButtonLink
+            href={`/app/interviews/${interview.id}`}
+            className="mt-lg bg-gold text-ink-1 hover:bg-gold/90"
+          >
+            <VideoIcon aria-hidden="true" />
+            {tRoom('openRoom')}
+          </ButtonLink>
         )}
         <p className="mt-md text-body-sm text-on-green/75">{t('timeZoneNote', { timeZone })}</p>
       </section>

@@ -5,6 +5,7 @@ import { AdminMobileNav } from '@/components/app/admin-mobile-nav';
 import { NavLink } from '@/components/app/nav-link';
 import { NavSkeleton, Shell } from '@/components/app/shell';
 import { LayoutDashboardIcon } from 'lucide-react';
+import { AreaIntl } from '@/i18n/area-intl';
 import { sectionsFor } from '@/lib/auth/permissions';
 import { requireArea } from '@/lib/auth/viewer';
 
@@ -57,20 +58,22 @@ async function AdminBottomNav() {
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const t = await getTranslations('admin');
   return (
-    <Shell
-      navLabel={t('navLabel')}
-      sideNav={
-        <Suspense fallback={<NavSkeleton />}>
-          <AdminSideNav />
-        </Suspense>
-      }
-      mobileNav={
-        <Suspense fallback={<div className="h-14" />}>
-          <AdminBottomNav />
-        </Suspense>
-      }
-    >
-      {children}
-    </Shell>
+    <AreaIntl area="admin">
+      <Shell
+        navLabel={t('navLabel')}
+        sideNav={
+          <Suspense fallback={<NavSkeleton />}>
+            <AdminSideNav />
+          </Suspense>
+        }
+        mobileNav={
+          <Suspense fallback={<div className="h-14" />}>
+            <AdminBottomNav />
+          </Suspense>
+        }
+      >
+        {children}
+      </Shell>
+    </AreaIntl>
   );
 }

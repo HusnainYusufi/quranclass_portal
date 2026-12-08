@@ -4,7 +4,6 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
 import { CertificateActions } from '@/components/admin-trust/certificate-actions';
-import { TrustIntl } from '@/components/admin-trust/intl';
 import {
   FilterChips,
   Pager,
@@ -68,7 +67,7 @@ async function Certificates({ searchParams }: { searchParams: SearchParams }) {
   }));
 
   return (
-    <TrustIntl sections={['certificates']}>
+    <>
       <PageHeader eyebrow={tAdmin('eyebrow')} title={tAdmin('certificates')} />
       <FilterChips label={t('views')} chips={chips} />
       {studentId && (
@@ -214,7 +213,7 @@ async function Certificates({ searchParams }: { searchParams: SearchParams }) {
         firstLabel={tCommon('first')}
         nextLabel={tCommon('next')}
       />
-    </TrustIntl>
+    </>
   );
 }
 

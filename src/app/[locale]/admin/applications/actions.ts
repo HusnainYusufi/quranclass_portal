@@ -14,6 +14,7 @@ import {
   startReview,
   submitAssessment,
 } from '@/lib/api/admin';
+import { markInterviewNoShow } from '@/lib/api/admin-ustads';
 import type { ActionResult } from '@/lib/api/errors';
 import { runAction } from '@/lib/api/run-action';
 import {
@@ -114,11 +115,23 @@ const scheduleSchema = z
     durationMinutes: z.number().int().min(10).max(240),
     mode: z.enum(INTERVIEW_MODES),
     meetingUrl: z.url({ protocol: /^https$/ }).optional(),
+    location: z.string().trim().min(3).max(300).optional(),
   })
-  .refine((body) => body.mode !== 'EXTERNAL_LINK' || body.meetingUrl !== undefined);
+  .refine((body) => body.mode !== 'EXTERNAL_LINK' || body.meetingUrl !== undefined)
+  .refine((body) => body.mode !== 'IN_PERSON' || body.location !== undefined);
 
 export async function scheduleInterviewAction(input: unknown): Promise<ActionResult<Interview>> {
   return runAction(scheduleSchema, input, scheduleInterview, refreshPage);
+}
+
+/** POST /admin/interviews/:id/no-show: the applicant did not come (after the start only). */
+export async function markNoShowAction(input: unknown): Promise<ActionResult<Interview>> {
+  return runAction(
+    z.object({ id, note: z.string().trim().max(1000).optional() }),
+    input,
+    ({ id, note }) => markInterviewNoShow(id, note || undefined),
+    refreshPage,
+  );
 }
 
 export async function cancelInterviewAction(input: unknown): Promise<ActionResult<Interview>> {

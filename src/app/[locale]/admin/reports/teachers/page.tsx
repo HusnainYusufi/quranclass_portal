@@ -18,7 +18,10 @@ import {
   TEACHER_REPORT_STATUSES,
   type TeacherReportStatus,
 } from '@/lib/api/reports';
+import { reportCsvHref } from '@/lib/api/reports-shared';
+import { SPECIALIZATIONS } from '@/lib/api/types';
 import { requireArea } from '@/lib/auth/viewer';
+import { CsvLink } from '@/components/reports/filters';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('adminOps.nav');
@@ -46,7 +49,20 @@ async function Teachers({ searchParams }: { searchParams: SearchParams }) {
   const from = dateParam(params.from);
   const to = dateParam(params.to);
   const cursor = one(params.cursor);
-  const report = await getTeachersReport({ from, to, q, status, cursor, limit: 25 });
+  const courseRaw = one(params.specialization);
+  const specialization = SPECIALIZATIONS.find((s) => s === courseRaw);
+  const report = await getTeachersReport({
+    from,
+    to,
+    q,
+    status,
+    specialization,
+    cursor,
+    limit: 25,
+  });
+  const tCourse = await getTranslations('enums.specialization');
+  const tQuality = await getTranslations('reports.quality');
+  const tFilters = await getTranslations('reports.filters');
   const day = (iso: string) =>
     format.dateTime(new Date(`${iso}T00:00:00Z`), { dateStyle: 'medium', timeZone: 'UTC' });
   const money = (minor: number, currency: string) =>
@@ -58,7 +74,22 @@ async function Teachers({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      <ModuleHeader module="reports" current="teachers" viewer={viewer} />
+      <ModuleHeader
+        module="reports"
+        current="teachers"
+        viewer={viewer}
+        actions={
+          <CsvLink
+            href={reportCsvHref('teachers', {
+              from: report.range.from,
+              to: report.range.to,
+              q,
+              status,
+              specialization,
+            })}
+          />
+        }
+      />
       <RangeForm
         from={report.range.from}
         to={report.range.to}
@@ -93,6 +124,23 @@ async function Teachers({ searchParams }: { searchParams: SearchParams }) {
             {TEACHER_REPORT_STATUSES.map((value) => (
               <option key={value} value={value}>
                 {statusLabel(value)}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+        <div className="w-44 space-y-1.5">
+          <Label htmlFor="teachers-course" className="text-body-sm text-ink-2">
+            {tFilters('course')}
+          </Label>
+          <NativeSelect
+            id="teachers-course"
+            name="specialization"
+            defaultValue={specialization ?? ''}
+          >
+            <option value="">{tFilters('allCourses')}</option>
+            {SPECIALIZATIONS.map((value) => (
+              <option key={value} value={value}>
+                {tCourse(value)}
               </option>
             ))}
           </NativeSelect>
@@ -175,6 +223,14 @@ async function Teachers({ searchParams }: { searchParams: SearchParams }) {
               ),
             },
             {
+              key: 'quality',
+              header: tQuality('column'),
+              numeric: true,
+              hideBelow: 'lg',
+              cell: (r) =>
+                r.qualityScore === null ? <span className="text-ink-3">—</span> : r.qualityScore,
+            },
+            {
               key: 'balance',
               header: t('balance'),
               numeric: true,
@@ -190,7 +246,7 @@ async function Teachers({ searchParams }: { searchParams: SearchParams }) {
       )}
       <Pager
         pathname="/admin/reports/teachers"
-        query={{ from, to, q, status }}
+        query={{ from, to, q, status, specialization }}
         cursor={cursor}
         nextCursor={report.nextCursor}
       />

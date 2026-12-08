@@ -6,8 +6,10 @@ import { useEffect, useId, useRef, useState, useTransition, type ReactNode } fro
 import { toast } from 'sonner';
 import {
   createBookingAction,
+  previewAgreementAction,
   quoteAction,
 } from '@/app/[locale]/app/(learner)/book/[teacherId]/actions';
+import { AgreementPreviewDialog } from '@/components/scheduling/agreement-preview-dialog';
 import { useProblemMessage } from '@/components/forms/use-problem-message';
 import { describedBy, Field } from '@/components/onboarding/field';
 import { Button } from '@/components/ui/button';
@@ -121,6 +123,7 @@ export function BookingFlow({
 }: BookingFlowProps) {
   const t = useTranslations('learner.book');
   const tEnums = useTranslations('enums');
+  const tScheduling = useTranslations('scheduling.preview');
   const locale = useLocale();
   const router = useRouter();
   const problem = useProblemMessage();
@@ -206,10 +209,10 @@ export function BookingFlow({
   const weekdayName = (weekday: number) =>
     z.calendar(weekdayInstant(weekday).toISOString().slice(0, 10), { weekday: 'long' });
 
-  const submit = () => {
-    if (!learner || !specialization || !pkg || !ready) return;
-    setError(undefined);
-    const body = {
+  /** The request as it would be sent; the agreement preview reads the same body. */
+  const requestBody = () => {
+    if (!learner || !specialization || !pkg || !ready) return null;
+    return {
       teacherId: teacher.id,
       packageId: pkg.id,
       ...(learner.studentId ? { studentId: learner.studentId } : {}),
@@ -220,6 +223,12 @@ export function BookingFlow({
       ...(couponValid && coupon ? { couponCode: coupon } : {}),
       ...(message.trim() ? { message: message.trim() } : {}),
     };
+  };
+
+  const submit = () => {
+    const body = requestBody();
+    if (!body) return;
+    setError(undefined);
     const signature = JSON.stringify(body);
     if (attempt.current?.signature !== signature) {
       attempt.current = { signature, key: crypto.randomUUID() };
@@ -628,6 +637,14 @@ export function BookingFlow({
               {error}
             </p>
           )}
+          <AgreementPreviewDialog
+            load={() => previewAgreementAction(requestBody())}
+            viewerTimezone={viewerTimezone}
+            triggerLabel={tScheduling('trigger')}
+            triggerClassName="w-full"
+            disabled={!ready}
+            description={tScheduling('learnerDescription')}
+          />
           <Button
             type="button"
             size="lg"

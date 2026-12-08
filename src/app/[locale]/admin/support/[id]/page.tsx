@@ -4,7 +4,6 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
-import { TrustIntl } from '@/components/admin-trust/intl';
 import { Fact, ShortId } from '@/components/admin-trust/listing';
 import { PriorityPill, TicketStatusPill } from '@/components/admin-trust/status';
 import { AttachmentButton } from '@/components/admin-trust/support/attachment-button';
@@ -21,6 +20,8 @@ import {
 } from '@/lib/api/admin-support';
 import { isNotFound } from '@/lib/api/errors';
 import { requireArea } from '@/lib/auth/viewer';
+import { ComplaintOutcomeForm } from '@/components/reports/complaint-outcome-form';
+import { complaintLabels } from '@/components/reports/complaint-labels';
 import { cn } from '@/lib/utils';
 
 type Params = Promise<{ id: string }>;
@@ -125,25 +126,31 @@ async function Ticket({ params }: { params: Params }) {
               />
             ))}
           </ol>
-          <TrustIntl sections={['support']}>
-            <TicketComposer ticketId={ticket.id} closed={ticket.status === 'CLOSED'} />
-          </TrustIntl>
+          <TicketComposer ticketId={ticket.id} closed={ticket.status === 'CLOSED'} />
         </div>
 
         <aside className="space-y-md">
           <Panel title={t('desk')}>
-            <TrustIntl sections={['support']}>
-              <TicketControls
-                ticketId={ticket.id}
-                status={ticket.status}
-                priority={ticket.priority}
-                assigneeId={ticket.assigneeId}
-                assigneeName={ticket.assigneeName}
-                viewerId={viewer.me.id}
-                staff={staff}
-              />
-            </TrustIntl>
+            <TicketControls
+              ticketId={ticket.id}
+              status={ticket.status}
+              priority={ticket.priority}
+              assigneeId={ticket.assigneeId}
+              assigneeName={ticket.assigneeName}
+              viewerId={viewer.me.id}
+              staff={staff}
+            />
           </Panel>
+          {(ticket.category === 'TEACHER_COMPLAINT' || ticket.category === 'CHILD_SAFETY') && (
+            <Panel title={(await getTranslations('reports.complaint'))('title')}>
+              <ComplaintOutcomeForm
+                ticketId={ticket.id}
+                outcome={ticket.complaint?.outcome ?? null}
+                note={ticket.complaint?.note ?? null}
+                labels={await complaintLabels(ticket.complaint ?? null, viewer.me.timezone)}
+              />
+            </Panel>
+          )}
           <Panel title={t('requester')}>
             <p dir="auto" className="text-body font-medium text-ink-1">
               {ticket.requester.fullName}
@@ -255,15 +262,13 @@ function Message({
           {message.body}
         </p>
         {message.attachments.length > 0 && (
-          <TrustIntl sections={['support']}>
-            <ul className="flex flex-wrap gap-xs pt-xs">
-              {message.attachments.map((attachment) => (
-                <li key={attachment.id} className="max-w-full">
-                  <AttachmentButton ticketId={ticketId} attachment={attachment} />
-                </li>
-              ))}
-            </ul>
-          </TrustIntl>
+          <ul className="flex flex-wrap gap-xs pt-xs">
+            {message.attachments.map((attachment) => (
+              <li key={attachment.id} className="max-w-full">
+                <AttachmentButton ticketId={ticketId} attachment={attachment} />
+              </li>
+            ))}
+          </ul>
         )}
         {message.internal && <p className="text-label text-gold-ink">{labels.noteHint}</p>}
       </article>

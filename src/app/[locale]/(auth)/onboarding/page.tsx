@@ -10,6 +10,9 @@ import { getLocale } from 'next-intl/server';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
+/** Only guardian links may be returned to after sign-up (no open redirects). */
+const NEXT_PATH = /^\/guardian-consent\/[0-9a-f-]{36}\.[0-9a-f]{64}$/;
+
 const PRESELECT: Record<string, AccountType> = {
   student: 'STUDENT',
   parent: 'PARENT',
@@ -26,14 +29,18 @@ async function Gate({ searchParams }: { searchParams: SearchParams }) {
   if (viewer.me.onboarded) {
     return redirect({ href: homeFor(viewer), locale: await getLocale() });
   }
-  const as = (await searchParams).as;
+  const params = await searchParams;
+  const as = params.as;
   const preselected = typeof as === 'string' ? PRESELECT[as] : undefined;
+  const next =
+    typeof params.next === 'string' && NEXT_PATH.test(params.next) ? params.next : undefined;
   return (
     <OnboardingFlow
       name={viewer.me.fullName || null}
       phoneVerified={viewer.me.phoneVerified}
       phone={viewer.me.phone}
       initialAccountType={preselected}
+      next={next}
     />
   );
 }

@@ -96,6 +96,28 @@ async function Book({ params, searchParams }: { params: Params; searchParams: Se
   }
 
   const isParent = viewer.roles.includes('parent');
+  // A minor who signed up themself never books alone: their guardian books for them (PRD §3, §5).
+  const guardianStatus = viewer.me.guardianConsent;
+  const selfBlocked = guardianStatus !== null && guardianStatus !== 'NOT_REQUIRED';
+  if (selfBlocked && !isParent) {
+    const tAccount = await getTranslations('account.book');
+    const status = guardianStatus === 'GRANTED' ? 'GRANTED' : 'PENDING';
+    return (
+      <>
+        {header}
+        <Notice
+          title={tAccount(`title.${status}`)}
+          actions={
+            status === 'PENDING' ? (
+              <ButtonLink href="/app/settings#guardian">{tAccount('manage')}</ButtonLink>
+            ) : undefined
+          }
+        >
+          <p>{tAccount(`body.${status}`, { name: teacher.displayName })}</p>
+        </Notice>
+      </>
+    );
+  }
   const [packages, children] = await Promise.all([
     listPackages().catch(() => null),
     isParent ? listChildren().catch(() => [] as Child[]) : Promise.resolve([] as Child[]),
@@ -103,7 +125,7 @@ async function Book({ params, searchParams }: { params: Params; searchParams: Se
   if (!packages) return <Notice as="h1" tone="problem" title={t('loadError')} />;
 
   const learners: FlowLearner[] = [
-    ...(viewer.roles.includes('student')
+    ...(viewer.roles.includes('student') && !selfBlocked
       ? [
           {
             studentId: null,
@@ -114,13 +136,21 @@ async function Book({ params, searchParams }: { params: Params; searchParams: Se
           },
         ]
       : []),
-    ...children.map((child) => ({
-      studentId: child.studentId,
-      name: child.fullName,
-      self: false,
-      specialization: child.learningObjective,
-      level: child.currentLevel,
-    })),
+    // Archived children and minors still waiting for this guardian cannot be booked.
+    ...children
+      .filter(
+        (child) =>
+          !child.archived &&
+          child.guardianConsentStatus !== 'PENDING' &&
+          child.guardianConsentStatus !== 'DECLINED',
+      )
+      .map((child) => ({
+        studentId: child.studentId,
+        name: child.fullName,
+        self: false,
+        specialization: child.learningObjective,
+        level: child.currentLevel,
+      })),
   ];
   const options = bookable(packages, teacher).map(toFlowPackage);
   const search = await searchParams;
@@ -131,6 +161,7 @@ async function Book({ params, searchParams }: { params: Params; searchParams: Se
   return (
     <>
       {header}
+      {/* Adds the `scheduling` messages for the agreement preview. */}
       <BookingFlow
         teacher={{
           id: teacher.id,

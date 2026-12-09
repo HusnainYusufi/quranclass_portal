@@ -46,6 +46,8 @@ interface PrejoinProps {
   joining: boolean;
   error?: string;
   onJoin: (tracks: JoinTracks) => void;
+  /** The network check, shown under the device settings. It never blocks joining. */
+  network?: ReactNode;
 }
 
 function ToggleChip({
@@ -90,7 +92,15 @@ function ToggleChip({
  * next class is one tap. The tracks made here are handed to the room, so the
  * camera and microphone never restart on join.
  */
-export function Prejoin({ heading, summary, ready, joining, error, onJoin }: PrejoinProps) {
+export function Prejoin({
+  heading,
+  summary,
+  ready,
+  joining,
+  error,
+  onJoin,
+  network,
+}: PrejoinProps) {
   const t = useTranslations('classroom.prejoin');
   const [prefs, setPrefs] = useState<DevicePrefs>(loadPrefs);
   const [mic, setMic] = useState<LocalAudioTrack | null>(null);
@@ -261,6 +271,8 @@ export function Prejoin({ heading, summary, ready, joining, error, onJoin }: Pre
             }}
             onMirror={(on) => update({ mirror: on })}
           />
+
+          {network}
 
           <aside className="flex gap-sm rounded-xl border border-gold/50 bg-gold-tint p-sm text-body-sm text-ink-1">
             <EyeIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-gold-ink" />

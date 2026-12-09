@@ -5,12 +5,17 @@ import { Notice } from '@/components/ui/notice';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Link } from '@/i18n/navigation';
 import { listBlogPosts, type BlogPostSummary } from '@/lib/api/cms';
+import { alternatesFor } from '@/lib/site';
 
 type SearchParams = Promise<{ tag?: string; cursor?: string }>;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('learner.journal');
-  return { title: t('metaTitle'), description: t('intro') };
+  return {
+    title: t('metaTitle'),
+    description: t('intro'),
+    alternates: alternatesFor(await getLocale(), '/blog'),
+  };
 }
 
 async function Posts({ searchParams }: { searchParams: SearchParams }) {

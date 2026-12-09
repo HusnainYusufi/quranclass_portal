@@ -1,16 +1,18 @@
 'use client';
 
-import { CalendarPlusIcon, ExternalLinkIcon } from 'lucide-react';
+import { CalendarPlusIcon, ExternalLinkIcon, MapPinIcon, VideoIcon } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState, useTransition, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import {
   cancelInterviewAction,
+  markNoShowAction,
   scheduleInterviewAction,
 } from '@/app/[locale]/admin/applications/actions';
 import { useProblemMessage } from '@/components/forms/use-problem-message';
 import { describedBy, Field } from '@/components/onboarding/field';
 import { Button } from '@/components/ui/button';
+import { ButtonLink } from '@/components/ui/button-link';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import {
@@ -19,40 +21,65 @@ import {
   type InterviewMode,
   type InterviewScoring,
 } from '@/lib/api/types';
+import type { StaffOption } from '@/lib/api/ustad-lifecycle-shared';
 import { zonedLocalToIso } from '@/lib/time';
 import { cn } from '@/lib/utils';
 import { AssessmentForm, AssessmentSummary } from './assessment';
 import { ReasonDialog } from './reason-dialog';
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Read at submit time, outside render. */
+function isFuture(iso: string): boolean {
+  return new Date(iso).getTime() > Date.now();
+}
+
 const DURATIONS = [30, 45, 60, 90] as const;
 
 interface ScheduleProps {
   applicationId: string;
   viewerId: string;
+  viewerName: string;
   reviewerId: string | null;
+  /** Active staff with interviews.manage (GET /admin/staff-directory). */
+  interviewers: StaffOption[];
   timeZone: string;
 }
 
 /**
- * Books an interview. Until a staff directory API exists, the interviewer is
- * picked by user ID, with shortcuts for the viewer and the assigned reviewer.
+ * Books an interview. The interviewer is picked from staff who hold
+ * interviews.manage; the viewer and the assigned reviewer come first.
  */
 export function ScheduleInterview({
   applicationId,
   viewerId,
+  viewerName,
   reviewerId,
+  interviewers,
   timeZone,
 }: ScheduleProps) {
   const t = useTranslations('review.schedule');
+  const tDesk = useTranslations('lifecycle.desk');
   const tMode = useTranslations('enums.interviewMode');
   const problem = useProblemMessage();
+  const options = [
+    ...(interviewers.some((person) => person.id === viewerId)
+      ? []
+      : [{ id: viewerId, fullName: viewerName, email: null }]),
+    ...interviewers,
+  ].sort(
+    (a, b) =>
+      Number(b.id === viewerId) - Number(a.id === viewerId) ||
+      Number(b.id === reviewerId) - Number(a.id === reviewerId) ||
+      a.fullName.localeCompare(b.fullName),
+  );
   const [interviewerId, setInterviewerId] = useState(viewerId);
   const [when, setWhen] = useState('');
   const [duration, setDuration] = useState<number>(45);
   const [mode, setMode] = useState<InterviewMode>('IN_PLATFORM');
   const [meetingUrl, setMeetingUrl] = useState('');
-  const [errors, setErrors] = useState<Partial<Record<'interviewer' | 'when' | 'url', string>>>({});
+  const [location, setLocation] = useState('');
+  const [errors, setErrors] = useState<
+    Partial<Record<'interviewer' | 'when' | 'url' | 'location', string>>
+  >({});
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
 
@@ -60,10 +87,12 @@ export function ScheduleInterview({
     event.preventDefault();
     const found: typeof errors = {};
     const scheduledAt = zonedLocalToIso(when, timeZone);
-    if (!UUID.test(interviewerId.trim())) found.interviewer = t('errorInterviewer');
-    if (!scheduledAt || new Date(scheduledAt).getTime() <= Date.now()) found.when = t('errorWhen');
+    if (!options.some((person) => person.id === interviewerId))
+      found.interviewer = t('errorInterviewer');
+    if (!scheduledAt || !isFuture(scheduledAt)) found.when = t('errorWhen');
     if (mode === 'EXTERNAL_LINK' && !/^https:\/\/\S+$/.test(meetingUrl.trim()))
       found.url = t('errorUrl');
+    if (mode === 'IN_PERSON' && location.trim().length < 3) found.location = tDesk('errorLocation');
     setErrors(found);
     const first = Object.keys(found)[0];
     if (first || !scheduledAt) {
@@ -74,11 +103,12 @@ export function ScheduleInterview({
     startTransition(async () => {
       const result = await scheduleInterviewAction({
         applicationId,
-        interviewerId: interviewerId.trim(),
+        interviewerId,
         scheduledAt,
         durationMinutes: duration,
         mode,
         ...(mode === 'EXTERNAL_LINK' ? { meetingUrl: meetingUrl.trim() } : {}),
+        ...(mode === 'IN_PERSON' ? { location: location.trim() } : {}),
       });
       if (!result.ok) {
         setError(problem(result.error));
@@ -101,15 +131,11 @@ export function ScheduleInterview({
       <Field
         id="schedule-interviewer"
         label={t('interviewer')}
-        hint={t('interviewerHint')}
+        hint={tDesk('interviewerHint')}
         error={errors.interviewer}
       >
-        <Input
+        <NativeSelect
           id="schedule-interviewer"
-          dir="ltr"
-          autoComplete="off"
-          spellCheck={false}
-          className="font-mono text-sm"
           value={interviewerId}
           onChange={(e) => setInterviewerId(e.target.value)}
           aria-invalid={errors.interviewer ? true : undefined}
@@ -117,18 +143,18 @@ export function ScheduleInterview({
             hint: 'hint',
             error: errors.interviewer,
           })}
-        />
+        >
+          {options.map((person) => (
+            <option key={person.id} value={person.id}>
+              {person.id === viewerId
+                ? tDesk('optionYou', { name: person.fullName })
+                : person.id === reviewerId
+                  ? tDesk('optionReviewer', { name: person.fullName })
+                  : person.fullName}
+            </option>
+          ))}
+        </NativeSelect>
       </Field>
-      <div className="-mt-sm flex flex-wrap gap-xs">
-        <Button type="button" variant="ghost" onClick={() => setInterviewerId(viewerId)}>
-          {t('assignMe')}
-        </Button>
-        {reviewerId && reviewerId !== viewerId && (
-          <Button type="button" variant="ghost" onClick={() => setInterviewerId(reviewerId)}>
-            {t('assignReviewer')}
-          </Button>
-        )}
-      </div>
       <div className="grid gap-md sm:grid-cols-2">
         <Field
           id="schedule-when"
@@ -200,6 +226,31 @@ export function ScheduleInterview({
           />
         </Field>
       )}
+      {mode === 'IN_PERSON' && (
+        <Field
+          id="schedule-location"
+          label={tDesk('location')}
+          hint={tDesk('locationHint')}
+          error={errors.location}
+        >
+          <Input
+            id="schedule-location"
+            dir="auto"
+            maxLength={300}
+            autoComplete="off"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            aria-invalid={errors.location ? true : undefined}
+            aria-describedby={describedBy('schedule-location', {
+              hint: 'hint',
+              error: errors.location,
+            })}
+          />
+        </Field>
+      )}
+      {mode === 'IN_PLATFORM' && (
+        <p className="text-body-sm text-ink-3">{tDesk('inPlatformHint')}</p>
+      )}
       {error && (
         <p role="alert" className="text-body-sm text-danger">
           {error}
@@ -216,6 +267,8 @@ export function ScheduleInterview({
 
 interface InterviewCardProps {
   interview: Interview;
+  /** From the staff directory; null when the interviewer is not listed there. */
+  interviewerName: string | null;
   viewerId: string;
   canManage: boolean;
   canApprove: boolean;
@@ -226,6 +279,7 @@ interface InterviewCardProps {
 /** One interview: when and how, cancel, and the assessment form or its result. */
 export function InterviewCard({
   interview,
+  interviewerName,
   viewerId,
   canManage,
   canApprove,
@@ -233,12 +287,15 @@ export function InterviewCard({
   timeZone,
 }: InterviewCardProps) {
   const t = useTranslations('review.interview');
+  const tDesk = useTranslations('lifecycle.desk');
   const tMode = useTranslations('enums.interviewMode');
   const tStatus = useTranslations('enums.interviewStatus');
   const format = useFormatter();
   const scheduled = interview.status === 'SCHEDULED';
   const mine = interview.interviewerId === viewerId;
   const canAssess = scheduled && (mine || canApprove);
+  const [started] = useState(() => new Date(interview.scheduledAt).getTime() <= Date.now());
+  const canMarkNoShow = scheduled && started && (mine || canApprove || canManage);
 
   return (
     <article
@@ -261,8 +318,22 @@ export function InterviewCard({
             {t('meta', { minutes: interview.durationMinutes, mode: tMode(interview.mode) })} ·{' '}
             {mine
               ? t('interviewerYou')
-              : t('interviewer', { id: interview.interviewerId.slice(0, 8) })}
+              : interviewerName
+                ? tDesk('interviewerNamed', { name: interviewerName })
+                : t('interviewer', { id: interview.interviewerId.slice(0, 8) })}
           </p>
+          {interview.location && (
+            <p dir="auto" className="flex items-start gap-1 text-body-sm text-ink-2">
+              <MapPinIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-ink-3" />
+              {interview.location}
+            </p>
+          )}
+          {scheduled && interview.mode === 'IN_PLATFORM' && (
+            <ButtonLink href={`/app/interviews/${interview.id}`} variant="link">
+              <VideoIcon aria-hidden="true" />
+              {tDesk('openRoom')}
+            </ButtonLink>
+          )}
           {interview.meetingUrl && (
             <a
               href={interview.meetingUrl}
@@ -282,6 +353,19 @@ export function InterviewCard({
         </div>
         <div className="flex items-center gap-sm">
           <span className="text-body-sm text-ink-2">{tStatus(interview.status)}</span>
+          {canMarkNoShow && (
+            <ReasonDialog
+              trigger={tDesk('noShow')}
+              triggerVariant="ghost"
+              title={tDesk('noShowTitle')}
+              description={tDesk('noShowDescription')}
+              label={tDesk('noShowNote')}
+              confirm={tDesk('noShowConfirm')}
+              done={tDesk('noShowDone')}
+              optional
+              onConfirm={(note) => markNoShowAction({ id: interview.id, note })}
+            />
+          )}
           {scheduled && canManage && (
             <ReasonDialog
               trigger={t('cancel')}

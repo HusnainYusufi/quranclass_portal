@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { PageHeader } from '@/components/app/page-header';
+import { ApplyCreditButton } from '@/components/finance/apply-credit-button';
 import { requireLearner } from '@/components/learner/access';
 import { CopyButton } from '@/components/learner/copy-button';
 import { zonedFormatter } from '@/components/learner/format-server';
@@ -16,6 +17,7 @@ import { Link } from '@/i18n/navigation';
 import { isNotFound } from '@/lib/api/errors';
 import {
   getInvoice,
+  getMyCredits,
   listPaymentAccounts,
   PAYMENT_METHODS,
   type InvoiceDetailView,
@@ -80,6 +82,7 @@ async function InvoiceDetail({ params }: { params: Params }) {
   if (!UUID.test(id)) notFound();
   const viewer = await requireLearner();
   const t = await getTranslations('learner.invoice');
+  const tFinance = await getTranslations('finance.invoice');
   const tMethod = await getTranslations('learner.paymentMethod');
   const locale = await getLocale();
   const zone = viewer.me.timezone;
@@ -93,7 +96,15 @@ async function InvoiceDetail({ params }: { params: Params }) {
     return <LoadError as="h1" />;
   }
   const payable = invoice.status === 'UNPAID' || invoice.status === 'OVERDUE';
-  const accounts = payable ? await listPaymentAccounts().catch((): PaymentAccount[] => []) : [];
+  const [accounts, credit] = payable
+    ? await Promise.all([
+        listPaymentAccounts().catch((): PaymentAccount[] => []),
+        getMyCredits({ limit: 1 }).catch(() => null),
+      ])
+    : [[] as PaymentAccount[], null];
+  const due = invoice.amountDueMinor;
+  const creditUsable = credit ? Math.min(credit.balanceMinor, due) : 0;
+  const receipt = invoice.status === 'PAID' || invoice.status === 'PARTIALLY_REFUNDED';
   const methods: PaymentMethod[] =
     accounts.length > 0
       ? PAYMENT_METHODS.filter((m) => accounts.some((a) => a.method === m))
@@ -175,6 +186,24 @@ async function InvoiceDetail({ params }: { params: Params }) {
                   <dd className="tabular text-ink-1">{money(invoice.refundedMinor)}</dd>
                 </div>
               )}
+              {invoice.creditAppliedMinor > 0 && (
+                <div className="flex justify-between gap-sm py-xs">
+                  <dt className="text-ink-3">{tFinance('creditUsed')}</dt>
+                  <dd className="tabular text-green">−{money(invoice.creditAppliedMinor)}</dd>
+                </div>
+              )}
+              {invoice.creditReturnedMinor > 0 && (
+                <div className="flex justify-between gap-sm py-xs">
+                  <dt className="text-ink-3">{tFinance('creditReturned')}</dt>
+                  <dd className="tabular text-ink-1">{money(invoice.creditReturnedMinor)}</dd>
+                </div>
+              )}
+              {payable && due !== invoice.totalMinor && (
+                <div className="flex justify-between gap-sm py-xs text-body font-medium">
+                  <dt className="text-ink-1">{tFinance('due')}</dt>
+                  <dd className="tabular text-ink-1">{money(due)}</dd>
+                </div>
+              )}
               <div className="flex justify-between gap-sm py-xs">
                 <dt className="text-ink-3">{t('issued')}</dt>
                 <dd className="text-ink-1">{z.date(invoice.createdAt)}</dd>
@@ -189,6 +218,18 @@ async function InvoiceDetail({ params }: { params: Params }) {
               )}
             </dl>
           </Section>
+
+          {payable && creditUsable > 0 && (
+            <Section title={tFinance('creditTitle')}>
+              <p className="mb-sm text-body-sm text-ink-2">
+                {tFinance('creditBody', { balance: money(credit?.balanceMinor ?? 0) })}
+              </p>
+              <ApplyCreditButton
+                invoiceId={invoice.id}
+                label={tFinance('useCredit', { amount: money(creditUsable) })}
+              />
+            </Section>
+          )}
 
           {payable && (
             <>
@@ -207,7 +248,8 @@ async function InvoiceDetail({ params }: { params: Params }) {
               <Section title={t('step2')}>
                 <PaymentForm
                   invoiceId={invoice.id}
-                  totalMinor={invoice.totalMinor}
+                  totalMinor={due}
+                  accounts={accounts.map((a) => ({ id: a.id, title: a.title, method: a.method }))}
                   currency={invoice.currency}
                   methods={methods}
                   viewerTimezone={zone}
@@ -249,6 +291,14 @@ async function InvoiceDetail({ params }: { params: Params }) {
         </div>
 
         <aside className="space-y-md">
+          {receipt && (
+            <Section title={tFinance('receiptTitle')}>
+              <p className="mb-sm text-body-sm text-ink-2">{tFinance('receiptBody')}</p>
+              <ButtonLink href={`/app/invoices/${invoice.id}/receipt`} variant="outline" size="sm">
+                {tFinance('openReceipt')}
+              </ButtonLink>
+            </Section>
+          )}
           {invoice.bookingId && (
             <Section title={t('booking')}>
               <p className="mb-sm text-body-sm text-ink-2">{t('bookingBody')}</p>

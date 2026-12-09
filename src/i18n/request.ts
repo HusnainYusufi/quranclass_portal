@@ -9,7 +9,20 @@ import { routing } from './routing';
  * or extend shared ones such as `nav`, `enums` or `problems`; nested objects
  * merge, and a part never removes a base key.
  */
-const PARTS = ['learner', 'classroom', 'admin-ops', 'admin-trust'] as const;
+const PARTS = [
+  'learner',
+  'classroom',
+  'admin-ops',
+  'admin-trust',
+  'site',
+  'scheduling',
+  'ustad-lifecycle',
+  'accounts',
+  'finance',
+  'lms',
+  'admin-platform',
+  'reports',
+] as const;
 
 type Messages = { [key: string]: string | Messages };
 

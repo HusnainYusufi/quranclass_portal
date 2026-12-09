@@ -11,6 +11,8 @@ export async function approveCancellationAction(input: unknown): Promise<ActionR
     z.object({
       cancellationId: z.uuid(),
       refundMinor: z.int().min(0).max(100_000_000).optional(),
+      creditMinor: z.int().min(0).max(100_000_000).optional(),
+      waiveFee: z.boolean().optional(),
       note: z.string().trim().max(2000).optional(),
     }),
     input,

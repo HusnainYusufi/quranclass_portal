@@ -6,6 +6,8 @@ import { AvailabilityEditor } from '@/components/teaching/availability-editor';
 import { ExceptionsEditor } from '@/components/teaching/exceptions-editor';
 import { optional } from '@/components/teaching/load';
 import { Notice } from '@/components/ui/notice';
+import { ConflictList } from '@/components/scheduling/conflict-list';
+import { listOwnConflicts } from '@/lib/api/scheduling';
 import { getOwnAvailability, listOwnExceptions } from '@/lib/api/teaching';
 import { requireArea } from '@/lib/auth/viewer';
 import { AreaSkeleton } from '../../area-skeleton';
@@ -19,9 +21,11 @@ export async function generateMetadata(): Promise<Metadata> {
 async function AvailabilityView() {
   const viewer = await requireArea('ustad');
   const t = await getTranslations('teaching.availability');
-  const [availability, exceptions] = await Promise.all([
+  const tConflicts = await getTranslations('scheduling.conflicts');
+  const [availability, exceptions, conflicts] = await Promise.all([
     optional(() => getOwnAvailability()),
     optional(() => listOwnExceptions()),
+    optional(() => listOwnConflicts()),
   ]);
   const timeZone = availability?.timezone ?? viewer.me.timezone;
 
@@ -35,10 +39,31 @@ async function AvailabilityView() {
           </Notice>
         </div>
       )}
-      <div className="grid gap-lg xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:items-start">
-        {availability && <AvailabilityEditor initial={availability.windows} timeZone={timeZone} />}
-        <ExceptionsEditor items={exceptions ?? []} timeZone={timeZone} />
-      </div>
+      <>
+        {conflicts && conflicts.length > 0 && (
+          <section
+            aria-labelledby="conflicts-title"
+            className="mb-lg space-y-xs rounded-2xl border border-gold/50 bg-gold-tint/40 p-md"
+          >
+            <h2 id="conflicts-title" className="text-body font-medium text-ink-1">
+              {tConflicts('pageTitle', { count: conflicts.length })}
+            </h2>
+            <p className="text-body-sm text-ink-2">{tConflicts('pageBody')}</p>
+            <ConflictList
+              conflicts={conflicts}
+              timeZone={timeZone}
+              classesPath="/app/ustad/classes"
+              className="bg-paper-raised"
+            />
+          </section>
+        )}
+        <div className="grid gap-lg xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:items-start">
+          {availability && (
+            <AvailabilityEditor initial={availability.windows} timeZone={timeZone} />
+          )}
+          <ExceptionsEditor items={exceptions ?? []} timeZone={timeZone} />
+        </div>
+      </>
     </>
   );
 }

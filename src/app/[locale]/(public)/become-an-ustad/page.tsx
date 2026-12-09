@@ -1,14 +1,19 @@
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Girih } from '@/components/ornament/girih';
 import { ArrowIcon } from '@/components/ui/arrow-icon';
 import { ButtonLink } from '@/components/ui/button-link';
 import { SectionHeading } from '@/components/marketing/sections/section-heading';
+import { alternatesFor } from '@/lib/site';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('becomeUstad');
-  return { title: t('metaTitle'), description: t('metaDescription') };
+  return {
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+    alternates: alternatesFor(await getLocale(), '/become-an-ustad'),
+  };
 }
 
 const BENEFITS = ['b1', 'b2', 'b3', 'b4'] as const;

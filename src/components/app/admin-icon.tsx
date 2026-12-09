@@ -2,6 +2,7 @@ import {
   AwardIcon,
   BadgeCheckIcon,
   BanknoteIcon,
+  BellIcon,
   BookOpenIcon,
   CalendarDaysIcon,
   ChartColumnIcon,
@@ -10,9 +11,11 @@ import {
   LayoutTemplateIcon,
   LifeBuoyIcon,
   MicIcon,
+  PlugIcon,
   ScrollTextIcon,
   SettingsIcon,
   ShieldCheckIcon,
+  SignatureIcon,
   StarIcon,
   TagIcon,
   UsersIcon,
@@ -40,6 +43,9 @@ const ICONS: Record<AdminIconName, LucideIcon> = {
   chart: ChartColumnIcon,
   tag: TagIcon,
   star: StarIcon,
+  bell: BellIcon,
+  signature: SignatureIcon,
+  plug: PlugIcon,
 };
 
 export function AdminIcon({ name, className }: { name: AdminIconName; className?: string }) {

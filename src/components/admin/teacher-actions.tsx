@@ -18,7 +18,11 @@ import {
 import type { TeacherStatus } from '@/lib/api/types';
 import { ReasonDialog } from './reason-dialog';
 
-/** Suspend, reinstate or deactivate an Ustad. Deactivation is final, so it asks twice. */
+/**
+ * Suspend, reinstate or deactivate an Ustad. Deactivation is final, so it asks
+ * twice. Both take effect at once: rooms close, upcoming classes are
+ * cancelled, pending requests are declined and families are told.
+ */
 export function TeacherActions({
   teacherId,
   name,
@@ -29,6 +33,7 @@ export function TeacherActions({
   status: TeacherStatus;
 }) {
   const t = useTranslations('review.ustads');
+  const tEffect = useTranslations('lifecycle.statusEffects');
   const tCommon = useTranslations('common');
   const problem = useProblemMessage();
   const [open, setOpen] = useState(false);
@@ -59,7 +64,7 @@ export function TeacherActions({
           }
           triggerVariant="outline"
           title={t('suspendTitle', { name })}
-          description={t('suspendDescription')}
+          description={tEffect('suspend')}
           label={t('reason')}
           confirm={t('suspendConfirm')}
           done={t('suspended', { name })}
@@ -80,7 +85,7 @@ export function TeacherActions({
           <DialogContent closeLabel={tCommon('close')} className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>{t('reinstateTitle', { name })}</DialogTitle>
-              <DialogDescription>{t('reinstateDescription')}</DialogDescription>
+              <DialogDescription>{tEffect('reinstate')}</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <Button variant="ghost" onClick={() => setOpen(false)}>
@@ -102,7 +107,7 @@ export function TeacherActions({
         }
         triggerVariant="ghost"
         title={t('deactivateTitle', { name })}
-        description={t('deactivateDescription')}
+        description={tEffect('deactivate')}
         label={t('reason')}
         confirm={t('deactivateConfirm')}
         done={t('deactivated', { name })}

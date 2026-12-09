@@ -272,8 +272,6 @@
     "introVideo": "Introduction",
     "rates": "Rates",
     "availability": "Weekly availability",
-    "availabilityBody": "Free times and booking open in the next release. Times will show in your own time zone.",
-    "bookSoon": "Booking opens soon",
     "bookNote": "You’ll pick a package and weekly times, read the agreement and send a request. Nothing is charged until the Ustad accepts.",
     "profileErrorTitle": "We can’t open this profile right now",
     "profileErrorBody": "This is on our side. Please try again in a moment.",
@@ -745,6 +743,9 @@
     "guardian-required": "Learners under 18 need a parent or guardian’s details.",
     "otp-resend-too-soon": "Please wait a moment before asking for a new code.",
     "otp-invalid": "That code is not right. Check the SMS and try again.",
+    "phone-not-reachable": "This number cannot receive text messages. Check it and try again.",
+    "sms-unavailable": "Text messages cannot be sent right now. Try again shortly.",
+    "webhook-signature-invalid": "The request signature is not valid.",
     "otp-expired": "That code has expired. Ask for a new one.",
     "otp-too-many-attempts": "Too many tries. Ask for a new code.",
     "teacher-not-found": "This Ustad could not be found.",
@@ -798,7 +799,10 @@
     "too-many-qualifications": "You have reached the maximum number of qualifications.",
     "upload-mismatch": "The uploaded file doesn’t match what was announced. Please try again.",
     "upload-missing": "The file didn’t arrive. Please upload it again.",
-    "upload-not-allowed": "This file type or size isn’t accepted."
+    "upload-not-allowed": "This file type or size isn’t accepted.",
+    "own-payment": "You can’t verify or reject your own payment. Ask another finance colleague.",
+    "own-refund": "You can’t refund your own invoice. Ask another finance colleague.",
+    "staff-cannot-be-guardian": "Staff accounts can’t act as a parent or guardian. Sign in with a personal account to confirm."
   },
   "errors": {
     "notFoundMetaTitle": "Page not found",
@@ -1303,7 +1307,6 @@
       "interviewer": "Interviewer’s user ID",
       "interviewerHint": "Staff with the interviews permission. A staff directory comes later.",
       "assignMe": "Assign to me",
-      "assignReviewer": "Assign to the reviewer",
       "when": "Date and time",
       "whenHint": "In your time zone, {timeZone}.",
       "duration": "Length",
@@ -1459,6 +1462,8 @@
       "notifications": "Notifications",
       "moderation": "Moderation",
       "otp": "Phone codes",
+      "security": "Security alerts",
+      "retention": "Data retention",
       "legal": "Legal versions",
       "other": "Other",
       "flags": "Feature flags"
@@ -1665,6 +1670,42 @@
         "resendSeconds": {
           "label": "Resend wait",
           "description": "Wait before a new phone code can be sent."
+        }
+      },
+      "security": {
+        "alertWindowMinutes": {
+          "label": "Alert window",
+          "description": "Repeated security events within this window raise a staff alert."
+        },
+        "failedLoginThreshold": {
+          "label": "Failed sign-ins before an alert",
+          "description": "Failed sign-ins for one account within the window before staff are alerted."
+        },
+        "otpFailureThreshold": {
+          "label": "Wrong phone codes before an alert",
+          "description": "Wrong phone codes for one account within the window before staff are alerted."
+        },
+        "accessDeniedThreshold": {
+          "label": "Refused requests before an alert",
+          "description": "Refused requests for one account within the window before staff are alerted."
+        }
+      },
+      "retention": {
+        "phoneCodesDays": {
+          "label": "Keep phone-code records",
+          "description": "Delete phone-code records after this many days. 0 keeps them."
+        },
+        "deliveryContentDays": {
+          "label": "Keep message text",
+          "description": "Remove the text of sent emails and SMS from delivery logs after this many days. 0 keeps it."
+        },
+        "securityEventsDays": {
+          "label": "Keep security events",
+          "description": "Delete security events after this many days. Audit-chain checks are kept. 0 keeps them."
+        },
+        "rejectedApplicantDocumentsDays": {
+          "label": "Keep rejected applicant files",
+          "description": "Delete identity and qualification files of rejected Ustad applicants after this many days. 0 keeps them."
         }
       },
       "legal": {

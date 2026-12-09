@@ -5,6 +5,8 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { answerRescheduleAction } from '@/app/[locale]/app/(learner)/classes/actions';
 import { PageHeader } from '@/components/app/page-header';
+import { OutcomeSection } from '@/components/classroom/outcome-section';
+import { ClassAssessment } from '@/components/lms/class-assessment';
 import { requireMember } from '@/components/learner/access';
 import { ActionButton } from '@/components/learner/action-button';
 import { JoinButton } from '@/components/learner/classes/join-button';
@@ -206,6 +208,16 @@ async function ClassDetail({ params }: { params: Params }) {
               </dl>
             </Section>
           )}
+
+          <OutcomeSection
+            sessionId={session.id}
+            earlyEnd={session.earlyEnd}
+            dispute={session.dispute}
+            disputeUntil={session.disputeUntil}
+            timeZone={zone}
+          />
+
+          {!isUstad && <ClassAssessment sessionId={session.id} timeZone={zone} />}
 
           {(mode || decided.length > 0) && (
             <Section

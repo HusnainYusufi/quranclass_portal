@@ -3,7 +3,6 @@ import { StarIcon, XIcon } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
-import { TrustIntl } from '@/components/admin-trust/intl';
 import {
   FilterChips,
   Pager,
@@ -24,6 +23,7 @@ import { isNotFound } from '@/lib/api/errors';
 import { getTeacher } from '@/lib/api/teachers';
 import { requireArea } from '@/lib/auth/viewer';
 import { cn } from '@/lib/utils';
+import { DimensionAverages } from '@/components/reports/review-dimensions';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin');
@@ -112,7 +112,7 @@ async function Moderation({ searchParams }: { searchParams: SearchParams }) {
   }));
 
   return (
-    <TrustIntl sections={['reviews']}>
+    <>
       <PageHeader eyebrow={tAdmin('eyebrow')} title={tAdmin('reviews')} />
       <p className="-mt-md mb-md max-w-[64ch] text-body-sm text-ink-3">{t('intro')}</p>
       <FilterChips label={t('views')} chips={chips} />
@@ -174,6 +174,10 @@ async function Moderation({ searchParams }: { searchParams: SearchParams }) {
                   ) : (
                     <p className="text-body-sm text-ink-3 italic">{t('noComment')}</p>
                   )}
+                  <DimensionAverages
+                    dimensions={review.dimensions}
+                    className="grid max-w-xl gap-x-md gap-y-0.5 text-body-sm sm:grid-cols-2"
+                  />
                   <p className="flex flex-wrap gap-x-md gap-y-1 text-body-sm text-ink-2">
                     <span>
                       <span className="text-ink-3">{t('by')} </span>
@@ -237,7 +241,7 @@ async function Moderation({ searchParams }: { searchParams: SearchParams }) {
         firstLabel={tCommon('first')}
         nextLabel={tCommon('next')}
       />
-    </TrustIntl>
+    </>
   );
 }
 

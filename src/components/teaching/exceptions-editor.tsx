@@ -10,6 +10,8 @@ import { Field } from '@/components/onboarding/field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { ConflictList } from '@/components/scheduling/conflict-list';
+import { conflictsFrom, type SessionConflict } from '@/lib/api/scheduling-shared';
 import { zonedLocalToIso } from '@/lib/time';
 
 const KINDS = ['LEAVE', 'BREAK', 'BLOCKED'] as const;
@@ -25,7 +27,9 @@ export interface ExceptionItem {
 
 /**
  * Time off and one-off blocks on top of the weekly hours. Entered as wall
- * time in the Ustad's zone, whatever the browser's zone is.
+ * time in the Ustad's zone, whatever the browser's zone is. When booked
+ * classes fall inside, the API lists them and the Ustad confirms before the
+ * time off is added and those learners are told.
  */
 export function ExceptionsEditor({
   items,
@@ -35,7 +39,9 @@ export function ExceptionsEditor({
   timeZone: string;
 }) {
   const t = useTranslations('teaching.exceptions');
+  const tConflicts = useTranslations('scheduling.conflicts');
   const format = useFormatter();
+  const [clashes, setClashes] = useState<SessionConflict[] | null>(null);
   const problem = useProblemMessage();
   const [kind, setKind] = useState<Kind>('LEAVE');
   const [start, setStart] = useState('');
@@ -54,6 +60,10 @@ export function ExceptionsEditor({
 
   const add = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    save(false);
+  };
+
+  const save = (acknowledgeConflicts: boolean) => {
     const startsAt = zonedLocalToIso(start, timeZone);
     const endsAt = zonedLocalToIso(end, timeZone);
     if (!startsAt || !endsAt) {
@@ -71,11 +81,17 @@ export function ExceptionsEditor({
         startsAt,
         endsAt,
         reason: reason.trim() || undefined,
+        ...(acknowledgeConflicts ? { acknowledgeConflicts: true } : {}),
       });
       if (!result.ok) {
+        if (result.error.code === 'time-off-conflicts-classes') {
+          setClashes(conflictsFrom(result.error.details));
+          return;
+        }
         setError(problem(result.error));
         return;
       }
+      setClashes(null);
       setStart('');
       setEnd('');
       setReason('');
@@ -180,6 +196,32 @@ export function ExceptionsEditor({
           <p role="alert" className="text-body-sm text-danger">
             {error}
           </p>
+        )}
+        {clashes && (
+          <div
+            role="alertdialog"
+            aria-labelledby="exception-clashes-title"
+            className="space-y-xs rounded-lg border border-gold/50 bg-gold-tint/50 p-sm"
+          >
+            <p id="exception-clashes-title" className="text-body-sm font-medium text-ink-1">
+              {tConflicts('confirmTitle', { count: clashes.length })}
+            </p>
+            <p className="text-body-sm text-ink-2">{tConflicts('confirmBody')}</p>
+            <ConflictList
+              conflicts={clashes}
+              timeZone={timeZone}
+              classesPath="/app/ustad/classes"
+              className="bg-paper-raised"
+            />
+            <div className="flex flex-wrap gap-xs pt-xs">
+              <Button type="button" size="sm" disabled={pending} onClick={() => save(true)}>
+                {tConflicts('confirm')}
+              </Button>
+              <Button type="button" size="sm" variant="ghost" onClick={() => setClashes(null)}>
+                {tConflicts('keepEditing')}
+              </Button>
+            </div>
+          </div>
         )}
         <Button type="submit" disabled={pending}>
           {pending && !removing ? t('adding') : t('add')}

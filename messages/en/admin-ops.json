@@ -781,7 +781,16 @@
         "audioOnly": "Audio-only",
         "ms": "{value} ms",
         "noQuality": "No call-quality samples in this period.",
-        "noClasses": "No finished classes in this period."
+        "noClasses": "No finished classes in this period.",
+        "joinsTitle": "Joining the classroom",
+        "joinAttempts": "{count, plural, one {# join attempt} other {# join attempts}}",
+        "p50Join": "Typical join time",
+        "p95Join": "Slowest 5% join time",
+        "seconds": "{value} s",
+        "joinFailures": "Joins that failed",
+        "relayShare": "Joined through the TURN relay",
+        "weakNetworkShare": "Weak network at the pre-join check",
+        "noJoins": "No classroom joins in this period."
       },
       "teachers": {
         "search": "Search",

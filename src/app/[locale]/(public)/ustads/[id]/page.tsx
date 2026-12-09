@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
 import { ArrowIcon } from '@/components/ui/arrow-icon';
@@ -13,12 +13,16 @@ import { UstadPhoto } from '@/components/ustad/ustad-photo';
 import { UstadRates } from '@/components/ustad/ustad-rates';
 import { UstadRating } from '@/components/ustad/ustad-rating';
 import { VerifiedMark } from '@/components/ustad/verified-mark';
+import { JsonLd } from '@/components/site/json-ld';
 import { Link } from '@/i18n/navigation';
 import { getFreeSlots } from '@/lib/api/bookings';
-import { isNotFound } from '@/lib/api/errors';
-import { listTeacherReviews } from '@/lib/api/reviews';
+import { ApiProblemError, isNotFound } from '@/lib/api/errors';
+import { getSiteSettings } from '@/lib/api/public-content';
+import { DimensionAverages } from '@/components/reports/review-dimensions';
+import { getReviewSummary, listTeacherReviews, type ReviewSummary } from '@/lib/api/reviews';
 import { getTeacher } from '@/lib/api/teachers';
 import type { TeacherProfile } from '@/lib/api/types';
+import { alternatesFor, localizedPath, siteUrl } from '@/lib/site';
 
 type Params = Promise<{ id: string }>;
 
@@ -33,6 +37,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     return {
       title: teacher.displayName,
       description: teacher.headline ?? t('metaDescription', { name: teacher.displayName }),
+      alternates: alternatesFor(await getLocale(), `/ustads/${id}`),
     };
   } catch {
     return { title: t('metaFallback') };
@@ -69,9 +74,31 @@ async function Profile({ params }: { params: Params }) {
     isTeachingLanguage(code) ? t(`languages.${code}`) : code.toUpperCase(),
   );
   const zone = teacher.timezone.split('/').pop()?.replaceAll('_', ' ') ?? teacher.timezone;
+  // Reviews switched off (PRD §15 flag): no rating, no reviews section.
+  const reviewsOn = (await getSiteSettings().catch(() => null))?.reviewsEnabled ?? true;
+  const locale = await getLocale();
+  const profileUrl = `${siteUrl().origin}${localizedPath(locale, `/ustads/${teacher.id}`)}`;
 
   return (
     <div className="grid gap-xl lg:grid-cols-[1fr_22rem]">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'ProfilePage',
+          url: profileUrl,
+          inLanguage: locale,
+          mainEntity: {
+            '@type': 'Person',
+            name: teacher.displayName,
+            description: teacher.headline ?? undefined,
+            image: teacher.photoUrl ?? undefined,
+            url: profileUrl,
+            knowsLanguage: teacher.languages,
+            knowsAbout: teacher.specializations.map((s) => t(`enums.specialization.${s}`)),
+            worksFor: { '@type': 'EducationalOrganization', name: 'Quran Class' },
+          },
+        }}
+      />
       <article className="min-w-0 space-y-lg">
         <header className="flex flex-col gap-md sm:flex-row sm:items-end">
           <UstadPhoto name={teacher.displayName} photoUrl={teacher.photoUrl} className="size-32" />
@@ -89,7 +116,9 @@ async function Profile({ params }: { params: Params }) {
           </div>
         </header>
 
-        <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-rule bg-rule sm:grid-cols-4">
+        <ul
+          className={`grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-rule bg-rule ${reviewsOn ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}
+        >
           {[
             t('ustad.experience', { count: teacher.yearsExperience }),
             t('ustad.classes', { count: teacher.completedClasses }),
@@ -99,9 +128,11 @@ async function Profile({ params }: { params: Params }) {
               {fact}
             </li>
           ))}
-          <li className="bg-paper-raised p-sm">
-            <UstadRating rating={teacher.rating} />
-          </li>
+          {reviewsOn && (
+            <li className="bg-paper-raised p-sm">
+              <UstadRating rating={teacher.rating} />
+            </li>
+          )}
         </ul>
 
         <Section title={t('ustad.about')}>
@@ -185,11 +216,13 @@ async function Profile({ params }: { params: Params }) {
           <p className="text-body-sm text-ink-3">{t('ustad.teachesIn', { zone })}</p>
         </Section>
 
-        <Section title={t('learner.ustadPage.reviews')}>
-          <Suspense fallback={<Skeleton className="h-32 w-full rounded-lg" />}>
-            <Reviews teacherId={teacher.id} />
-          </Suspense>
-        </Section>
+        {reviewsOn && (
+          <Section title={t('learner.ustadPage.reviews')}>
+            <Suspense fallback={<Skeleton className="h-32 w-full rounded-lg" />}>
+              <Reviews teacherId={teacher.id} />
+            </Suspense>
+          </Section>
+        )}
       </article>
 
       <aside className="lg:sticky lg:top-24 lg:self-start">
@@ -277,46 +310,62 @@ async function Reviews({ teacherId }: { teacherId: string }) {
   const t = await getTranslations('learner.ustadPage');
   const format = await getFormatter();
   let reviews;
+  let summary: ReviewSummary | null;
   try {
-    reviews = (await listTeacherReviews(teacherId, { limit: 6 })).items;
-  } catch {
+    [reviews, summary] = await Promise.all([
+      listTeacherReviews(teacherId, { limit: 6 }).then((page) => page.items),
+      getReviewSummary(teacherId).catch(() => null),
+    ]);
+  } catch (error) {
+    // Switched off since the settings were read: show nothing rather than an error.
+    if (error instanceof ApiProblemError && error.problem.code === 'reviews-disabled') {
+      return <p className="text-body-sm text-ink-3">{t('reviewsEmpty')}</p>;
+    }
     return <p className="text-body-sm text-ink-3">{t('reviewsError')}</p>;
   }
   if (reviews.length === 0) return <p className="text-body-sm text-ink-3">{t('reviewsEmpty')}</p>;
   return (
-    <ul className="grid gap-sm md:grid-cols-2">
-      {reviews.map((review) => (
-        <li
-          key={review.id}
-          className="space-y-xs rounded-lg border border-rule bg-paper-raised p-md"
-        >
-          <p
-            className="flex items-center gap-0.5"
-            role="img"
-            aria-label={t('stars', { rating: review.rating })}
+    <>
+      {summary && summary.count > 0 && (
+        <DimensionAverages
+          dimensions={summary.dimensions}
+          className="mb-md grid gap-x-lg gap-y-1 rounded-lg border border-rule p-md text-body-sm sm:grid-cols-2 lg:grid-cols-3"
+        />
+      )}
+      <ul className="grid gap-sm md:grid-cols-2">
+        {reviews.map((review) => (
+          <li
+            key={review.id}
+            className="space-y-xs rounded-lg border border-rule bg-paper-raised p-md"
           >
-            {[1, 2, 3, 4, 5].map((star) => (
-              <span
-                key={star}
-                aria-hidden="true"
-                className={star <= review.rating ? 'text-gold' : 'text-rule-strong'}
-              >
-                ★
-              </span>
-            ))}
-          </p>
-          {review.comment && (
-            <p className="text-body-sm text-ink-2" dir="auto">
-              {review.comment}
+            <p
+              className="flex items-center gap-0.5"
+              role="img"
+              aria-label={t('stars', { rating: review.rating })}
+            >
+              {[1, 2, 3, 4, 5].map((star) => (
+                <span
+                  key={star}
+                  aria-hidden="true"
+                  className={star <= review.rating ? 'text-gold' : 'text-rule-strong'}
+                >
+                  ★
+                </span>
+              ))}
             </p>
-          )}
-          <p className="text-label text-ink-3">
-            <span dir="auto">{review.authorFirstName}</span> ·{' '}
-            {format.dateTime(new Date(review.createdAt), { dateStyle: 'medium' })}
-          </p>
-        </li>
-      ))}
-    </ul>
+            {review.comment && (
+              <p className="text-body-sm text-ink-2" dir="auto">
+                {review.comment}
+              </p>
+            )}
+            <p className="text-label text-ink-3">
+              <span dir="auto">{review.authorFirstName}</span> ·{' '}
+              {format.dateTime(new Date(review.createdAt), { dateStyle: 'medium' })}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 

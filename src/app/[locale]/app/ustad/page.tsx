@@ -10,16 +10,12 @@ import { optional } from '@/components/teaching/load';
 import { AgreementCard } from '@/components/ustad-profile/agreement-card';
 import { Link } from '@/i18n/navigation';
 import { getOwnTeacherProfile } from '@/lib/api/applications';
-import {
-  getAssessment,
-  listClasses,
-  listUpcomingClasses,
-  type ClassSession,
-} from '@/lib/api/classes';
+import { listClasses, listUpcomingClasses, type ClassSession } from '@/lib/api/classes';
 import { getEarningsSummary } from '@/lib/api/earnings';
 import { isNotFound } from '@/lib/api/errors';
 import { getOwnAvailability, listIncomingRequests } from '@/lib/api/teaching';
 import type { OwnTeacherProfile } from '@/lib/api/types';
+import { listTaughtLearners } from '@/lib/api/ustad-lifecycle';
 import { requireArea } from '@/lib/auth/viewer';
 import { cn } from '@/lib/utils';
 import { AreaSkeleton } from '../area-skeleton';
@@ -81,18 +77,25 @@ function Empty({ children }: { children: ReactNode }) {
   );
 }
 
-/** Classes that finished in the last week and still need an assessment. */
-async function assessmentsDue(classes: ClassSession[]): Promise<ClassSession[]> {
-  const finished = classes
-    .filter((c) => c.status === 'COMPLETED' || c.status === 'INTERRUPTED')
-    .slice(-8);
-  const checks = await Promise.all(
-    finished.map(async (session) => {
-      const assessment = await optional(() => getAssessment(session.id));
-      return assessment?.status === 'SUBMITTED' ? null : session;
-    }),
+/** The calendar view carries the assessment state of each class (backend SessionView). */
+type SessionWithAssessment = ClassSession & {
+  assessmentStatus?: 'NONE' | 'DRAFT' | 'SUBMITTED' | 'REVIEWED';
+};
+
+/** How far back the overview looks for classes still waiting for an assessment. */
+const ASSESSMENT_LOOKBACK_DAYS = 60;
+const ASSESSMENTS_SHOWN = 6;
+
+/**
+ * Finished classes without a submitted assessment, oldest first, from one
+ * calendar read (no per-class calls). The API calendar allows 62 days.
+ */
+function assessmentsDue(classes: ClassSession[]): ClassSession[] {
+  return (classes as SessionWithAssessment[]).filter(
+    (c) =>
+      (c.status === 'COMPLETED' || c.status === 'INTERRUPTED') &&
+      (c.assessmentStatus === 'NONE' || c.assessmentStatus === 'DRAFT'),
   );
-  return checks.filter((c): c is ClassSession => c !== null);
 }
 
 /** The Ustad's day: today's classes with Join, then what needs an answer. */
@@ -109,17 +112,20 @@ async function UstadHome() {
   const today = dayKeyOf(new Date(now), timeZone);
   const dayStart = startOfDay(today, timeZone);
   const dayEnd = startOfDay(addDays(today, 1), timeZone);
-  const weekAgo = startOfDay(addDays(today, -7), timeZone);
+  const lookback = startOfDay(addDays(today, -ASSESSMENT_LOOKBACK_DAYS), timeZone);
 
-  const [todays, recent, upcoming, requests, summary, availability] = await Promise.all([
+  const [todays, recent, upcoming, requests, summary, availability, learners] = await Promise.all([
     optional(() => listClasses(dayStart, dayEnd)),
-    optional(() => listClasses(weekAgo, dayStart)),
+    optional(() => listClasses(lookback, dayStart)),
     optional(() => listUpcomingClasses(3)),
     optional(() => listIncomingRequests({ status: 'PENDING', limit: 5 })),
     optional(() => getEarningsSummary()),
     optional(() => getOwnAvailability()),
+    optional(() => listTaughtLearners()),
   ]);
-  const due = await assessmentsDue([...(recent ?? []), ...(todays ?? [])]);
+  const due = assessmentsDue([...(recent ?? []), ...(todays ?? [])]);
+  const currentLearners = learners?.filter((l) => l.status === 'ACTIVE') ?? [];
+  const tOverview = await getTranslations('lifecycle.overview');
 
   const next = upcoming?.find((c) => new Date(c.endsAt).getTime() > now) ?? null;
   const money = (minor: number, currency: string) =>
@@ -234,28 +240,38 @@ async function UstadHome() {
 
         <Section title={t('assessments')}>
           {due.length > 0 ? (
-            <ul className="space-y-xs">
-              {due.map((session) => (
-                <li key={session.id}>
-                  <Link
-                    href={`/app/ustad/classes/${session.id}#assessment`}
-                    className="flex items-baseline justify-between gap-sm text-body-sm text-ink-1 underline-offset-4 hover:underline"
-                  >
-                    <span className="truncate" dir="auto">
-                      {session.student.fullName}
-                    </span>
-                    <span className="shrink-0 text-ink-3">
-                      {format.dateTime(new Date(session.startsAt), {
-                        weekday: 'short',
-                        hour: 'numeric',
-                        minute: '2-digit',
-                        timeZone,
-                      })}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <>
+              <p className="mb-xs tabular text-body-sm text-ink-2">
+                {tOverview('assessmentsCount', { count: due.length })}
+              </p>
+              <ul className="space-y-xs">
+                {due.slice(0, ASSESSMENTS_SHOWN).map((session) => (
+                  <li key={session.id}>
+                    <Link
+                      href={`/app/ustad/classes/${session.id}#assessment`}
+                      className="flex items-baseline justify-between gap-sm text-body-sm text-ink-1 underline-offset-4 hover:underline"
+                    >
+                      <span className="truncate" dir="auto">
+                        {session.student.fullName}
+                      </span>
+                      <span className="shrink-0 text-ink-3">
+                        {format.dateTime(new Date(session.startsAt), {
+                          weekday: 'short',
+                          hour: 'numeric',
+                          minute: '2-digit',
+                          timeZone,
+                        })}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {due.length > ASSESSMENTS_SHOWN && (
+                <p className="mt-xs text-body-sm text-ink-3">
+                  {tOverview('assessmentsMore', { count: due.length - ASSESSMENTS_SHOWN })}
+                </p>
+              )}
+            </>
           ) : (
             <Empty>{t('assessmentsEmpty')}</Empty>
           )}
@@ -300,7 +316,50 @@ async function UstadHome() {
         </Section>
 
         <Section title={t('students')} href="/app/ustad/students" linkLabel={tHome('allStudents')}>
-          <p className="text-body-sm text-ink-3">{tHome('studentsBody')}</p>
+          {learners === null ? (
+            <p className="text-body-sm text-ink-3">{tHome('studentsBody')}</p>
+          ) : currentLearners.length > 0 ? (
+            <div className="space-y-xs">
+              <p className="flex items-baseline gap-xs">
+                <span className="tabular text-h2 font-semibold text-green">
+                  {format.number(currentLearners.length)}
+                </span>
+                <span className="text-body-sm text-ink-2">
+                  {tOverview('currentStudents', { count: currentLearners.length })}
+                </span>
+              </p>
+              <ul className="space-y-0.5 text-body-sm">
+                {currentLearners.slice(0, 4).map((learner) => (
+                  <li
+                    key={learner.studentId}
+                    className="flex items-baseline justify-between gap-sm"
+                  >
+                    <Link
+                      href={`/app/ustad/students/${learner.studentId}`}
+                      className="truncate text-ink-1 underline-offset-4 hover:underline"
+                      dir="auto"
+                    >
+                      {learner.fullName}
+                    </Link>
+                    {learner.nextClass && (
+                      <span className="shrink-0 text-ink-3">
+                        {format.relativeTime(new Date(learner.nextClass.startsAt), now)}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {learners.length > currentLearners.length && (
+                <p className="text-body-sm text-ink-3">
+                  {tOverview('formerStudents', {
+                    count: learners.length - currentLearners.length,
+                  })}
+                </p>
+              )}
+            </div>
+          ) : (
+            <Empty>{tOverview('noStudents')}</Empty>
+          )}
         </Section>
       </div>
     </>

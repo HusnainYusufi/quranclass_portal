@@ -24,8 +24,20 @@ import { CANCELLATION_REASONS, type CancellationReason } from '@/lib/api/booking
  * Asks to end a booking (PRD §20). Unpaid bookings end at once; paid ones go
  * to the platform, which works out any refund. Nothing ends silently.
  */
-export function CancelBookingDialog({ bookingId, paid }: { bookingId: string; paid: boolean }) {
-  const t = useTranslations('learner.cancel');
+export function CancelBookingDialog({
+  bookingId,
+  paid,
+  audience = 'learner',
+}: {
+  bookingId: string;
+  paid: boolean;
+  /** 'ustad' swaps in wording written for the Ustad's side of the booking. */
+  audience?: 'learner' | 'ustad';
+}) {
+  const tLearner = useTranslations('learner.cancel');
+  const tUstad = useTranslations('learner.cancelUstad');
+  const t = (key: Parameters<typeof tLearner>[0]): string =>
+    audience === 'ustad' && tUstad.has(key as never) ? tUstad(key as never) : tLearner(key);
   const tCommon = useTranslations('common');
   const problem = useProblemMessage();
   const id = useId();

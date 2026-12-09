@@ -3,7 +3,6 @@ import { SearchIcon } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
-import { TrustIntl } from '@/components/admin-trust/intl';
 import {
   DataTable,
   Pager,
@@ -53,7 +52,7 @@ async function Team({ searchParams }: { searchParams: SearchParams }) {
   const keep = compact({ q });
 
   return (
-    <TrustIntl sections={['staff']}>
+    <>
       <PageHeader
         eyebrow={tAdmin('eyebrow')}
         title={tAdmin('staff')}
@@ -165,7 +164,7 @@ async function Team({ searchParams }: { searchParams: SearchParams }) {
         firstLabel={tCommon('first')}
         nextLabel={tCommon('next')}
       />
-    </TrustIntl>
+    </>
   );
 }
 

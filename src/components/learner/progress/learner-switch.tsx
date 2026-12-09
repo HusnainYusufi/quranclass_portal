@@ -11,7 +11,12 @@ export function LearnerSwitch({
 }: {
   options: LearnerOption[];
   selected: string;
-  path: '/app/progress' | '/app/certificates';
+  path:
+    | '/app/progress'
+    | '/app/progress/statement'
+    | '/app/certificates'
+    | '/app/lessons'
+    | '/app/quran';
 }) {
   const t = useTranslations('learner.common');
   if (options.length < 2) return null;

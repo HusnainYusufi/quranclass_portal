@@ -22,6 +22,8 @@ type Errors = Partial<Record<'method' | 'ref' | 'paidAt' | 'proof', string>>;
 interface PaymentFormProps {
   invoiceId: string;
   totalMinor: number;
+  /** Platform accounts the payer may have sent the money to (for reconciliation). */
+  accounts?: { id: string; title: string; method: PaymentMethod }[];
   currency: string;
   methods: PaymentMethod[];
   viewerTimezone: string;
@@ -39,6 +41,7 @@ interface PaymentFormProps {
 export function PaymentForm({
   invoiceId,
   totalMinor,
+  accounts = [],
   currency,
   methods,
   viewerTimezone,
@@ -52,6 +55,8 @@ export function PaymentForm({
   const id = useId();
   const [method, setMethod] = useState<PaymentMethod | ''>(methods.length === 1 ? methods[0]! : '');
   const [ref, setRef] = useState('');
+  const [accountId, setAccountId] = useState(accounts.length === 1 ? accounts[0]!.id : '');
+  const tFinance = useTranslations('finance.pay');
   const [paidAt, setPaidAt] = useState('');
   const [files, setFiles] = useState<DroppedFile[]>([]);
   const [note, setNote] = useState('');
@@ -83,6 +88,7 @@ export function PaymentForm({
       paidAt: paidIso,
       proofFileId: files[0].id,
       note: note.trim() || undefined,
+      paymentAccountId: accountId || undefined,
     };
     const signature = JSON.stringify(body);
     if (attempt.current?.signature !== signature) {
@@ -141,6 +147,27 @@ export function PaymentForm({
           />
         </Field>
       </div>
+
+      {accounts.length > 1 && (
+        <Field id={`${id}-account`} label={tFinance('sentTo')} hint={tFinance('sentToHint')}>
+          <NativeSelect
+            id={`${id}-account`}
+            value={accountId}
+            onChange={(event) => {
+              setAccountId(event.target.value);
+              const chosen = accounts.find((account) => account.id === event.target.value);
+              if (chosen && methods.includes(chosen.method)) setMethod(chosen.method);
+            }}
+          >
+            <option value="">{tFinance('sentToUnknown')}</option>
+            {accounts.map((account) => (
+              <option key={account.id} value={account.id}>
+                {account.title}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+      )}
 
       <Field id={`${id}-paid`} label={t('paidAt')} hint={t('paidAtHint')} error={errors.paidAt}>
         <Input

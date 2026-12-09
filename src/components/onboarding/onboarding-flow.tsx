@@ -74,6 +74,8 @@ interface OnboardingFlowProps {
   phoneVerified: boolean;
   phone: string | null;
   initialAccountType?: AccountType;
+  /** Where to go after sign-up instead of the role home, for example a guardian link. */
+  next?: string;
 }
 
 export function OnboardingFlow({
@@ -81,6 +83,7 @@ export function OnboardingFlow({
   phoneVerified,
   phone,
   initialAccountType,
+  next,
 }: OnboardingFlowProps) {
   const t = useTranslations('onboarding');
   const tEnums = useTranslations('enums');
@@ -220,7 +223,7 @@ export function OnboardingFlow({
     startTransition(async () => {
       const result = await finishOnboarding(request);
       if (result.ok) {
-        router.replace(result.data.home);
+        router.replace(next ?? result.data.home);
         return;
       }
       if (result.error.code === 'already-onboarded') {

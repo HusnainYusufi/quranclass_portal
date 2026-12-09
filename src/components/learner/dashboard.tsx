@@ -7,6 +7,7 @@ import {
 import { getFormatter, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Panel } from '@/components/app/panel';
+import { LearnerHomeExtras } from '@/components/lms/home-extras';
 import { ButtonLink } from '@/components/ui/button-link';
 import { Link } from '@/i18n/navigation';
 import {
@@ -150,6 +151,8 @@ export async function LearnerDashboard({ viewer }: { viewer: Viewer }) {
           </ul>
         </section>
       )}
+
+      <LearnerHomeExtras viewer={viewer} />
 
       <div className="grid gap-md xl:grid-cols-[minmax(0,1fr)_22rem]">
         <section className="min-w-0 rounded-xl border border-rule bg-paper-raised">

@@ -7,7 +7,9 @@ import { locale as rootLocale } from 'next/root-params';
 import type { ReactNode } from 'react';
 import { ThemeScript } from '@/components/theme/theme-script';
 import { Toaster } from '@/components/ui/sonner';
+import { pickClientMessages } from '@/i18n/client-namespaces';
 import { LOCALE_DIR, routing } from '@/i18n/routing';
+import { siteUrl } from '@/lib/site';
 import '../globals.css';
 
 /** English UI. Variable, with the optical-size axis for display cuts. */
@@ -35,26 +37,6 @@ const amiriQuran = Amiri_Quran({
   preload: false,
 });
 
-/**
- * Namespaces Client Components translate. Only these are sent to the browser;
- * Server Components read the full catalogue on the server.
- */
-const CLIENT_NAMESPACES = [
-  'common',
-  'language',
-  'errors',
-  'problems',
-  'auth',
-  'onboarding',
-  'enums',
-  'languages',
-  'app',
-  'application',
-  'ustadProfile',
-  'review',
-  'settings',
-] as const;
-
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -62,13 +44,19 @@ export function generateStaticParams() {
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await rootLocale();
   const t = await getTranslations('meta');
+  // Canonical and hreflang are set per public page (alternatesFor in lib/site.ts).
   return {
+    metadataBase: siteUrl(),
     title: { default: t('title'), template: t('titleTemplate') },
     description: t('description'),
-    alternates: {
-      languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}`])),
+    applicationName: 'Quran Class',
+    openGraph: {
+      type: 'website',
+      locale: locale === 'ur' ? 'ur_PK' : 'en_PK',
+      alternateLocale: locale === 'ur' ? 'en_PK' : 'ur_PK',
+      siteName: 'Quran Class',
     },
-    openGraph: { locale: locale === 'ur' ? 'ur_PK' : 'en_PK', siteName: t('title') },
+    twitter: { card: 'summary_large_image' },
   };
 }
 
@@ -84,7 +72,7 @@ export default async function LocaleLayout({ children }: { children: ReactNode }
   if (!hasLocale(routing.locales, locale)) notFound();
   const t = await getTranslations('common');
   const messages = await getMessages();
-  const clientMessages = Object.fromEntries(CLIENT_NAMESPACES.map((ns) => [ns, messages[ns]]));
+  const clientMessages = pickClientMessages(messages, 'root');
 
   return (
     <html
@@ -104,7 +92,9 @@ export default async function LocaleLayout({ children }: { children: ReactNode }
         >
           {t('skipToContent')}
         </a>
-        <NextIntlClientProvider messages={clientMessages}>
+        <NextIntlClientProvider
+          messages={clientMessages as Parameters<typeof NextIntlClientProvider>[0]['messages']}
+        >
           {children}
           <Toaster />
         </NextIntlClientProvider>

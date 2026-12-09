@@ -13,22 +13,33 @@ function RangeRuler({
   to,
   total,
   label,
+  current,
 }: {
   from: number;
   to: number;
   total: number;
   label: string;
+  /** The ayah being read now: a gilt marker on the ruler. */
+  current?: number | null;
 }) {
   const start = ((from - 1) / total) * 100;
   const width = Math.max(1.5, ((to - from + 1) / total) * 100);
+  const marker = current ? ((current - 0.5) / total) * 100 : null;
   return (
     <div role="img" aria-label={label} className="space-y-1">
-      <div className="relative h-2 overflow-hidden rounded-full bg-paper-sunken">
+      <div className="relative h-2 rounded-full bg-paper-sunken">
         <span
           aria-hidden="true"
           className="absolute inset-y-0 rounded-full bg-green"
           style={{ insetInlineStart: `${start}%`, width: `${width}%` }}
         />
+        {marker !== null && (
+          <span
+            aria-hidden="true"
+            className="absolute top-1/2 size-3 -translate-y-1/2 rotate-45 bg-gold ring-2 ring-paper-raised transition-[inset-inline-start] duration-[250ms] motion-reduce:transition-none ltr:-translate-x-1/2 rtl:translate-x-1/2"
+            style={{ insetInlineStart: `${Math.min(100, Math.max(0, marker))}%` }}
+          />
+        )}
       </div>
       <div aria-hidden="true" className="flex justify-between tabular text-label text-ink-3">
         <span>1</span>
@@ -98,10 +109,16 @@ export function Reader({
   lesson,
   canEdit,
   onEdit,
+  currentAyah,
+  position,
 }: {
   lesson: ClassLesson | null;
   canEdit: boolean;
   onEdit?: () => void;
+  /** The ayah the Ustad is on, when it is in the lesson's surah. */
+  currentAyah?: number | null;
+  /** The shared reading position, below the lesson. */
+  position?: ReactNode;
 }) {
   const t = useTranslations('classroom.reader');
   const tLesson = useTranslations('classEnums.lessonType');
@@ -171,11 +188,21 @@ export function Reader({
                 from={assignment.fromAyah}
                 to={assignment.toAyah}
                 total={surah.ayahCount}
-                label={t('rangeOf', {
-                  from: assignment.fromAyah,
-                  to: assignment.toAyah,
-                  total: surah.ayahCount,
-                })}
+                label={
+                  currentAyah
+                    ? t('rangeOfAt', {
+                        from: assignment.fromAyah,
+                        to: assignment.toAyah,
+                        total: surah.ayahCount,
+                        current: currentAyah,
+                      })
+                    : t('rangeOf', {
+                        from: assignment.fromAyah,
+                        to: assignment.toAyah,
+                        total: surah.ayahCount,
+                      })
+                }
+                current={currentAyah}
               />
             </>
           ) : null}
@@ -212,6 +239,8 @@ export function Reader({
           </dl>
         </article>
       )}
+
+      {position}
 
       {lesson && lesson.recentAssessments.length > 0 && (
         <section aria-labelledby="recent-title" className="space-y-sm">

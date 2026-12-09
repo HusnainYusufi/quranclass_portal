@@ -7,8 +7,14 @@ import { UstadRates } from './ustad-rates';
 import { UstadRating } from './ustad-rating';
 import { VerifiedMark } from './verified-mark';
 
-/** Compact card for the home page's verified Ustads. */
-export function UstadCard({ teacher }: { teacher: TeacherCard }) {
+/** Compact card for the home page's verified Ustads; no rating while reviews are off. */
+export function UstadCard({
+  teacher,
+  showRating = true,
+}: {
+  teacher: TeacherCard;
+  showRating?: boolean;
+}) {
   const t = useTranslations();
   return (
     <article className="group relative flex h-full flex-col gap-md rounded-xl border border-rule bg-paper-raised p-md transition-[border-color,box-shadow] duration-[250ms] hover:border-rule-strong hover:shadow-md">
@@ -35,7 +41,7 @@ export function UstadCard({ teacher }: { teacher: TeacherCard }) {
       <div className="mt-auto flex items-end justify-between gap-sm border-t border-rule pt-sm">
         <div className="space-y-1 text-body-sm text-ink-3">
           <p>{t('ustad.experience', { count: teacher.yearsExperience })}</p>
-          <UstadRating rating={teacher.rating} />
+          {showRating && <UstadRating rating={teacher.rating} />}
         </div>
         <UstadRates rates={teacher.rates} className="text-end" />
       </div>

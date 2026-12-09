@@ -1,5 +1,6 @@
 import 'server-only';
 import { apiRequest } from './client';
+import type { DisputeReason, EarlyEnd } from './classroom-live-shared';
 import type { Page } from './types';
 
 /**
@@ -87,6 +88,17 @@ export interface AdminSession extends Parties {
   attendance: Attendance;
   cancelReason: string | null;
   cancelledAt: string | null;
+  /** The Ustad ended the class from the room before its scheduled end. */
+  earlyEnd: EarlyEnd | null;
+  /** A participant disputed the outcome; resolve it like any class under review. */
+  dispute: {
+    disputedAt: string;
+    disputedById: string;
+    reason: DisputeReason;
+    details: string;
+    previousStatus: SessionStatus;
+    ticketId: string | null;
+  } | null;
   createdAt: string;
 }
 
@@ -190,7 +202,13 @@ export function terminateClass(id: string, reason: string): Promise<void> {
 
 export function resolveSession(
   id: string,
-  input: { outcome: 'COMPLETED' | 'CANCELLED'; reason: string },
+  /** RESTORE keeps a disputed class's original outcome. */
+  input: {
+    outcome: 'COMPLETED' | 'CANCELLED' | 'RESTORE';
+    reason: string;
+    /** With CANCELLED: return the class's paid share to the payer as class credit. */
+    creditLearner?: boolean;
+  },
 ): Promise<AdminSession> {
   return apiRequest<AdminSession>(`/admin/classes/${id}/resolve`, {
     method: 'POST',

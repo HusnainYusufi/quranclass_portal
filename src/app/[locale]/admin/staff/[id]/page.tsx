@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
-import { TrustIntl } from '@/components/admin-trust/intl';
 import { Fact } from '@/components/admin-trust/listing';
 import { MemberRoles } from '@/components/admin-trust/staff/member-roles';
 import { MemberStatus } from '@/components/admin-trust/staff/member-status';
@@ -45,7 +44,7 @@ async function Member({ params }: { params: Params }) {
   const customerRoles = member.roles.filter((role) => role.kind === 'CUSTOMER');
 
   return (
-    <TrustIntl sections={['staff']}>
+    <>
       <Link
         href="/admin/staff"
         className="mb-sm inline-flex min-h-11 items-center gap-1 text-body-sm text-ink-3 hover:text-ink-1"
@@ -173,7 +172,7 @@ async function Member({ params }: { params: Params }) {
           )}
         </aside>
       </div>
-    </TrustIntl>
+    </>
   );
 }
 

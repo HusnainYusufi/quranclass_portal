@@ -74,6 +74,7 @@ async function Overview() {
   const tReports = await getTranslations('adminOps.reports');
   const tBooking = await getTranslations('adminOps.status.booking');
   const tSession = await getTranslations('adminOps.sessionStatus');
+  const tKpi = await getTranslations('reports.kpis');
   const format = await getFormatter();
   const report = await getOverviewReport();
 
@@ -200,6 +201,85 @@ async function Overview() {
             />
             <p className="text-body-sm text-ink-3">{t('finalized', { count: l30.finalized })}</p>
           </div>
+        </Block>
+
+        <Block
+          title={tKpi('title', { days: report.kpis.days })}
+          className="lg:col-span-3"
+          actions={
+            <Link
+              href="/admin/reports/bookings"
+              className="text-body-sm text-green hover:underline"
+            >
+              {tKpi('details')}
+            </Link>
+          }
+        >
+          <div className="grid gap-x-lg gap-y-md md:grid-cols-2 xl:grid-cols-4">
+            <Meter
+              label={tKpi('conversion')}
+              basisPoints={report.kpis.bookingConversionBp}
+              formatted={percent(report.kpis.bookingConversionBp)}
+            />
+            <Meter
+              label={tKpi('firstClass')}
+              basisPoints={report.kpis.firstClassAttendanceBp}
+              formatted={percent(report.kpis.firstClassAttendanceBp)}
+            />
+            <Meter
+              label={tKpi('retention')}
+              basisPoints={report.kpis.monthlyRetentionBp}
+              formatted={percent(report.kpis.monthlyRetentionBp)}
+            />
+            <Meter
+              label={tKpi('utilization')}
+              basisPoints={report.kpis.teacherUtilizationBp}
+              formatted={percent(report.kpis.teacherUtilizationBp)}
+            />
+            <Meter
+              label={tKpi('completion')}
+              basisPoints={report.kpis.completionBp}
+              formatted={percent(report.kpis.completionBp)}
+            />
+            <Meter
+              label={tKpi('teacherNoShow')}
+              basisPoints={report.kpis.teacherNoShowBp}
+              formatted={percent(report.kpis.teacherNoShowBp)}
+              invert
+            />
+          </div>
+          <dl className="mt-md grid gap-sm border-t border-rule pt-md sm:grid-cols-3">
+            <div>
+              <dt className="text-body-sm text-ink-3">{tKpi('verifyTime')}</dt>
+              <dd className="headline tabular text-h3 text-ink-1">
+                {report.kpis.averageVerifyHours === null
+                  ? tReports('noData')
+                  : tKpi('hours', {
+                      count: format.number(report.kpis.averageVerifyHours, {
+                        maximumFractionDigits: 1,
+                      }),
+                    })}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-body-sm text-ink-3">{tKpi('revenuePerStudent')}</dt>
+              <dd className="headline tabular text-h3 text-ink-1">
+                {report.kpis.averageRevenuePerStudent.length === 0
+                  ? tReports('noData')
+                  : money(report.kpis.averageRevenuePerStudent)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-body-sm text-ink-3">{tKpi('satisfaction')}</dt>
+              <dd className="headline tabular text-h3 text-ink-1">
+                {report.kpis.satisfaction === null
+                  ? tReports('noData')
+                  : tKpi('outOfFive', {
+                      value: format.number(report.kpis.satisfaction, { maximumFractionDigits: 1 }),
+                    })}
+              </dd>
+            </div>
+          </dl>
         </Block>
       </div>
     </>

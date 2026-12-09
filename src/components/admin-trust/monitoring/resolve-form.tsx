@@ -10,16 +10,27 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 
-type Outcome = 'COMPLETED' | 'CANCELLED';
+type Outcome = 'COMPLETED' | 'CANCELLED' | 'RESTORE';
 
 /**
  * Decide a disputed class: count it as held (the Ustad is paid) or cancel it
  * (the learner keeps the class). The reason goes to the audit log.
  */
-export function ResolveForm({ sessionId }: { sessionId: string }) {
+export function ResolveForm({
+  sessionId,
+  disputedStatus = null,
+  disputedStatusLabel,
+}: {
+  sessionId: string;
+  /** For a disputed class: the outcome that was disputed, which RESTORE keeps. */
+  disputedStatus?: string | null;
+  disputedStatusLabel?: string;
+}) {
   const t = useTranslations('adminTrust.sessions');
+  const tFinance = useTranslations('finance.resolve');
   const problem = useProblemMessage();
   const [outcome, setOutcome] = useState<Outcome>();
+  const [creditLearner, setCreditLearner] = useState(false);
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
@@ -36,7 +47,12 @@ export function ResolveForm({ sessionId }: { sessionId: string }) {
     }
     setError(undefined);
     startTransition(async () => {
-      const result = await resolveSessionAction({ id: sessionId, outcome, reason: reason.trim() });
+      const result = await resolveSessionAction({
+        id: sessionId,
+        outcome,
+        reason: reason.trim(),
+        ...(outcome === 'CANCELLED' && creditLearner ? { creditLearner: true } : {}),
+      });
       if (!result.ok) {
         setError(problem(result.error));
         return;
@@ -49,7 +65,10 @@ export function ResolveForm({ sessionId }: { sessionId: string }) {
     <form onSubmit={onSubmit} noValidate className="space-y-md">
       <fieldset className="space-y-sm">
         <legend className="mb-xs text-body-sm text-ink-2">{t('outcome')}</legend>
-        {(['COMPLETED', 'CANCELLED'] as const).map((value) => (
+        {(disputedStatus
+          ? (['RESTORE', 'COMPLETED', 'CANCELLED'] as const)
+          : (['COMPLETED', 'CANCELLED'] as const)
+        ).map((value) => (
           <label
             key={value}
             className={cn(
@@ -72,15 +91,33 @@ export function ResolveForm({ sessionId }: { sessionId: string }) {
             />
             <span>
               <span className="block text-body-sm font-medium text-ink-1">
-                {t(value === 'COMPLETED' ? 'outcomeHeld' : 'outcomeCancelled')}
+                {value === 'RESTORE'
+                  ? t('outcomeRestore', { status: disputedStatusLabel ?? '' })
+                  : t(value === 'COMPLETED' ? 'outcomeHeld' : 'outcomeCancelled')}
               </span>
               <span className="text-body-sm text-ink-3">
-                {t(value === 'COMPLETED' ? 'outcomeHeldHint' : 'outcomeCancelledHint')}
+                {value === 'RESTORE'
+                  ? t('outcomeRestoreHint')
+                  : t(value === 'COMPLETED' ? 'outcomeHeldHint' : 'outcomeCancelledHint')}
               </span>
             </span>
           </label>
         ))}
       </fieldset>
+      {outcome === 'CANCELLED' && (
+        <label className="flex items-start gap-sm rounded-lg border border-rule p-sm text-body-sm">
+          <input
+            type="checkbox"
+            checked={creditLearner}
+            onChange={(event) => setCreditLearner(event.target.checked)}
+            className="mt-1 size-4 accent-[var(--green)]"
+          />
+          <span>
+            <span className="block font-medium text-ink-1">{tFinance('credit')}</span>
+            <span className="text-ink-3">{tFinance('creditHint')}</span>
+          </span>
+        </label>
+      )}
       <Field id="resolve-reason" label={t('reason')} error={error}>
         <Textarea
           id="resolve-reason"

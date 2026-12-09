@@ -4,12 +4,14 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { ApplicationStatusBadge } from '@/components/admin/status-badge';
 import { Forbidden } from '@/components/admin/forbidden';
+import { SearchBox } from '@/components/admin/search-box';
 import { PageHeader } from '@/components/app/page-header';
 import { Notice } from '@/components/ui/notice';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ButtonLink } from '@/components/ui/button-link';
 import { Link } from '@/i18n/navigation';
 import { listApplications } from '@/lib/api/admin';
+import { searchTerm } from '@/lib/api/admin-platform-shared';
 import { APPLICATION_STATUSES, type ApplicationStatus } from '@/lib/api/types';
 import { requireArea } from '@/lib/auth/viewer';
 import { cn } from '@/lib/utils';
@@ -43,18 +45,30 @@ async function Queue({ searchParams }: { searchParams: SearchParams }) {
   const status: ApplicationStatus | undefined =
     requested === 'all' ? undefined : (TABS.find((tab) => tab === requested) ?? 'SUBMITTED');
   const cursor = one(params.cursor);
-  const page = await listApplications({ status, cursor, limit: 25 });
+  const { raw, q } = searchTerm(params.q);
+  const tSearch = await getTranslations('adminPlatform.search');
+  const page = await listApplications({ status, q, cursor, limit: 25 });
   const tabValue = status ?? 'all';
 
   return (
     <>
       <PageHeader eyebrow={tAdmin('eyebrow')} title={tAdmin('applications')} />
+      <SearchBox
+        id="applications-q"
+        value={raw}
+        placeholder={tSearch('applications')}
+        keep={{ status: tabValue }}
+        pathname="/admin/applications"
+      />
       <nav aria-label={t('filterLabel')} className="-mx-md mb-md overflow-x-auto px-md">
         <ul className="flex gap-xs">
           {[...TABS, 'all' as const].map((tab) => (
             <li key={tab}>
               <Link
-                href={{ pathname: '/admin/applications', query: { status: tab } }}
+                href={{
+                  pathname: '/admin/applications',
+                  query: q ? { status: tab, q } : { status: tab },
+                }}
                 aria-current={tab === tabValue ? 'page' : undefined}
                 className={cn(
                   'inline-flex min-h-11 items-center rounded-full border px-4 text-body-sm whitespace-nowrap transition-colors',
@@ -139,7 +153,10 @@ async function Queue({ searchParams }: { searchParams: SearchParams }) {
       <div className="mt-md flex justify-between gap-sm">
         {cursor ? (
           <ButtonLink
-            href={{ pathname: '/admin/applications', query: { status: tabValue } }}
+            href={{
+              pathname: '/admin/applications',
+              query: q ? { status: tabValue, q } : { status: tabValue },
+            }}
             variant="ghost"
           >
             {t('first')}
@@ -151,7 +168,9 @@ async function Queue({ searchParams }: { searchParams: SearchParams }) {
           <ButtonLink
             href={{
               pathname: '/admin/applications',
-              query: { status: tabValue, cursor: page.nextCursor },
+              query: q
+                ? { status: tabValue, q, cursor: page.nextCursor }
+                : { status: tabValue, cursor: page.nextCursor },
             }}
             variant="outline"
           >

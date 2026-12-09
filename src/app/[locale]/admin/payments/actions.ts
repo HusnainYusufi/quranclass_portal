@@ -14,6 +14,7 @@ export async function verifyPaymentAction(input: unknown): Promise<ActionResult<
       paymentId: z.uuid(),
       receivedAmountMinor: z.int().min(1).max(1_000_000_000),
       statementRef: z.string().trim().min(1).max(120),
+      paymentAccountId: z.uuid().optional(),
     }),
     input,
     async ({ paymentId, ...body }) => {

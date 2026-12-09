@@ -2,7 +2,8 @@
 
 import { PlusIcon, Trash2Icon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { Checkbox } from '@/components/ui/checkbox';
 import { createHolidayAction, deleteHolidayAction } from '@/app/[locale]/admin/catalog/actions';
 import { ActionDialog } from './action-dialog';
 import { TextField } from './fields';
@@ -15,6 +16,8 @@ export function AddHolidayDialog() {
   const [nameUr, setNameUr] = useState('');
   const [startsOn, setStartsOn] = useState('');
   const [endsOn, setEndsOn] = useState('');
+  const [acknowledge, setAcknowledge] = useState(false);
+  const ackId = useId();
   const [errors, setErrors] = useState<{ name?: string; startsOn?: string; endsOn?: string }>({});
 
   return (
@@ -35,6 +38,7 @@ export function AddHolidayDialog() {
         setNameUr('');
         setStartsOn('');
         setEndsOn('');
+        setAcknowledge(false);
       }}
       onSubmit={() => {
         const found: typeof errors = {};
@@ -49,6 +53,7 @@ export function AddHolidayDialog() {
           ...(nameUr.trim() ? { nameUr: nameUr.trim() } : {}),
           startsOn,
           endsOn,
+          ...(acknowledge ? { acknowledgeConflicts: true } : {}),
         });
       }}
     >
@@ -92,6 +97,18 @@ export function AddHolidayDialog() {
           onChange={(e) => setEndsOn(e.target.value)}
           error={errors.endsOn}
         />
+      </div>
+      {/* Booked classes on these dates block the holiday until staff confirm. */}
+      <div className="flex gap-sm">
+        <Checkbox
+          id={ackId}
+          checked={acknowledge}
+          onCheckedChange={(value) => setAcknowledge(value === true)}
+          className="mt-1 size-5"
+        />
+        <label htmlFor={ackId} className="text-body-sm text-ink-2">
+          {t('acknowledge')}
+        </label>
       </div>
     </ActionDialog>
   );

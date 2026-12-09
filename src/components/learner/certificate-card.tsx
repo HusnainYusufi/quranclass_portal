@@ -12,6 +12,11 @@ interface CertificateCardProps {
   issuedAt: string | null;
   revoked: boolean;
   verifyLabel?: string;
+  /** The academic authority who approved it (PRD §15). */
+  approvedByName?: string | null;
+  /** SVG data URI of the verification QR code. */
+  qrSrc?: string | null;
+  qrLabel?: string;
 }
 
 /**
@@ -27,8 +32,12 @@ export function CertificateCard({
   issuedAt,
   revoked,
   verifyLabel,
+  approvedByName,
+  qrSrc,
+  qrLabel,
 }: CertificateCardProps) {
   const t = useTranslations('learner.certificates');
+  const tLms = useTranslations('lms.certificate');
   const format = useFormatter();
   return (
     <article
@@ -68,8 +77,27 @@ export function CertificateCard({
             </dd>
           </div>
         </dl>
+        {approvedByName && (
+          <p className="mt-lg text-body-sm text-ink-2">
+            {tLms('approvedBy')}{' '}
+            <span className="font-medium text-ink-1" dir="auto">
+              {approvedByName}
+            </span>
+          </p>
+        )}
+        {qrSrc && (
+          // A generated data URI: next/image adds nothing here.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={qrSrc}
+            alt={qrLabel ?? ''}
+            width={112}
+            height={112}
+            className="mx-auto mt-lg size-28 rounded-sm bg-[#fff] p-1"
+          />
+        )}
         {verifyLabel && (
-          <p className="mt-lg text-body-sm break-all text-ink-3" dir="ltr">
+          <p className="mt-sm text-body-sm break-all text-ink-3" dir="ltr">
             {verifyLabel}
           </p>
         )}

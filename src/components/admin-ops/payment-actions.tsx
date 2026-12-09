@@ -9,23 +9,34 @@ import {
   verifyPaymentAction,
 } from '@/app/[locale]/admin/payments/actions';
 import { ReasonDialog } from '@/components/admin/reason-dialog';
+import { Field } from '@/components/onboarding/field';
+import { NativeSelect } from '@/components/ui/native-select';
 import { toMajorInput, toMinor } from '@/lib/format';
 import { ActionDialog } from './action-dialog';
 import { MoneyField, TextAreaField, TextField } from './fields';
 import { useMoney } from './money';
 
-/** Verify: the amount that reached the account plus the statement line that proves it. */
+/**
+ * Verify: the amount that reached the account, the account it reached (for
+ * reconciliation) and the statement line that proves it.
+ */
 export function VerifyPaymentDialog({
   paymentId,
   expectedMinor,
+  accounts = [],
+  defaultAccountId = null,
 }: {
   paymentId: string;
   expectedMinor: number;
+  accounts?: { id: string; title: string }[];
+  defaultAccountId?: string | null;
 }) {
   const t = useTranslations('adminOps.payments.verify');
+  const tFinance = useTranslations('finance.payments');
   const tCommon = useTranslations('adminOps.common');
   const [received, setReceived] = useState(toMajorInput(expectedMinor));
   const [statementRef, setStatementRef] = useState('');
+  const [accountId, setAccountId] = useState(defaultAccountId ?? '');
   const [errors, setErrors] = useState<{ received?: string; ref?: string }>({});
 
   return (
@@ -53,9 +64,26 @@ export function VerifyPaymentDialog({
           paymentId,
           receivedAmountMinor: minor,
           statementRef: statementRef.trim(),
+          ...(accountId ? { paymentAccountId: accountId } : {}),
         });
       }}
     >
+      {accounts.length > 0 && (
+        <Field id="verify-account" label={tFinance('receivedIn')} hint={tFinance('receivedInHint')}>
+          <NativeSelect
+            id="verify-account"
+            value={accountId}
+            onChange={(e) => setAccountId(e.target.value)}
+          >
+            <option value="">{tFinance('accountUnknown')}</option>
+            {accounts.map((account) => (
+              <option key={account.id} value={account.id}>
+                {account.title}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+      )}
       <MoneyField
         id="verify-received"
         label={t('received')}

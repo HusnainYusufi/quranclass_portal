@@ -34,12 +34,17 @@ export async function resolveSessionAction(input: unknown): Promise<ActionResult
   return runAction(
     z.object({
       id,
-      outcome: z.enum(['COMPLETED', 'CANCELLED']),
+      outcome: z.enum(['COMPLETED', 'CANCELLED', 'RESTORE']),
       reason: z.string().trim().min(3).max(1000),
+      creditLearner: z.boolean().optional(),
     }),
     input,
-    async ({ id, outcome, reason }) => {
-      await resolveSession(id, { outcome, reason });
+    async ({ id, outcome, reason, creditLearner }) => {
+      await resolveSession(id, {
+        outcome,
+        reason,
+        ...(creditLearner && outcome === 'CANCELLED' ? { creditLearner: true } : {}),
+      });
       return undefined;
     },
     { refreshPage: true },

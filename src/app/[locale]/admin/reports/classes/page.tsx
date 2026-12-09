@@ -9,6 +9,8 @@ import { dateParam, type SearchParams } from '@/components/admin-ops/page-utils'
 import { RangeForm } from '@/components/admin-ops/range-form';
 import { ListSkeleton } from '@/components/admin-ops/states';
 import { getClassesReport } from '@/lib/api/reports';
+import { CsvLink } from '@/components/reports/filters';
+import { reportCsvHref } from '@/lib/api/reports-shared';
 import { requireArea } from '@/lib/auth/viewer';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -54,6 +56,10 @@ async function Classes({ searchParams }: { searchParams: SearchParams }) {
       ? tReports('noData')
       : format.number(bp / 10_000, { style: 'percent', maximumFractionDigits: 1 });
   const ms = (value: number | null) => (value === null ? tReports('noData') : t('ms', { value }));
+  const seconds = (value: number | null) =>
+    value === null
+      ? tReports('noData')
+      : t('seconds', { value: format.number(value / 1000, { maximumFractionDigits: 1 }) });
   const s = report.sessions;
   const series: ChartSeries[] = OUTCOMES.map((key) => ({
     key,
@@ -66,7 +72,16 @@ async function Classes({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      <ModuleHeader module="reports" current="classes" viewer={viewer} />
+      <ModuleHeader
+        module="reports"
+        current="classes"
+        viewer={viewer}
+        actions={
+          <CsvLink
+            href={reportCsvHref('classes', { from: report.range.from, to: report.range.to })}
+          />
+        }
+      />
       <RangeForm
         from={report.range.from}
         to={report.range.to}
@@ -193,6 +208,52 @@ async function Classes({ searchParams }: { searchParams: SearchParams }) {
                   label={t('audioOnly')}
                   basisPoints={q.audioOnlyShareBp}
                   formatted={percent(q.audioOnlyShareBp)}
+                  invert
+                />
+              </div>
+            </div>
+          </>
+        )}
+      </Block>
+
+      <Block title={t('joinsTitle')} className="mt-md">
+        {!report.joins || report.joins.attempts === 0 ? (
+          <p className="text-body-sm text-ink-3">{t('noJoins')}</p>
+        ) : (
+          <>
+            <p className="-mt-sm mb-md text-body-sm text-ink-3">
+              {t('joinAttempts', { count: report.joins.attempts })}
+            </p>
+            <div className="grid gap-lg md:grid-cols-2">
+              <dl className="grid grid-cols-2 gap-sm">
+                {[
+                  { label: t('p50Join'), value: seconds(report.joins.p50JoinMs) },
+                  { label: t('p95Join'), value: seconds(report.joins.p95JoinMs) },
+                ].map((item) => (
+                  <div key={item.label} className="rounded-xl bg-paper-sunken p-sm">
+                    <dt className="text-body-sm text-ink-3">{item.label}</dt>
+                    <dd className="mt-0.5 headline tabular text-h3" dir="ltr">
+                      {item.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="space-y-md">
+                <Meter
+                  label={t('joinFailures')}
+                  basisPoints={report.joins.failureRateBp}
+                  formatted={percent(report.joins.failureRateBp)}
+                  invert
+                />
+                <Meter
+                  label={t('relayShare')}
+                  basisPoints={report.joins.relayShareBp}
+                  formatted={percent(report.joins.relayShareBp)}
+                />
+                <Meter
+                  label={t('weakNetworkShare')}
+                  basisPoints={report.joins.weakNetworkShareBp}
+                  formatted={percent(report.joins.weakNetworkShareBp)}
                   invert
                 />
               </div>

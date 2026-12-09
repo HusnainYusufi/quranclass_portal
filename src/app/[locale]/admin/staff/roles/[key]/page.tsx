@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
-import { TrustIntl } from '@/components/admin-trust/intl';
 import {
   PermissionChecklist,
   PermissionEditor,
@@ -39,7 +38,7 @@ async function RoleDetail({ params }: { params: Params }) {
   const held = heldPermissions(viewer);
 
   return (
-    <TrustIntl sections={['staff']}>
+    <>
       <Link
         href="/admin/staff/roles"
         className="mb-sm inline-flex min-h-11 items-center gap-1 text-body-sm text-ink-3 hover:text-ink-1"
@@ -103,7 +102,7 @@ async function RoleDetail({ params }: { params: Params }) {
           />
         </>
       )}
-    </TrustIntl>
+    </>
   );
 }
 

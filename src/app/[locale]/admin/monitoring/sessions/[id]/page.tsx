@@ -4,7 +4,6 @@ import { getFormatter, getNow, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
-import { TrustIntl } from '@/components/admin-trust/intl';
 import { Fact, ShortId } from '@/components/admin-trust/listing';
 import { PresenceTimeline } from '@/components/admin-trust/monitoring/presence-timeline';
 import { ResolveForm } from '@/components/admin-trust/monitoring/resolve-form';
@@ -18,6 +17,8 @@ import {
   type AdminSessionDetail,
   type QualitySummary,
 } from '@/lib/api/admin-classes';
+import { getClassChatLog } from '@/lib/api/classroom-live';
+import type { ChatMessage } from '@/lib/api/classroom-live-shared';
 import { isNotFound } from '@/lib/api/errors';
 import { requireArea } from '@/lib/auth/viewer';
 
@@ -53,9 +54,18 @@ async function Detail({ params }: { params: Params }) {
     if (isNotFound(error)) notFound();
     throw error;
   }
-  const quality: QualitySummary | null = viewer.can('classes.monitor')
-    ? await getSessionQuality(id).catch(() => null)
-    : null;
+  const [quality, chatLog]: [QualitySummary | null, ChatMessage[] | null] = viewer.can(
+    'classes.monitor',
+  )
+    ? await Promise.all([
+        getSessionQuality(id).catch(() => null),
+        getClassChatLog(id).catch(() => null),
+      ])
+    : [null, null];
+  const tEnd = await getTranslations('classroom.end.reasons');
+  const tDispute = await getTranslations('classroom.outcome.reasons');
+  const tStatus = await getTranslations('adminTrust.enums.sessionStatus');
+  const tChatRole = await getTranslations('adminTrust.enums.participantRole');
 
   const tKind = await getTranslations('adminTrust.enums.sessionKind');
   const tRole = await getTranslations('adminTrust.enums.participantRole');
@@ -78,6 +88,7 @@ async function Detail({ params }: { params: Params }) {
     : new Date(session.attendance.endedAt ?? session.endsAt).getTime();
   const roleOf = new Map(session.connectionEvents.map((event) => [event.userId, event.role]));
   const a = session.attendance;
+  const disputer = session.dispute ? roleOf.get(session.dispute.disputedById) : undefined;
 
   return (
     <>
@@ -135,6 +146,17 @@ async function Detail({ params }: { params: Params }) {
               <Fact term={t('ended')}>{clockTime(a.endedAt)}</Fact>
               <Fact term={t('endReason')}>{a.endReason ?? '—'}</Fact>
               <Fact term={t('finalized')}>{when(a.finalizedAt)}</Fact>
+              {session.earlyEnd && (
+                <Fact term={t('earlyEnd')}>
+                  {tEnd(session.earlyEnd.reason)}
+                  <span className="text-ink-3"> · {clockTime(session.earlyEnd.at)}</span>
+                  {session.earlyEnd.note && (
+                    <span dir="auto" className="block text-ink-2">
+                      “{session.earlyEnd.note}”
+                    </span>
+                  )}
+                </Fact>
+              )}
               {session.cancelReason && (
                 <Fact term={t('cancelReason')}>
                   <span dir="auto">{session.cancelReason}</span>
@@ -142,6 +164,32 @@ async function Detail({ params }: { params: Params }) {
               )}
             </dl>
           </Section>
+
+          {session.dispute && (
+            <Section title={t('dispute')}>
+              <dl className="grid gap-x-lg sm:grid-cols-2">
+                <Fact term={t('disputedOutcome')}>{tStatus(session.dispute.previousStatus)}</Fact>
+                <Fact term={t('disputeReason')}>{tDispute(session.dispute.reason)}</Fact>
+                <Fact term={t('disputedAt')}>{when(session.dispute.disputedAt)}</Fact>
+                <Fact term={t('disputedBy')}>
+                  {disputer ? tRole(disputer) : <ShortId id={session.dispute.disputedById} />}
+                </Fact>
+              </dl>
+              <p dir="auto" className="mt-sm text-body-sm whitespace-pre-line text-ink-1">
+                {session.dispute.details}
+              </p>
+              {session.dispute.ticketId && (
+                <ButtonLink
+                  href={`/admin/support/${session.dispute.ticketId}`}
+                  variant="ghost"
+                  size="sm"
+                  className="-ms-sm mt-xs"
+                >
+                  {t('openTicket')}
+                </ButtonLink>
+              )}
+            </Section>
+          )}
 
           {quality && (
             <Section title={t('quality')}>
@@ -258,6 +306,31 @@ async function Detail({ params }: { params: Params }) {
             )}
           </Section>
 
+          {chatLog && (
+            <Section title={t('chat')}>
+              {chatLog.length === 0 ? (
+                <p className="text-body-sm text-ink-3">{t('noChat')}</p>
+              ) : (
+                <ol className="max-h-96 space-y-xs overflow-y-auto text-body-sm">
+                  {chatLog.map((message) => (
+                    <li key={message.id} className="grid gap-x-sm sm:grid-cols-[auto_1fr]">
+                      <span className="tabular text-ink-3">
+                        {clockTime(message.sentAt)}{' '}
+                        <span dir="auto" className="text-ink-2">
+                          {message.senderName}
+                        </span>{' '}
+                        ({tChatRole(message.senderRole)})
+                      </span>
+                      <span dir="auto" className="break-words whitespace-pre-wrap text-ink-1">
+                        {message.body}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </Section>
+          )}
+
           {session.reschedules.length > 0 && (
             <Section title={t('reschedules')}>
               <ul className="divide-y divide-rule">
@@ -284,9 +357,13 @@ async function Detail({ params }: { params: Params }) {
             <section className="rounded-xl border border-gold/50 bg-paper-raised p-md">
               <h2 className="text-body font-medium text-ink-1">{t('decide')}</h2>
               <p className="mb-md text-body-sm text-ink-3">{t('decideHint')}</p>
-              <TrustIntl sections={['sessions']}>
-                <ResolveForm sessionId={session.id} />
-              </TrustIntl>
+              <ResolveForm
+                sessionId={session.id}
+                disputedStatus={session.dispute?.previousStatus ?? null}
+                disputedStatusLabel={
+                  session.dispute ? tStatus(session.dispute.previousStatus) : undefined
+                }
+              />
             </section>
           )}
           <Section title={t('facts')}>

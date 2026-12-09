@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { ArrowLeftIcon } from 'lucide-react';
-import { NextIntlClientProvider } from 'next-intl';
-import { getMessages, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { notFound, unstable_rethrow } from 'next/navigation';
 import { Suspense } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
@@ -15,17 +14,6 @@ import { requireArea } from '@/lib/auth/viewer';
 type Params = Promise<{ id: string }>;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** What the observer's Client Components translate (the root list is not ours to change). */
-const NAMESPACES = [
-  'common',
-  'errors',
-  'problems',
-  'enums',
-  'classroom',
-  'classEnums',
-  'observe',
-] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('observe');
@@ -77,9 +65,6 @@ async function Observe({ params }: { params: Params }) {
     }
   }
 
-  const messages = await getMessages();
-  const picked = Object.fromEntries(NAMESPACES.map((ns) => [ns, messages[ns]]));
-
   return (
     <div
       data-theme="dark"
@@ -96,9 +81,7 @@ async function Observe({ params }: { params: Params }) {
         </h1>
       </header>
       {info ? (
-        <NextIntlClientProvider messages={picked}>
-          <ObserveClass info={info} canTerminate={viewer.can('classes.terminate')} />
-        </NextIntlClientProvider>
+        <ObserveClass info={info} canTerminate={viewer.can('classes.terminate')} />
       ) : (
         <Notice title={t('missingTitle')}>
           <p>{t('missingBody')}</p>

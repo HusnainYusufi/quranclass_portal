@@ -72,7 +72,7 @@ export async function savePackageAction(input: unknown): Promise<ActionResult<nu
       }
       return null;
     },
-    { refreshPage: true },
+    { refreshPage: true, tags: ['catalog'] },
   );
 }
 
@@ -84,13 +84,15 @@ export async function createHolidayAction(input: unknown): Promise<ActionResult<
       nameUr: z.string().trim().min(1).max(120).optional(),
       startsOn: isoDate,
       endsOn: isoDate,
+      /** Add it even though booked classes fall on these dates; everyone affected is told. */
+      acknowledgeConflicts: z.boolean().optional(),
     }),
     input,
     async (body) => {
       await createHoliday(body);
       return null;
     },
-    { refreshPage: true },
+    { refreshPage: true, tags: ['catalog'] },
   );
 }
 
@@ -102,7 +104,7 @@ export async function deleteHolidayAction(input: unknown): Promise<ActionResult<
       await deleteHoliday(holidayId);
       return null;
     },
-    { refreshPage: true },
+    { refreshPage: true, tags: ['catalog'] },
   );
 }
 
@@ -115,7 +117,7 @@ export async function setDefaultCommissionAction(input: unknown): Promise<Action
       await setSetting('finance.commissionBasisPoints', basisPoints);
       return null;
     },
-    { refreshPage: true },
+    { refreshPage: true, tags: ['catalog'] },
   );
 }
 
@@ -135,7 +137,7 @@ export async function createRuleAction(input: unknown): Promise<ActionResult<nul
       await createCommissionRule(body);
       return null;
     },
-    { refreshPage: true },
+    { refreshPage: true, tags: ['catalog'] },
   );
 }
 
@@ -147,7 +149,7 @@ export async function updateRuleAction(input: unknown): Promise<ActionResult<nul
       await updateCommissionRule(ruleId, body);
       return null;
     },
-    { refreshPage: true },
+    { refreshPage: true, tags: ['catalog'] },
   );
 }
 
@@ -188,7 +190,7 @@ export async function saveAccountAction(input: unknown): Promise<ActionResult<nu
       }
       return null;
     },
-    { refreshPage: true },
+    { refreshPage: true, tags: ['catalog'] },
   );
 }
 
@@ -241,7 +243,7 @@ export async function saveCouponAction(input: unknown): Promise<ActionResult<nul
       }
       return null;
     },
-    { refreshPage: true },
+    { refreshPage: true, tags: ['catalog'] },
   );
 }
 
@@ -279,6 +281,6 @@ export async function toggleActiveAction(input: unknown): Promise<ActionResult<n
       else await updateCommissionRule(targetId, { active });
       return null;
     },
-    { refreshPage: true },
+    { refreshPage: true, tags: ['catalog'] },
   );
 }

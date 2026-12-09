@@ -10,6 +10,8 @@ import { dateParam, type SearchParams } from '@/components/admin-ops/page-utils'
 import { RangeForm } from '@/components/admin-ops/range-form';
 import { ListSkeleton } from '@/components/admin-ops/states';
 import { getFinanceReport, type FinanceTotals } from '@/lib/api/reports';
+import { CsvLink } from '@/components/reports/filters';
+import { reportCsvHref } from '@/lib/api/reports-shared';
 import { requireArea } from '@/lib/auth/viewer';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -68,7 +70,16 @@ async function Finance({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      <ModuleHeader module="reports" current="finance" viewer={viewer} />
+      <ModuleHeader
+        module="reports"
+        current="finance"
+        viewer={viewer}
+        actions={
+          <CsvLink
+            href={reportCsvHref('finance', { from: report.range.from, to: report.range.to })}
+          />
+        }
+      />
       <RangeForm
         from={report.range.from}
         to={report.range.to}

@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import type { ActionResult } from '@/lib/api/errors';
 import {
+  applyCredit,
   completeUpload,
   createUpload,
   PAYMENT_METHODS,
@@ -47,6 +48,7 @@ const proofSchema = z.object({
   paidAt: z.iso.datetime({ offset: true }),
   proofFileId: z.uuid(),
   note: z.string().trim().max(1000).optional(),
+  paymentAccountId: z.uuid().optional(),
 });
 
 /** POST /payments/proof. Finance verifies the funds arrived before classes are confirmed. */
@@ -58,6 +60,17 @@ export async function submitProofAction(input: unknown): Promise<ActionResult<nu
       await submitPaymentProof(body, idempotencyKey);
       return null;
     },
+    { refreshPage: true },
+  );
+}
+
+/** POST /invoices/:id/apply-credit: class credit pays as much of the invoice as it covers. */
+export async function applyCreditAction(input: unknown): Promise<ActionResult<number>> {
+  return runAction(
+    z.object({ invoiceId: z.uuid(), idempotencyKey: z.uuid() }),
+    input,
+    async ({ invoiceId, idempotencyKey }) =>
+      (await applyCredit(invoiceId, idempotencyKey)).appliedMinor,
     { refreshPage: true },
   );
 }

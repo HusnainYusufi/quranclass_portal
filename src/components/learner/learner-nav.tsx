@@ -1,5 +1,7 @@
 import {
   AwardIcon,
+  BookOpenCheckIcon,
+  BookOpenTextIcon,
   CalendarClockIcon,
   ChartNoAxesColumnIcon,
   HouseIcon,
@@ -17,6 +19,7 @@ import { TabLink } from './tab-link';
 /** The learner rail: one quiet row of sections above each learner page. */
 async function Rail({ home }: { home: '/app/student' | '/app/parent' }) {
   const t = await getTranslations('learner.rail');
+  const tLms = await getTranslations('lms.rail');
   const links = [
     { href: home, label: t('overview'), icon: <HouseIcon aria-hidden="true" />, exact: true },
     { href: '/app/classes', label: t('classes'), icon: <CalendarClockIcon aria-hidden="true" /> },
@@ -35,6 +38,12 @@ async function Rail({ home }: { home: '/app/student' | '/app/parent' }) {
       label: t('progress'),
       icon: <ChartNoAxesColumnIcon aria-hidden="true" />,
     },
+    {
+      href: '/app/lessons',
+      label: tLms('lessons'),
+      icon: <BookOpenCheckIcon aria-hidden="true" />,
+    },
+    { href: '/app/quran', label: tLms('quran'), icon: <BookOpenTextIcon aria-hidden="true" /> },
     {
       href: '/app/certificates',
       label: t('certificates'),

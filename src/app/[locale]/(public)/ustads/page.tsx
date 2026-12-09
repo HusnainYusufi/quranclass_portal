@@ -1,6 +1,6 @@
 import { ChevronDownIcon, SlidersHorizontalIcon } from 'lucide-react';
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { Notice } from '@/components/ui/notice';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -13,16 +13,24 @@ import {
   filtersToQuery,
   hasActiveFilters,
   HOURLY_FEE_CEILINGS,
+  HOURLY_FEE_FLOORS,
   listTeachers,
   parseTeacherFilters,
 } from '@/lib/api/teachers';
+import { getSiteSettings } from '@/lib/api/public-content';
 import type { Page, TeacherCard } from '@/lib/api/types';
+import { alternatesFor } from '@/lib/site';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('ustads');
-  return { title: t('metaTitle'), description: t('metaDescription') };
+  return {
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+    // Filtered views share one canonical: the full marketplace.
+    alternates: alternatesFor(await getLocale(), '/ustads'),
+  };
 }
 
 /**
@@ -32,6 +40,14 @@ export async function generateMetadata(): Promise<Metadata> {
 async function Filters({ searchParams }: { searchParams: SearchParams }) {
   const t = await getTranslations('ustads.filters');
   const filters = parseTeacherFilters(await searchParams);
+  const settings = await getSiteSettings().catch(() => null);
+  const shared = {
+    filters,
+    feeFloors: HOURLY_FEE_FLOORS,
+    feeCeilings: HOURLY_FEE_CEILINGS,
+    reviewsEnabled: settings?.reviewsEnabled ?? true,
+    trialEnabled: settings?.trialEnabled ?? true,
+  };
   return (
     <>
       <details className="group rounded-lg border border-rule bg-paper-raised lg:hidden">
@@ -49,11 +65,11 @@ async function Filters({ searchParams }: { searchParams: SearchParams }) {
           />
         </summary>
         <div className="border-t border-rule p-md">
-          <UstadFilters filters={filters} feeCeilings={HOURLY_FEE_CEILINGS} idPrefix="m-filter" />
+          <UstadFilters {...shared} idPrefix="m-filter" />
         </div>
       </details>
       <div className="hidden lg:block">
-        <UstadFilters filters={filters} feeCeilings={HOURLY_FEE_CEILINGS} idPrefix="filter" />
+        <UstadFilters {...shared} idPrefix="filter" />
       </div>
     </>
   );
@@ -62,6 +78,8 @@ async function Filters({ searchParams }: { searchParams: SearchParams }) {
 async function Results({ searchParams }: { searchParams: SearchParams }) {
   const t = await getTranslations('ustads.results');
   const filters = parseTeacherFilters(await searchParams);
+  const settings = await getSiteSettings().catch(() => null);
+  const showRating = settings?.reviewsEnabled ?? true;
   let page: Page<TeacherCard>;
   try {
     page = await listTeachers(filters);
@@ -96,7 +114,7 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
     <>
       <div>
         {page.items.map((teacher) => (
-          <UstadRow key={teacher.id} teacher={teacher} />
+          <UstadRow key={teacher.id} teacher={teacher} showRating={showRating} />
         ))}
       </div>
       {(page.nextCursor || filters.cursor) && (

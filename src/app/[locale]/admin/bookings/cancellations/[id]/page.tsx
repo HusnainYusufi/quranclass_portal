@@ -88,6 +88,8 @@ async function Detail({ params }: { params: Params }) {
                 cancellationId={cancellation.id}
                 policyMinor={preview.estimatedRefundMinor}
                 maxMinor={preview.refundableBalanceMinor}
+                feeMinor={preview.estimatedFeeMinor}
+                cashMaxMinor={preview.cashRefundableMinor}
                 currency={preview.currency}
               />
             </>

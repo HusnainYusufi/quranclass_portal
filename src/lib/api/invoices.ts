@@ -1,6 +1,7 @@
 import 'server-only';
 import { apiRequest } from './client';
 import { apiSend, type InvoiceStatus } from './bookings';
+import type { CreditKind } from './finance-shared';
 import type { Page, UploadContentType, UploadedFile, UploadTicket } from './types';
 
 export const PAYMENT_METHODS = [
@@ -55,6 +56,12 @@ export interface InvoiceView {
   discountMinor: number;
   totalMinor: number;
   refundedMinor: number;
+  /** Class credit the payer used towards this invoice. */
+  creditAppliedMinor: number;
+  /** Value returned to the payer as class credit. */
+  creditReturnedMinor: number;
+  /** Still to pay: the total less class credit used (0 once paid). */
+  amountDueMinor: number;
   currency: string;
   couponCode: string | null;
   status: InvoiceStatus;
@@ -76,6 +83,8 @@ export interface SubmitProofBody {
   paidAt: string;
   proofFileId: string;
   note?: string;
+  /** The platform account the payer sent the money to. */
+  paymentAccountId?: string;
 }
 
 export function listInvoices(
@@ -126,4 +135,80 @@ export function submitPaymentProof(
     body,
     headers: { 'Idempotency-Key': idempotencyKey },
   });
+}
+
+// ── Class credit and statements (PRD §20, §29) ──────────────────────────────
+
+export interface CreditEntry {
+  id: string;
+  /** Positive adds credit, negative uses it. */
+  amountMinor: number;
+  currency: string;
+  kind: CreditKind;
+  invoiceId: string | null;
+  invoiceNumber: string | null;
+  sessionId: string | null;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface CreditAccount {
+  payerId: string;
+  currency: string;
+  balanceMinor: number;
+  items: CreditEntry[];
+  nextCursor: string | null;
+}
+
+/** GET /me/credits: balance and history, newest first. */
+export function getMyCredits(
+  query: { cursor?: string; limit?: number } = {},
+): Promise<CreditAccount> {
+  return apiRequest<CreditAccount>('/me/credits', {
+    auth: 'required',
+    query: { limit: 25, ...query },
+  });
+}
+
+/** POST /invoices/:id/apply-credit: uses class credit on an unpaid invoice. */
+export function applyCredit(
+  invoiceId: string,
+  idempotencyKey: string,
+): Promise<{ appliedMinor: number }> {
+  return apiSend(`/invoices/${encodeURIComponent(invoiceId)}/apply-credit`, {
+    headers: { 'Idempotency-Key': idempotencyKey },
+  });
+}
+
+export type StatementLineType = 'INVOICE' | 'PAYMENT' | 'REFUND' | 'CREDIT' | 'CREDIT_USED';
+
+export interface PayerStatement {
+  payer: { id: string; fullName: string; email: string | null };
+  from: string;
+  to: string;
+  timeZone: string;
+  currency: string;
+  generatedAt: string;
+  lines: {
+    at: string;
+    type: StatementLineType;
+    reference: string;
+    description: string;
+    /** Always positive: the type gives the direction. */
+    amountMinor: number;
+    status: string | null;
+  }[];
+  totals: {
+    invoicedMinor: number;
+    paidMinor: number;
+    refundedMinor: number;
+    creditIssuedMinor: number;
+    creditUsedMinor: number;
+    creditBalanceMinor: number;
+  };
+}
+
+/** GET /me/statement: invoices, payments, refunds and credit for a date range. */
+export function getMyStatement(query: { from?: string; to?: string }): Promise<PayerStatement> {
+  return apiRequest<PayerStatement>('/me/statement', { auth: 'required', query });
 }

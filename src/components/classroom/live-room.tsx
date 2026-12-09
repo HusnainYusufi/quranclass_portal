@@ -8,6 +8,8 @@ import {
   KeyboardIcon,
   MicIcon,
   MicOffIcon,
+  MonitorUpIcon,
+  MonitorXIcon,
   PhoneOffIcon,
   RadioIcon,
   Settings2Icon,
@@ -35,9 +37,15 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import type { ClassroomController, ClassSnapshot, PeerRole, PeerView } from './controller';
+import {
+  canShareScreen as browserCanShareScreen,
+  type ClassroomController,
+  type ClassSnapshot,
+  type PeerRole,
+  type PeerView,
+} from './controller';
 import { clock, useNow, useOffline, useWakeLock } from './hooks';
-import { AudioTrackPlayer } from './media';
+import { AudioTrackPlayer, VideoTrackView } from './media';
 import { Tile } from './stage';
 
 export type RoomFocus = 'lesson' | 'faces';
@@ -63,7 +71,14 @@ interface LiveRoomProps {
   menu?: ReactNode;
   /** Opens the device settings dialog (participants). */
   onOpenSettings?: () => void;
+  /** This participant may share a screen (the token allows it). */
+  canShareScreen?: boolean;
+  /** The Ustad can end the class for everyone from the leave dialog. */
+  onEndClass?: () => void;
 }
+
+/** Five minutes before the end, the clock turns gold. */
+const ENDING_SOON_S = 5 * 60;
 
 /** Follows the page theme (html[data-theme]) so the reader page matches it. */
 function usePageTheme(): 'light' | 'dark' {
@@ -132,15 +147,31 @@ function Stage({
   const ordered = [...peers].sort(
     (a, b) => Number(b.role === 'USTAD') - Number(a.role === 'USTAD'),
   );
-  const primary: PeerView | undefined = ordered[0];
-  const others = ordered.slice(1);
+  // A shared screen takes the stage; its sharer moves to a small tile.
+  const sharer = ordered.find((peer) => peer.screen);
+  const primary: PeerView | undefined = sharer ?? ordered[0];
+  const others = ordered.filter((peer) => peer !== primary);
   const waitingFor = expected.find((person) => !peers.some((peer) => peer.role === person.role));
   const weak = (quality: ConnectionQuality) =>
     quality === ConnectionQuality.Poor || quality === ConnectionQuality.Lost;
 
+  const screenTile = sharer?.screen ? (
+    <figure className="relative size-full overflow-hidden rounded-xl bg-paper-sunken ring-1 ring-rule">
+      <VideoTrackView
+        track={sharer.screen}
+        fit="contain"
+        label={t('screenOf', { name: sharer.name })}
+      />
+      <figcaption className="absolute start-2 top-2 rounded-full bg-scrim px-2.5 py-1 text-label text-ink-1">
+        {t('sharing', { name: sharer.name })}
+      </figcaption>
+    </figure>
+  ) : null;
+
   if (mode === 'observer') {
     return (
       <div className="grid h-full content-center gap-sm p-sm sm:grid-cols-2">
+        {screenTile && <div className="col-span-full aspect-video">{screenTile}</div>}
         {peers.length === 0 && (
           <p className="col-span-full py-xl text-center text-body text-ink-2">{t('emptyRoom')}</p>
         )}
@@ -165,7 +196,22 @@ function Stage({
   return (
     <div className="relative flex h-full min-h-0 flex-col gap-sm p-sm">
       <div className="relative min-h-0 flex-1">
-        {primary ? (
+        {screenTile && primary ? (
+          <>
+            {screenTile}
+            <Tile
+              name={primary.name}
+              roleLabel={roleLabel(primary.role)}
+              video={primary.video}
+              micMuted={primary.micMuted}
+              speaking={primary.speaking}
+              weak={weak(primary.quality)}
+              size="sm"
+              videoLabel={t('videoOf', { name: primary.name })}
+              className="absolute start-2 bottom-2 aspect-[3/4] w-[clamp(5.5rem,22%,9rem)] shadow-md"
+            />
+          </>
+        ) : primary ? (
           <Tile
             name={primary.name}
             roleLabel={roleLabel(primary.role)}
@@ -292,6 +338,8 @@ export function LiveRoom({
   onLeave,
   menu,
   onOpenSettings,
+  canShareScreen = false,
+  onEndClass,
 }: LiveRoomProps) {
   const t = useTranslations('classroom.room');
   const tq = useTranslations('classroom.quality');
@@ -301,7 +349,22 @@ export function LiveRoom({
   const [focus, setFocus] = useState<RoomFocus>('lesson');
   const [helpOpen, setHelpOpen] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const [noticeOpen, setNoticeOpen] = useState(false);
+  const [shareError, setShareError] = useState(false);
   const participant = mode === 'participant';
+  const screenSupported = useSyncExternalStore(
+    () => () => undefined,
+    browserCanShareScreen,
+    () => false,
+  );
+  const showShare = participant && canShareScreen && screenSupported;
+  const toggleShare = () => {
+    setShareError(false);
+    controller.setScreenShare(!snapshot.screenSharing).catch((error: unknown) => {
+      // Cancelling the browser's picker is not an error worth showing.
+      if (!(error instanceof DOMException && error.name === 'NotAllowedError')) setShareError(true);
+    });
+  };
   useWakeLock(snapshot.phase === 'connected' || snapshot.phase === 'reconnecting');
 
   const start = new Date(startsAt).getTime();
@@ -389,7 +452,20 @@ export function LiveRoom({
             /
           </span>
           <span className="sr-only">{t('remaining')}</span>
-          <span className="text-ink-3">{clock(remaining)}</span>
+          <span className={remaining <= ENDING_SOON_S ? 'text-gold' : 'text-ink-3'}>
+            {clock(remaining)}
+          </span>
+        </p>
+        {/* Small screens: the time left only, compact. */}
+        <p
+          className={cn(
+            'tabular text-label sm:hidden',
+            remaining <= ENDING_SOON_S ? 'text-gold' : 'text-ink-2',
+          )}
+          aria-live="off"
+        >
+          <span className="sr-only">{t('remaining')} </span>
+          {clock(remaining)}
         </p>
         <span
           className="hidden items-center gap-1.5 rounded-full border border-gold/40 px-2.5 py-1 text-label text-gold md:inline-flex"
@@ -398,6 +474,17 @@ export function LiveRoom({
           <EyeIcon aria-hidden="true" className="size-3.5" />
           {mode === 'observer' ? t('observingBadge') : t('monitoringShort')}
         </span>
+        {/* Small screens: an eye that opens the notice inline, since hover titles don't exist on touch. */}
+        <button
+          type="button"
+          onClick={() => setNoticeOpen((open) => !open)}
+          aria-expanded={noticeOpen}
+          aria-controls="room-monitoring-notice"
+          aria-label={mode === 'observer' ? t('observingBadge') : t('monitoringShort')}
+          className="flex size-9 items-center justify-center rounded-full border border-gold/40 text-gold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 md:hidden"
+        >
+          <EyeIcon aria-hidden="true" className="size-4" />
+        </button>
         {/* One fixed slot: quality bars, or the reconnecting chip in their place. */}
         <span className="flex min-w-[7.5rem] justify-end" role="status" aria-live="polite">
           {reconnecting ? (
@@ -429,6 +516,32 @@ export function LiveRoom({
 
       {/* Inline notices: never modal, never covering the lesson. */}
       <div className="shrink-0 empty:hidden" aria-live="polite">
+        {noticeOpen && (
+          <div
+            id="room-monitoring-notice"
+            className="flex items-start gap-2 border-b border-rule bg-gold-tint px-md py-2 text-body-sm text-ink-1 md:hidden"
+          >
+            <EyeIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-gold" />
+            {t('monitoringFull')}
+          </div>
+        )}
+        {participant && snapshot.screenSharing && (
+          <div className="flex flex-wrap items-center justify-between gap-sm border-b border-rule bg-green-tint px-md py-2 text-body-sm">
+            <span className="flex items-center gap-2 text-ink-1">
+              <MonitorUpIcon aria-hidden="true" className="size-4 text-green" />
+              {t('youAreSharing')}
+            </span>
+            <Button size="sm" variant="outline" onClick={toggleShare}>
+              {t('stopSharing')}
+            </Button>
+          </div>
+        )}
+        {shareError && (
+          <div className="flex items-center gap-2 border-b border-rule bg-danger/10 px-md py-2 text-body-sm text-ink-1">
+            <TriangleAlertIcon aria-hidden="true" className="size-4 text-danger" />
+            {t('shareFailed')}
+          </div>
+        )}
         {snapshot.audioBlocked && (
           <div className="flex flex-wrap items-center justify-between gap-sm border-b border-rule bg-gold-tint px-md py-2 text-body-sm">
             <span className="flex items-center gap-2">
@@ -531,6 +644,21 @@ export function LiveRoom({
             >
               <RadioIcon aria-hidden="true" />
             </DockButton>
+            {showShare && (
+              <span className="hidden sm:contents">
+                <DockButton
+                  label={snapshot.screenSharing ? t('stopSharing') : t('shareScreen')}
+                  pressed={snapshot.screenSharing}
+                  onClick={toggleShare}
+                >
+                  {snapshot.screenSharing ? (
+                    <MonitorXIcon aria-hidden="true" />
+                  ) : (
+                    <MonitorUpIcon aria-hidden="true" />
+                  )}
+                </DockButton>
+              </span>
+            )}
           </>
         )}
         <span className="hidden lg:contents">
@@ -555,6 +683,16 @@ export function LiveRoom({
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="center" className="min-w-56">
+            {showShare && (
+              <DropdownMenuItem onSelect={toggleShare} className="sm:hidden">
+                {snapshot.screenSharing ? (
+                  <MonitorXIcon aria-hidden="true" />
+                ) : (
+                  <MonitorUpIcon aria-hidden="true" />
+                )}
+                {snapshot.screenSharing ? t('stopSharing') : t('shareScreen')}
+              </DropdownMenuItem>
+            )}
             {onOpenSettings && (
               <DropdownMenuItem onSelect={onOpenSettings}>
                 <Settings2Icon aria-hidden="true" />
@@ -587,12 +725,13 @@ export function LiveRoom({
               {mode === 'observer' ? t('stopObservingBody') : t('leaveBody')}
             </DialogDescription>
           </DialogHeader>
+          {onEndClass && <p className="text-body-sm text-ink-2">{t('endHint')}</p>}
           <DialogFooter>
             <Button variant="ghost" onClick={() => setConfirmLeave(false)}>
               {t('stay')}
             </Button>
             <Button
-              variant="destructive"
+              variant={onEndClass ? 'outline' : 'destructive'}
               onClick={() => {
                 setConfirmLeave(false);
                 onLeave();
@@ -600,6 +739,17 @@ export function LiveRoom({
             >
               {mode === 'observer' ? t('stopObserving') : t('leave')}
             </Button>
+            {onEndClass && (
+              <Button
+                variant="destructive"
+                onClick={() => {
+                  setConfirmLeave(false);
+                  onEndClass();
+                }}
+              >
+                {t('endForEveryone')}
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -5,9 +5,11 @@ import { Suspense } from 'react';
 import { PageHeader } from '@/components/app/page-header';
 import { requireMember } from '@/components/learner/access';
 import { ChannelSwitch } from '@/components/learner/inbox/channel-switch';
+import { PushDeviceToggle } from '@/components/learner/inbox/push-device-toggle';
 import { ListSkeleton, LoadError } from '@/components/learner/page-states';
 import { ButtonLink } from '@/components/ui/button-link';
 import { getNotificationPreferences, type NotificationPreferences } from '@/lib/api/notifications';
+import { getPushConfig } from '@/lib/api/push';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('learner.prefs');
@@ -17,12 +19,16 @@ export async function generateMetadata(): Promise<Metadata> {
 async function Preferences() {
   await requireMember();
   const t = await getTranslations('learner.prefs');
+  const tPush = await getTranslations('adminPlatform.push');
   let prefs: NotificationPreferences;
   try {
     prefs = await getNotificationPreferences();
   } catch {
     return <LoadError />;
   }
+  const pushChannel = prefs.channels.find((channel) => channel.channel === 'PUSH');
+  const push =
+    pushChannel?.available && pushChannel.enabled ? await getPushConfig().catch(() => null) : null;
   return (
     <div className="max-w-2xl space-y-md">
       <ul className="divide-y divide-rule overflow-hidden rounded-xl border border-rule bg-paper-raised">
@@ -52,6 +58,23 @@ async function Preferences() {
           </li>
         ))}
       </ul>
+      {push?.available && push.publicKey && (
+        <PushDeviceToggle
+          publicKey={push.publicKey}
+          labels={{
+            title: tPush('title'),
+            on: tPush('on'),
+            off: tPush('off'),
+            enable: tPush('enable'),
+            disable: tPush('disable'),
+            blocked: tPush('blocked'),
+            unsupported: tPush('unsupported'),
+            enabled: tPush('enabled'),
+            disabled: tPush('disabled'),
+            failed: tPush('failed'),
+          }}
+        />
+      )}
       <p className="flex gap-xs text-body-sm text-ink-3">
         <BellRingIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         {t('safety')}

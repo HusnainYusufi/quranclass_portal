@@ -3,7 +3,6 @@ import { ChevronRightIcon, ShieldIcon, UsersIcon } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
-import { TrustIntl } from '@/components/admin-trust/intl';
 import { CreateRoleDialog } from '@/components/admin-trust/staff/create-role-dialog';
 import { heldPermissions } from '@/components/admin-trust/staff/role-options';
 import { StaffNav } from '@/components/admin-trust/staff/staff-nav';
@@ -74,7 +73,7 @@ async function Roles() {
   const customer = roles.filter((role) => role.kind === 'CUSTOMER');
 
   return (
-    <TrustIntl sections={['staff']}>
+    <>
       <PageHeader
         eyebrow={tAdmin('staff')}
         title={t('rolesTab')}
@@ -104,7 +103,7 @@ async function Roles() {
           </ul>
         </section>
       )}
-    </TrustIntl>
+    </>
   );
 }
 

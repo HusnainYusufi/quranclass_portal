@@ -26,6 +26,8 @@ const apps = '/admin/teacher-applications';
 
 export function listApplications(query: {
   status?: ApplicationStatus;
+  /** The applicant's display name, or their name, email or phone. */
+  q?: string;
   cursor?: string;
   limit?: number;
 }): Promise<Page<ApplicationSummary>> {

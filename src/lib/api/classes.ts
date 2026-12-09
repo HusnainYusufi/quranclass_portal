@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { apiRequest } from './client';
+import type { EarlyEnd, SessionDispute } from './classroom-live-shared';
 
 /**
  * Live classes: sessions, the classroom join token, call quality, reschedules,
@@ -85,6 +86,11 @@ export interface ClassSession {
   pendingReschedule: Reschedule | null;
   monitoringNotice: true;
   observerPresent: boolean | null;
+  /** Set when the Ustad ended the class before its scheduled end. */
+  earlyEnd: EarlyEnd | null;
+  dispute: SessionDispute | null;
+  /** Until when the viewer may dispute the outcome; null when they cannot. */
+  disputeUntil: string | null;
 }
 
 export interface JoinToken {
@@ -96,6 +102,9 @@ export interface JoinToken {
   expiresAt: string;
   monitoringNotice: true;
   showObserverPresence: boolean;
+  /** The Ustad always; the learner when classes.learnerScreenShare is on. */
+  canShareScreen: boolean;
+  chatEnabled: boolean;
 }
 
 export interface QualitySample {
@@ -150,6 +159,11 @@ export interface Assignment {
   teacherId: string;
   lessonId: string | null;
   lessonTitle: string | null;
+  /** Position of the lesson in its program, and the program's size. */
+  lessonSequence?: number | null;
+  curriculumId?: string | null;
+  curriculumTitle?: string | null;
+  curriculumLessonCount?: number | null;
   lessonType: LessonType;
   juz: number | null;
   surahNumber: number | null;
@@ -157,6 +171,9 @@ export interface Assignment {
   fromAyah: number | null;
   toAyah: number | null;
   page: number | null;
+  qaidaLesson?: number | null;
+  qaidaPage?: number | null;
+  tajweedTopic?: string | null;
   previousRevision: string | null;
   instructions: string | null;
   assignedFor: string;
@@ -174,6 +191,8 @@ export interface AssessmentBrief {
   completedSurah: number | null;
   completedFromAyah: number | null;
   completedToAyah: number | null;
+  qaidaLesson?: number | null;
+  tajweedTopic?: string | null;
   fluency: number | null;
   pronunciation: number | null;
   memorizationAccuracy: number | null;
@@ -202,6 +221,11 @@ export interface ClassLesson {
 
 export interface LessonInput {
   lessonType: LessonType;
+  lessonId?: string | null;
+  curriculumId?: string | null;
+  qaidaLesson?: number | null;
+  qaidaPage?: number | null;
+  tajweedTopic?: string | null;
   juz?: number | null;
   surahNumber?: number | null;
   fromAyah?: number | null;
@@ -237,10 +261,16 @@ export interface Assessment {
   completedSurah: number | null;
   completedFromAyah: number | null;
   completedToAyah: number | null;
+  qaidaLesson?: number | null;
+  qaidaPage?: number | null;
+  exercise?: string | null;
+  tajweedTopic?: string | null;
   result: AssessmentResult | null;
   homework: string | null;
   nextLesson: string | null;
   notes: string | null;
+  /** Until when the Ustad may correct it; academic supervisors may always correct. */
+  correctableUntil?: string | null;
   revision: number;
   submittedAt: string | null;
   mistakes: Mistake[];
@@ -261,10 +291,15 @@ export interface AssessmentInput {
   completedSurah?: number | null;
   completedFromAyah?: number | null;
   completedToAyah?: number | null;
+  qaidaLesson?: number | null;
+  qaidaPage?: number | null;
+  exercise?: string | null;
+  tajweedTopic?: string | null;
   result?: AssessmentResult | null;
   homework?: string | null;
   nextLesson?: string | null;
   notes?: string | null;
+  mistakes?: { surahNumber: number; ayahNumber: number; kind: MistakeKind; note?: string | null }[];
 }
 
 // ── Staff observation ───────────────────────────────────────────────────────
@@ -503,8 +538,13 @@ export function saveMonitoringNotes(logId: string, notes: string): Promise<Monit
   });
 }
 
-export function endObservation(logId: string): Promise<MonitoringLog> {
-  return apiRequest<MonitoringLog>(`/admin/monitoring/${logId}/end`, { method: 'POST', auth });
+/** Ends the observation; `evaluation` (1–5) rates the class and may be sent again just after. */
+export function endObservation(logId: string, evaluation?: number): Promise<MonitoringLog> {
+  return apiRequest<MonitoringLog>(`/admin/monitoring/${logId}/end`, {
+    method: 'POST',
+    ...(evaluation ? { body: { evaluation } } : {}),
+    auth,
+  });
 }
 
 export function escalateObservation(logId: string, summary: string): Promise<TicketRef> {

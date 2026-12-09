@@ -7,6 +7,7 @@ import { ApiProblemError, ApiUnavailableError, NotSignedInError } from './errors
 import type { LearnerLevel, Page, Problem, Specialization } from './types';
 import type { ReportCategory } from './bookings-shared';
 import type { CancellationReason } from './bookings-shared';
+import type { EarlyEnd, SessionDispute } from './classroom-live-shared';
 export { CANCELLATION_REASONS, type CancellationReason } from './bookings-shared';
 export { REPORT_CATEGORIES, type ReportCategory } from './bookings-shared';
 
@@ -503,6 +504,10 @@ export interface SessionView {
   pendingReschedule: RescheduleView | null;
   monitoringNotice: true;
   observerPresent: boolean | null;
+  earlyEnd: EarlyEnd | null;
+  dispute: SessionDispute | null;
+  /** Until when the viewer may dispute the outcome; null when they cannot. */
+  disputeUntil: string | null;
 }
 
 export async function listUpcomingClasses(limit = 20): Promise<SessionView[]> {

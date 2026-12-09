@@ -14,6 +14,7 @@ export type GateKind =
   | 'cancelled'
   | 'left'
   | 'ended'
+  | 'ended-by-ustad'
   | 'replaced'
   | 'removed'
   | 'unavailable';

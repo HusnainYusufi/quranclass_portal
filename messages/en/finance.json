@@ -1,0 +1,436 @@
+{
+  "finance": {
+    "adjustments": {
+      "title": "Adjustments",
+      "hint": "Corrections to Ustad earnings, learner credit or the ledger. One staff member requests, a different one approves; nothing posts until then.",
+      "emptyTitle": "Nothing waiting for approval",
+      "emptyOther": "No adjustments here",
+      "emptyBody": "Requested adjustments appear here until another staff member approves or rejects them.",
+      "ledgerOnly": "Ledger only",
+      "linesCaption": "Ledger lines this adjustment posts",
+      "account": "Account",
+      "debit": "Debit",
+      "credit": "Credit",
+      "requestedBy": "Requested by {name} on {date}",
+      "decidedBy": "Decided by {name} on {date}",
+      "someone": "a staff member",
+      "waitingForOther": "Another staff member has to approve this.",
+      "cancel": "Withdraw request",
+      "cancelled": "Request withdrawn.",
+      "request": {
+        "trigger": "Request adjustment",
+        "triggerCredit": "Give credit",
+        "title": "Request an adjustment",
+        "description": "A different staff member approves it before anything posts to the ledger.",
+        "confirm": "Send for approval",
+        "done": "Sent for approval.",
+        "kind": "Type",
+        "kindHint": {
+          "TEACHER_CLAWBACK": "Takes money back from an Ustad’s earnings, for example after an overpayment.",
+          "TEACHER_CREDIT": "Adds money to an Ustad’s earnings, for example for a missed earning.",
+          "PAYER_CREDIT": "Adds credit a learner can use on future invoices.",
+          "CORRECTION": "Moves money between platform accounts. Debits and credits must balance."
+        },
+        "teacher": "Ustad",
+        "payer": "Learner account ID",
+        "payerHint": "The ID of the account that pays the invoices.",
+        "payerPreset": "Credit for {name}",
+        "lines": "Ledger lines",
+        "account": "Account",
+        "side": "Side",
+        "debit": "Debit",
+        "credit": "Credit",
+        "removeLine": "Remove line",
+        "addLine": "Add line",
+        "totals": "Debits {debits} · Credits {credits}",
+        "errorLineAmount": "Enter an amount above zero on every line.",
+        "errorBalance": "Debits and credits must be equal.",
+        "errorTeacher": "Choose an Ustad.",
+        "errorPayer": "Enter a valid account ID.",
+        "amountHint": {
+          "TEACHER_CLAWBACK": "Taken from the Ustad’s available earnings.",
+          "TEACHER_CREDIT": "Added to the Ustad’s earnings once approved.",
+          "PAYER_CREDIT": "Added to the learner’s credit balance once approved."
+        },
+        "reason": "Reason",
+        "reasonHint": "Both the approver and the audit log see this."
+      },
+      "approve": {
+        "trigger": "Approve",
+        "title": "Approve this adjustment?",
+        "description": "{summary} It posts to the ledger as soon as you approve.",
+        "confirm": "Approve and post",
+        "done": "Adjustment posted.",
+        "note": "Note",
+        "optional": "Optional"
+      },
+      "reject": {
+        "trigger": "Reject",
+        "title": "Reject this adjustment?",
+        "description": "Nothing posts to the ledger. The requester sees your reason.",
+        "label": "Reason",
+        "confirm": "Reject",
+        "done": "Adjustment rejected."
+      }
+    },
+    "adjustmentKind": {
+      "TEACHER_CLAWBACK": "Ustad deduction",
+      "TEACHER_CREDIT": "Ustad credit",
+      "PAYER_CREDIT": "Learner credit",
+      "CORRECTION": "Ledger correction"
+    },
+    "adjustmentStatus": {
+      "REQUESTED": "Awaiting approval",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Withdrawn"
+    },
+    "disputes": {
+      "title": "Disputes",
+      "hint": "Payments a learner or bank has questioned. Ustad earnings from a disputed invoice stay on hold until it is resolved.",
+      "emptyTitle": "No open disputes",
+      "emptyOther": "No disputes here",
+      "emptyBody": "Open a dispute from an invoice when a payment is questioned.",
+      "unknownPayer": "Unknown payer",
+      "opened": "Opened {date}",
+      "wasStatus": "Status before:",
+      "held": "{count, plural, =0 {No earnings on hold} one {# earning on hold} other {# earnings on hold}}",
+      "resolvedLine": "Resolved with {resolution} on {date}.",
+      "open": {
+        "trigger": "Open dispute",
+        "title": "Open a dispute on this invoice?",
+        "description": "The invoice is marked disputed and its Ustad earnings are held. Staff and the payer are notified.",
+        "confirm": "Open dispute",
+        "done": "Dispute opened.",
+        "reason": "What is disputed",
+        "reasonHint": "For example: the bank reversed the transfer, or the learner says they did not pay."
+      },
+      "resolve": {
+        "trigger": "Resolve",
+        "title": "Resolve this dispute",
+        "description": "Choose the outcome. Held Ustad earnings are released unless you refund or credit the payer.",
+        "confirm": "Resolve",
+        "done": "Dispute resolved.",
+        "outcome": "Outcome",
+        "hint": {
+          "NO_ACTION": "The payment stands. The invoice returns to its previous status.",
+          "REFUND": "Queue a refund to the payer for the amount below.",
+          "CREDIT": "Give the payer credit for the amount below."
+        },
+        "errorAmount": "Enter an amount between 1 and {max}.",
+        "amountHint": "Up to {max}.",
+        "note": "Note"
+      }
+    },
+    "disputeStatus": {
+      "OPEN": "Open",
+      "RESOLVED": "Resolved"
+    },
+    "disputeResolution": {
+      "NO_ACTION": "no action",
+      "REFUND": "a refund",
+      "CREDIT": "credit"
+    },
+    "unapplied": {
+      "title": "Unapplied payments",
+      "hint": "Money received for invoices that no longer need it, such as a payment that arrived after its booking was released. Refund it or turn it into credit.",
+      "emptyTitle": "Nothing unapplied",
+      "emptyBody": "Payments that arrive after a booking is released show up here.",
+      "caption": "Payments waiting to be refunded or credited",
+      "invoice": "Invoice",
+      "payer": "Payer",
+      "paidAt": "Paid",
+      "unapplied": "Unapplied",
+      "pendingRefund": "{amount} refund already queued",
+      "settle": {
+        "trigger": "Settle",
+        "title": "Settle this payment",
+        "description": "{amount} is not covering any classes.",
+        "confirm": "Settle",
+        "done": "Payment settled.",
+        "outcome": "Outcome",
+        "hint": {
+          "REFUND": "Queue a refund to the payer.",
+          "CREDIT": "Add it to the payer’s credit for future invoices."
+        },
+        "note": "Note"
+      }
+    },
+    "settleOutcome": {
+      "REFUND": "Refund",
+      "CREDIT": "Credit"
+    },
+    "reconciliation": {
+      "title": "Reconciliation",
+      "hint": "Money in and out of each receiving account, to check against bank statements.",
+      "rangeInvalid": "That date range does not work",
+      "rangeInvalidBody": "Pick a start date before the end date, no more than a year apart.",
+      "shown": "{from} to {to} ({zone})",
+      "csv": "Download CSV",
+      "account": "Account",
+      "allAccounts": "All accounts",
+      "emptyTitle": "No money moved",
+      "emptyBody": "No verified payments, refunds or withdrawals in this period.",
+      "unmatched": "No account recorded",
+      "unmatchedHint": "These were verified or paid before the receiving account was recorded. Open each one and note where the money went.",
+      "unknownAccount": "Removed account",
+      "in": "In",
+      "out": "Out",
+      "net": "Net",
+      "lines": "{count, plural, one {# entry} other {# entries}}",
+      "truncated": "Showing the first 2,000 entries. Download the CSV or narrow the dates to see the rest.",
+      "caption": "Payments, refunds and withdrawals by account",
+      "cols": {
+        "date": "Date",
+        "type": "Type",
+        "counterparty": "From / to",
+        "reference": "Reference",
+        "account": "Account",
+        "amount": "Amount"
+      },
+      "type": {
+        "PAYMENT": "Payment",
+        "REFUND": "Refund",
+        "PAYOUT": "Withdrawal"
+      }
+    },
+    "payments": {
+      "receivedIn": "Received in",
+      "receivedInHint": "The account the money arrived in, for reconciliation.",
+      "accountUnknown": "Not recorded",
+      "warning": {
+        "booking-released": {
+          "title": "The booking was released before this payment",
+          "body": "Verifying it will not bring the booking back. Settle the money from Unapplied payments as a refund or credit."
+        },
+        "first-class-passed": {
+          "title": "The first class time has passed",
+          "body": "The first class was due {date}. Classes that pass before verification become credit for the learner."
+        },
+        "openBooking": "Open booking"
+      },
+      "escalated": "Escalated {date}: waiting longer than the verification target.",
+      "creditUsed": "{amount} paid with credit",
+      "sentTo": "Learner says they paid into"
+    },
+    "payouts": {
+      "paidFrom": "Paid from",
+      "paidFromHint": "The platform account the money left, for reconciliation.",
+      "paidFromUnknown": "Not recorded",
+      "proof": "Proof of transfer",
+      "proofHint": "A screenshot or receipt of the transfer. The Ustad can see it.",
+      "proofAdd": "Add proof",
+      "cycleFilter": "Showing cycle {cycle}.",
+      "batchHint": "Filter by a settlement cycle to approve its requests together.",
+      "cycle": "Cycle",
+      "cycleLine": "Settlement cycle {cycle}",
+      "paidFromLine": "Paid from {account}",
+      "batch": {
+        "trigger": "Approve cycle {cycle}",
+        "title": "Approve every request in {cycle}?",
+        "description": "{count, plural, one {# request is} other {# requests are}} waiting in this cycle. Each one is checked again before it is approved.",
+        "confirm": "Approve all",
+        "done": "Cycle approved.",
+        "skipped": "{count, plural, one {# request was} other {# requests were}} skipped because it changed."
+      }
+    },
+    "refunds": {
+      "delivered": "{amount} of classes already delivered",
+      "from": "Paid from {account}"
+    },
+    "invoices": {
+      "creditApplied": "Paid with credit",
+      "creditReturned": "Returned as credit"
+    },
+    "cancellation": {
+      "value": "Unused classes",
+      "fee": "Cancellation fee",
+      "noFee": "No fee",
+      "waiveFee": "Waive the fee",
+      "cash": "Refund",
+      "cashHint": "Up to {max} can go back as money.",
+      "credit": "Credit",
+      "creditHint": "The rest goes to the learner as credit.",
+      "errorTotal": "Refund and credit together can be at most {max}."
+    },
+    "resolve": {
+      "credit": "Credit the learner for this class",
+      "creditHint": "The learner gets the class’s value as credit for future invoices."
+    },
+    "proof": {
+      "open": "View proof",
+      "opening": "Opening…"
+    },
+    "pay": {
+      "sentTo": "Account you paid into",
+      "sentToHint": "Helps us find your payment quickly.",
+      "sentToUnknown": "Not sure"
+    },
+    "credits": {
+      "title": "Credit",
+      "eyebrow": "Payments",
+      "backToInvoices": "Back to invoices",
+      "balance": "Available credit",
+      "balanceHint": "Credit comes from cancellations, missed classes and refunds taken as credit. Use it on any open invoice.",
+      "emptyTitle": "No credit yet",
+      "emptyBody": "When you receive credit, it appears here with the reason.",
+      "more": "Show more",
+      "applied": "Credit used.",
+      "applying": "Using credit…"
+    },
+    "creditKind": {
+      "CANCELLATION": "Cancellation",
+      "SESSION_NOT_DELIVERED": "Class not delivered",
+      "LATE_VERIFICATION": "Classes missed before payment was checked",
+      "PAID_AFTER_RELEASE": "Paid after the booking was released",
+      "GOODWILL": "Goodwill",
+      "DISPUTE": "Dispute outcome",
+      "APPLIED": "Used on an invoice"
+    },
+    "invoice": {
+      "creditUsed": "Paid with credit",
+      "creditReturned": "Returned as credit",
+      "due": "Amount due",
+      "creditTitle": "Use your credit",
+      "creditBody": "You have {balance} in credit.",
+      "useCredit": "Use {amount}",
+      "receiptTitle": "Receipt",
+      "receiptBody": "A printable record of this invoice and its payments.",
+      "openReceipt": "Open receipt",
+      "creditsLink": "Credit",
+      "statementLink": "Statement"
+    },
+    "statement": {
+      "title": "Statement",
+      "eyebrow": "Payments",
+      "from": "From",
+      "to": "To",
+      "apply": "Show",
+      "csv": "Download CSV",
+      "rangeInvalid": "That date range does not work",
+      "rangeInvalidBody": "Pick a start date before the end date, no more than a year apart.",
+      "period": "{from} to {to} ({zone})",
+      "generated": "Generated {date}",
+      "totals": {
+        "invoiced": "Invoiced",
+        "paid": "Paid",
+        "refunded": "Refunded",
+        "creditIssued": "Credit received",
+        "creditUsed": "Credit used",
+        "creditBalance": "Credit balance"
+      },
+      "empty": "Nothing happened on your account in this period.",
+      "caption": "Invoices, payments, refunds and credit in this period",
+      "cols": {
+        "date": "Date",
+        "type": "Type",
+        "details": "Details",
+        "amount": "Amount"
+      },
+      "type": {
+        "INVOICE": "Invoice",
+        "PAYMENT": "Payment",
+        "REFUND": "Refund",
+        "CREDIT": "Credit received",
+        "CREDIT_USED": "Credit used"
+      },
+      "footnote": "Amounts are from Quran Class records at the time shown above. Contact support if anything looks wrong."
+    },
+    "receipt": {
+      "title": "Receipt",
+      "back": "Back to invoice",
+      "invoice": "Invoice {number}",
+      "paidOn": "Paid {date}",
+      "billedTo": "Billed to {name}",
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "discountCode": "Code {code}",
+      "total": "Total",
+      "paidWithCredit": "Paid with credit",
+      "refunded": "Refunded",
+      "creditReturned": "Returned as credit",
+      "payments": "Payments",
+      "verifiedOn": "Verified {date}",
+      "footnote": "This receipt lists payments Quran Class verified for this invoice."
+    },
+    "earningsStatement": {
+      "title": "Earnings statement",
+      "eyebrow": "Earnings",
+      "back": "Back to earnings",
+      "rangeInvalid": "That date range does not work",
+      "rangeInvalidBody": "Pick a start date before the end date, no more than a year apart.",
+      "period": "{from} to {to} ({zone})",
+      "generated": "Generated {date}",
+      "totals": {
+        "gross": "Class fees",
+        "commission": "Commission",
+        "adjustments": "Adjustments",
+        "net": "Your earnings",
+        "paidOut": "Paid out"
+      },
+      "earnings": "Earnings",
+      "noEarnings": "No earnings in this period.",
+      "payouts": "Withdrawals",
+      "noPayouts": "No withdrawals in this period.",
+      "adjustment": "Adjustment",
+      "class": "Class on {date}",
+      "cols": {
+        "date": "Date",
+        "item": "Item",
+        "gross": "Fee",
+        "commission": "Commission",
+        "net": "Earned",
+        "status": "Status",
+        "reference": "Reference",
+        "amount": "Amount"
+      }
+    },
+    "earnings": {
+      "statementLink": "Statement",
+      "cycleWeekly": "Withdrawals are settled weekly: one request per week.",
+      "cycleMonthly": "Withdrawals are settled monthly: one request per month.",
+      "cycleUsed": "You have used this cycle’s withdrawal. The next one opens {date}.",
+      "proof": "Proof",
+      "credit": "Adjustment",
+      "deduction": "Deduction"
+    },
+    "print": {
+      "print": "Print or save as PDF"
+    }
+  },
+  "adminOps": {
+    "nav": {
+      "disputes": "Disputes",
+      "unapplied": "Unapplied",
+      "reconciliation": "Reconciliation",
+      "adjustments": "Adjustments"
+    },
+    "journalKind": {
+      "CREDIT_ISSUED": "Credit issued",
+      "CREDIT_APPLIED": "Credit used"
+    },
+    "ledgerAccount": {
+      "CUSTOMER_CREDIT": "Learner credit"
+    }
+  },
+  "settings": {
+    "key": {
+      "finance": {
+        "verificationSlaHours": {
+          "label": "Payment check target",
+          "description": "Hours a payment can wait for verification before it is escalated."
+        },
+        "firstClassAlertHours": {
+          "label": "First-class alert",
+          "description": "Hours before an unverified booking’s first class that staff are alerted."
+        }
+      },
+      "cancellation": {
+        "feeBasisPoints": {
+          "label": "Cancellation fee",
+          "description": "Share of the unused classes’ value kept when a learner cancels."
+        }
+      }
+    }
+  }
+}

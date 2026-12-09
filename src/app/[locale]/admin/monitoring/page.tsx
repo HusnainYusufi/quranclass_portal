@@ -3,7 +3,6 @@ import { ListIcon } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { Forbidden } from '@/components/admin/forbidden';
-import { TrustIntl } from '@/components/admin-trust/intl';
 import { LiveBoardView } from '@/components/admin-trust/monitoring/live-board';
 import { ButtonLink } from '@/components/ui/button-link';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -44,14 +43,12 @@ async function Board() {
           </ButtonLink>
         )}
       </header>
-      <TrustIntl sections={['board']}>
-        <LiveBoardView
-          initial={initial}
-          timeZone={viewer.me.timezone}
-          canTerminate={viewer.can('classes.terminate')}
-          canOpenSessions={viewer.can('bookings.manage')}
-        />
-      </TrustIntl>
+      <LiveBoardView
+        initial={initial}
+        timeZone={viewer.me.timezone}
+        canTerminate={viewer.can('classes.terminate')}
+        canOpenSessions={viewer.can('bookings.manage')}
+      />
       <p className="mt-lg max-w-[64ch] text-body-sm text-ink-3">{t('monitoringBody')}</p>
     </div>
   );

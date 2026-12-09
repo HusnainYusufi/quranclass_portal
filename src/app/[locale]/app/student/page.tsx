@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
+import { GuardianStatusCard } from '@/components/account/guardian-status-card';
 import { LearnerDashboard } from '@/components/learner/dashboard';
 import { requireArea } from '@/lib/auth/viewer';
 import { AreaSkeleton } from '../area-skeleton';
@@ -17,6 +18,7 @@ async function StudentHome() {
   return (
     <>
       <Greeting viewer={viewer} eyebrow={t('student.eyebrow')} />
+      <GuardianStatusCard viewer={viewer} />
       <LearnerDashboard viewer={viewer} />
     </>
   );

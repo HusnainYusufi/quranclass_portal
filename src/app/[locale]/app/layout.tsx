@@ -3,6 +3,7 @@ import {
   ClipboardListIcon,
   GraduationCapIcon,
   SearchIcon,
+  SettingsIcon,
   ShieldCheckIcon,
   UsersIcon,
 } from 'lucide-react';
@@ -10,6 +11,8 @@ import { getTranslations } from 'next-intl/server';
 import { Suspense, type ReactNode } from 'react';
 import { NavLink } from '@/components/app/nav-link';
 import { NavSkeleton, Shell } from '@/components/app/shell';
+import { ConsentBanner } from '@/components/account/consent-banner';
+import { AreaIntl } from '@/i18n/area-intl';
 import { AREA_PATH, areasFor, type AppArea } from '@/lib/auth/roles';
 import { requireViewer } from '@/lib/auth/viewer';
 
@@ -50,6 +53,12 @@ async function AreaLinks({ variant }: { variant: 'side' | 'bottom' }) {
       </ul>
     );
   }
+  const tAccount = await getTranslations('account.nav');
+  links.push({
+    href: '/app/settings',
+    label: tAccount('settings'),
+    icon: <SettingsIcon aria-hidden="true" />,
+  });
   return (
     <ul className="space-y-1">
       {links.map((link) => (
@@ -68,20 +77,25 @@ async function AreaLinks({ variant }: { variant: 'side' | 'bottom' }) {
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const t = await getTranslations('common');
   return (
-    <Shell
-      navLabel={t('account')}
-      sideNav={
-        <Suspense fallback={<NavSkeleton />}>
-          <AreaLinks variant="side" />
+    <AreaIntl area="app">
+      <Shell
+        navLabel={t('account')}
+        sideNav={
+          <Suspense fallback={<NavSkeleton />}>
+            <AreaLinks variant="side" />
+          </Suspense>
+        }
+        mobileNav={
+          <Suspense fallback={<div className="h-14" />}>
+            <AreaLinks variant="bottom" />
+          </Suspense>
+        }
+      >
+        <Suspense fallback={null}>
+          <ConsentBanner />
         </Suspense>
-      }
-      mobileNav={
-        <Suspense fallback={<div className="h-14" />}>
-          <AreaLinks variant="bottom" />
-        </Suspense>
-      }
-    >
-      {children}
-    </Shell>
+        {children}
+      </Shell>
+    </AreaIntl>
   );
 }

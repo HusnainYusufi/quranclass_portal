@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { apiRequest } from './client';
+import type { ProgressInsights } from './lms-shared';
 import type { Page } from './types';
 
 // ── Quran reference (metadata only; no Quranic text is stored or shown) ────
@@ -49,6 +50,8 @@ export interface AssessmentBrief {
   completedSurah: number | null;
   completedFromAyah: number | null;
   completedToAyah: number | null;
+  qaidaLesson?: number | null;
+  tajweedTopic?: string | null;
   fluency: number | null;
   pronunciation: number | null;
   memorizationAccuracy: number | null;
@@ -72,7 +75,7 @@ export interface SurahProgress {
   memorizedRanges: { fromAyah: number; toAyah: number }[];
 }
 
-export interface ProgressView {
+export interface ProgressView extends Partial<ProgressInsights> {
   studentId: string;
   memorization: KindTotals;
   revision: KindTotals;
@@ -106,6 +109,13 @@ export interface AssignmentView {
   fromAyah: number | null;
   toAyah: number | null;
   page: number | null;
+  lessonSequence?: number | null;
+  curriculumId?: string | null;
+  curriculumTitle?: string | null;
+  curriculumLessonCount?: number | null;
+  qaidaLesson?: number | null;
+  qaidaPage?: number | null;
+  tajweedTopic?: string | null;
   previousRevision: string | null;
   instructions: string | null;
   assignedFor: string;
@@ -155,6 +165,9 @@ export interface CertificateView {
   issuedAt: string | null;
   revokedAt: string | null;
   revokeReason: string | null;
+  /** The academic authority who approved it. */
+  approvedByName?: string | null;
+  hifzExamId?: string | null;
   createdAt: string;
 }
 
@@ -168,6 +181,8 @@ export interface CertificateVerification {
   status: 'ISSUED' | 'REVOKED';
   issuedAt: string | null;
   revokedAt: string | null;
+  /** The academic authority who approved it. */
+  approvedByName?: string | null;
 }
 
 export function listStudentCertificates(

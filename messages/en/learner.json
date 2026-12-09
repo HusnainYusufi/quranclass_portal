@@ -890,6 +890,18 @@
       "errorTitle": "We couldn’t check right now",
       "errorBody": "Please try again in a moment.",
       "privacy": "For privacy, this page shows only what proves the certificate."
+    },
+    "cancelUstad": {
+      "title": "Ask to end this booking",
+      "unpaidBody": "Nothing has been paid yet, so the booking ends at once and the family is told.",
+      "paidBody": "Our team reviews the request, tells the family and works out any refund under the cancellation policy. Keep teaching until a decision.",
+      "keep": "Keep teaching",
+      "submitPaid": "Send request",
+      "reasons": {
+        "TEACHER_ISSUE": "I can no longer teach this learner",
+        "STUDENT_ISSUE": "A concern about the learner or family",
+        "QUALITY": "The learner is not ready for this level"
+      }
     }
   },
   "problems": {

@@ -36,15 +36,17 @@ pnpm install
 pnpm dev            # http://localhost:3300 (redirects to /en)
 ```
 
-| Script              | What it does                           |
-| ------------------- | -------------------------------------- |
-| `pnpm dev`          | Development server on port 3300        |
-| `pnpm build`        | Production build                       |
-| `pnpm start`        | Production server on port 3300         |
-| `pnpm lint`         | ESLint                                 |
-| `pnpm typecheck`    | Generates route types, then runs `tsc` |
-| `pnpm format`       | Prettier (with Tailwind class sorting) |
-| `pnpm format:check` | Prettier check, for CI                 |
+| Script              | What it does                                          |
+| ------------------- | ----------------------------------------------------- |
+| `pnpm dev`          | Development server on port 3300                       |
+| `pnpm build`        | Production build                                      |
+| `pnpm start`        | Production server on port 3300                        |
+| `pnpm lint`         | ESLint                                                |
+| `pnpm typecheck`    | Generates route types, then runs `tsc`                |
+| `pnpm format`       | Prettier (with Tailwind class sorting)                |
+| `pnpm format:check` | Prettier check, for CI                                |
+| `pnpm test`         | Unit tests (Vitest, `src/**/*.test.ts`)               |
+| `pnpm test:e2e`     | Browser tests (Playwright, `e2e/`); see e2e/README.md |
 
 ## Environment
 
@@ -102,6 +104,12 @@ messages/                  en.json, ur.json
   - An onboarded `USTAD_APPLICANT` without the `ustad` role lands on `/app/application`.
 - Access tokens are refreshed in the Auth.js `jwt` callback. `SessionKeeper` polls the session every 4 minutes in the signed-in areas.
 - Sign-out clears the cookie and ends the Keycloak SSO session.
+
+### Translations in the browser
+
+Server Components read the whole message catalogue. Client Components get only what their area sends: `src/i18n/client-namespaces.ts` lists the namespaces for `root`, `app`, `ustad`, `admin` and `classroom`, and each area's layout sends its set through `AreaIntl`. Do not nest another `NextIntlClientProvider` inside an area: it replaces the area's messages instead of adding to them. When a Client Component starts using a new namespace, add it to its area. `src/i18n/client-namespaces.test.ts` follows every page's imports and fails if you forget.
+
+Server Components also cannot pass functions to Client Components. `src/app/client-props.test.ts` catches inline functions passed that way.
 
 ### API errors
 

@@ -13,12 +13,11 @@ export function UstadRating({ rating }: { rating: TeacherCard['rating'] }) {
     minimumFractionDigits: 1,
   });
   return (
-    <span
-      className="inline-flex items-center gap-1 tabular text-body-sm text-ink-2"
-      aria-label={t('ratingLabel', { average, count: rating.count })}
-    >
+    <span className="inline-flex items-center gap-1 tabular text-body-sm text-ink-2">
       <StarIcon aria-hidden="true" className="size-3.5 fill-gold text-gold" />
       <span aria-hidden="true">{t('rating', { average, count: rating.count })}</span>
+      {/* A plain span may not carry aria-label, so the spoken form is hidden text. */}
+      <span className="sr-only">{t('ratingLabel', { average, count: rating.count })}</span>
     </span>
   );
 }

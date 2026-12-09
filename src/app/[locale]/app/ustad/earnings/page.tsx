@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { PageHeader } from '@/components/app/page-header';
+import { OpenFileButton } from '@/components/finance/open-file-button';
+import { ButtonLink } from '@/components/ui/button-link';
 import { CancelPayout } from '@/components/teaching/cancel-payout';
 import {
   EmptyNote,
@@ -26,6 +28,7 @@ import {
 import { requireArea } from '@/lib/auth/viewer';
 import { cn } from '@/lib/utils';
 import { AreaSkeleton } from '../../area-skeleton';
+import { ownPayoutProofUrlAction } from './finance-actions';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('teaching.earnings');
@@ -36,6 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
 async function Earnings({ searchParams }: { searchParams: SearchParams }) {
   const viewer = await requireArea('ustad');
   const t = await getTranslations('teaching.earnings');
+  const tFinance = await getTranslations('finance.earnings');
   const tEarning = await getTranslations('teaching.earningStatus');
   const tPayout = await getTranslations('teaching.payoutStatus');
   const tMethod = await getTranslations('enums.payoutMethod');
@@ -73,7 +77,15 @@ async function Earnings({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      <PageHeader eyebrow={t('eyebrow')} title={t('title')} />
+      <PageHeader
+        eyebrow={t('eyebrow')}
+        title={t('title')}
+        actions={
+          <ButtonLink href="/app/ustad/earnings/statement" variant="outline" size="sm">
+            {tFinance('statementLink')}
+          </ButtonLink>
+        }
+      />
       <div className="mb-lg grid gap-lg xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <section aria-labelledby="balances-title">
           <h2 id="balances-title" className="sr-only">
@@ -105,6 +117,11 @@ async function Earnings({ searchParams }: { searchParams: SearchParams }) {
               ? t('nextAvailable', { date: date(summary.nextAvailableAt) })
               : t('holdNote')}
           </p>
+          <p className="mt-xs text-body-sm text-ink-3">
+            {summary.withdrawalThisCycle
+              ? tFinance('cycleUsed', { date: date(summary.nextCycleStartsAt) })
+              : tFinance(summary.settlementCycle === 'MONTHLY' ? 'cycleMonthly' : 'cycleWeekly')}
+          </p>
         </section>
         <WithdrawPanel
           availableMinor={summary.availableMinor}
@@ -115,9 +132,10 @@ async function Earnings({ searchParams }: { searchParams: SearchParams }) {
             label: accountLabel(a),
             isDefault: a.isDefault,
           }))}
-          hasOpenPayout={(payouts?.items ?? []).some(
-            (p) => p.status === 'REQUESTED' || p.status === 'APPROVED',
-          )}
+          hasOpenPayout={
+            summary.withdrawalThisCycle ||
+            (payouts?.items ?? []).some((p) => p.status === 'REQUESTED' || p.status === 'APPROVED')
+          }
         />
       </div>
 
@@ -164,6 +182,14 @@ async function Earnings({ searchParams }: { searchParams: SearchParams }) {
                     {tPayout(payout.status)}
                   </span>
                   {payout.status === 'REQUESTED' && <CancelPayout payoutId={payout.id} />}
+                  {payout.hasProof && (
+                    <OpenFileButton
+                      id={payout.id}
+                      action={ownPayoutProofUrlAction}
+                      label={tFinance('proof')}
+                      variant="ghost"
+                    />
+                  )}
                 </div>
               </li>
             ))}
@@ -215,12 +241,21 @@ async function Earnings({ searchParams }: { searchParams: SearchParams }) {
                 {ledger.items.map((earning) => (
                   <tr key={earning.id}>
                     <td className="px-md py-sm">
-                      <Link
-                        href={`/app/ustad/classes/${earning.sessionId}`}
-                        className="underline-offset-4 hover:underline"
-                      >
-                        {date(earning.createdAt)}
-                      </Link>
+                      {earning.sessionId ? (
+                        <Link
+                          href={`/app/ustad/classes/${earning.sessionId}`}
+                          className="underline-offset-4 hover:underline"
+                        >
+                          {date(earning.createdAt)}
+                        </Link>
+                      ) : (
+                        <>
+                          {date(earning.createdAt)}
+                          <span className="block text-label text-ink-3">
+                            {tFinance(earning.netMinor < 0 ? 'deduction' : 'credit')}
+                          </span>
+                        </>
+                      )}
                     </td>
                     <td className="px-md py-sm text-end tabular">{money(earning.grossMinor)}</td>
                     <td className="px-md py-sm text-end tabular text-ink-3">

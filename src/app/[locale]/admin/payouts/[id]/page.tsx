@@ -18,7 +18,10 @@ import {
   NotFoundNotice,
 } from '@/components/admin-ops/states';
 import { PayoutStatusPill } from '@/components/admin-ops/status';
+import { OpenFileButton } from '@/components/finance/open-file-button';
+import { listAdminPaymentAccounts } from '@/lib/api/admin-catalog';
 import { getAdminPayout, type AdminPayout } from '@/lib/api/admin-finance';
+import { payoutProofUrlAction } from '../finance-actions';
 import { isNotFound } from '@/lib/api/errors';
 import { requireArea } from '@/lib/auth/viewer';
 import { cn } from '@/lib/utils';
@@ -47,6 +50,7 @@ async function Detail({ params }: { params: Params }) {
   const tAdmin = await getTranslations('admin');
   if (!viewer.can('payouts.manage')) return <Forbidden title={tAdmin('payouts')} />;
   const t = await getTranslations('adminOps.payouts');
+  const tFinance = await getTranslations('finance.payouts');
   const tCommon = await getTranslations('adminOps.common');
   const tMethod = await getTranslations('enums.payoutMethod');
   const format = await getFormatter();
@@ -62,6 +66,13 @@ async function Detail({ params }: { params: Params }) {
   const name = payout.teacher?.displayName ?? t('unknownTeacher');
   const reached = STEPS.indexOf(payout.status as (typeof STEPS)[number]);
   const stopped = payout.status === 'REJECTED' || payout.status === 'CANCELLED';
+  const accounts = await listAdminPaymentAccounts().catch(() => []);
+  const fromAccounts = accounts
+    .filter((account) => account.active)
+    .map((account) => ({ id: account.id, title: account.title }));
+  const paidFrom = payout.paidFromAccountId
+    ? (accounts.find((account) => account.id === payout.paidFromAccountId)?.title ?? null)
+    : null;
   const methodLabel = (method: string) =>
     tMethod.has(method as 'BANK_TRANSFER') ? tMethod(method as 'BANK_TRANSFER') : method;
 
@@ -95,6 +106,7 @@ async function Detail({ params }: { params: Params }) {
                   payoutId={payout.id}
                   amountMinor={payout.amountMinor}
                   currency={payout.currency}
+                  accounts={fromAccounts}
                 />
               )}
             </>
@@ -139,6 +151,11 @@ async function Detail({ params }: { params: Params }) {
           <p className="mt-xs text-body-sm text-ink-3">
             {tCommon('classes', { count: payout.earningsCount })}
           </p>
+          {payout.cycleKey && (
+            <p className="mt-xs text-body-sm text-ink-3">
+              {tFinance('cycleLine', { cycle: payout.cycleKey })}
+            </p>
+          )}
         </Block>
 
         <Block title={t('account')} tone={payout.payoutAccount ? 'plain' : 'warn'}>
@@ -159,6 +176,19 @@ async function Detail({ params }: { params: Params }) {
             <p className="text-body-sm text-ink-1">{t('noAccount')}</p>
           )}
         </Block>
+
+        {(payout.hasProof || paidFrom) && (
+          <Block title={tFinance('proof')} className="lg:col-span-2">
+            <div className="flex flex-wrap items-center gap-sm">
+              {paidFrom && (
+                <p className="text-body-sm text-ink-2">
+                  {tFinance('paidFromLine', { account: paidFrom })}
+                </p>
+              )}
+              {payout.hasProof && <OpenFileButton id={payout.id} action={payoutProofUrlAction} />}
+            </div>
+          </Block>
+        )}
 
         {(payout.decidedAt || payout.paidAt || payout.rejectionReason) && (
           <Block
